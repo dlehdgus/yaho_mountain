@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>야호산악회 랜딩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700&family=Dela+Gothic+One&display=swap">
+<style>
+/* 레이아웃: 기존 랜딩 틀 그대로 (390px 한 줄 세로 페이지, 블록이 위에서 아래로, 앱 화면은 옆으로 넘기는 캐러셀, 아래 고정 버튼).
+   색·글자·모양은 index.html과 같은 design.md 토큰. 한 가지 밝은 룩만 쓴다. */
+:root {
+  --color-primary: #D6247F; --color-text: #1A1A1A; --color-muted: #6B7280;
+  --color-line: #E5E7EB; --color-bg: #FFF4F9;
+  --color-success: #2E8B57; --color-warning: #D99A1E;
+  --color-danger: #C0392B; --color-info: #3B9AE1;
+  --color-on-primary: #FFFFFF;
+  --fs-xs: 13px; --fs-sm: 15px; --fs-md: 17px; --fs-lg: 22px; --fs-xl: 28px;
+  --sp-1: 8px; --sp-2: 16px; --sp-3: 24px; --sp-4: 32px;
+  --radius: 999px; --btn-h: 48px;
+  --page-w: 390px; --mock-w: 232px;
+
+  --light-primary: color-mix(in srgb, var(--color-primary) 60%, white);
+  --tint-primary: color-mix(in srgb, var(--color-primary) 14%, white);
+  --mid-primary: color-mix(in srgb, var(--color-primary) 30%, white);
+  --tint-info: color-mix(in srgb, var(--color-info) 24%, white);
+  --tint-success: color-mix(in srgb, var(--color-success) 16%, white);
+  --soft-success: color-mix(in srgb, var(--color-success) 45%, white);
+  --ground: color-mix(in srgb, var(--color-primary) 10%, white);
+
+  --font-display: 'Jua', 'Noto Sans KR', sans-serif;
+  --font-body: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+  --font-sticker: 'Dela Gothic One', 'Jua', sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font: 400 var(--fs-sm)/1.5 var(--font-body); color: var(--color-text); background: var(--ground); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--color-info); outline-offset: 2px; }
+
+.page { width: var(--page-w); max-width: 100%; margin: 0 auto; background: var(--color-bg); min-height: 100vh; border-inline: 3px solid var(--color-text); padding-bottom: calc(var(--btn-h) + var(--sp-4) + var(--sp-2)); overflow-x: clip; }
+@media (max-width: 396px) { .page { border-inline: 0; } }
+.block { padding: var(--sp-4) var(--sp-2); display: flex; flex-direction: column; gap: var(--sp-2); }
+.block + .block { border-top: 2px dashed color-mix(in srgb, var(--color-primary) 35%, white); }
+
+/* 제목 효과 (index.html과 같음): primary 그라데이션 + 흰 안쪽 테두리 + 검정 바깥 테두리 */
+.fx { position: relative; display: inline-block; isolation: isolate; font: 400 var(--fs-lg)/1.3 var(--font-display); font-synthesis: none; letter-spacing: .02em; --si: 3px; --so: 8px; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--color-text) 25%, transparent)); word-break: keep-all; text-wrap: balance; }
+.fx.xl { font-size: var(--fs-xl); --si: 4px; --so: 10px; }
+.fx::before, .fx::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; }
+.fx::before { z-index: 0; color: var(--color-text); -webkit-text-stroke: var(--so) var(--color-text); }
+.fx::after { z-index: 1; color: #fff; -webkit-text-stroke: var(--si) #fff; }
+.fx > span { position: relative; z-index: 2; background: linear-gradient(180deg, var(--light-primary), var(--color-primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.q { align-self: flex-start; }
+.lead { word-break: keep-all; }
+.muted { color: var(--color-muted); font-size: var(--fs-xs); word-break: keep-all; }
+.center { text-align: center; align-items: center; }
+
+/* 버튼 */
+.btn { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); width: 100%; height: var(--btn-h); border: 0; border-radius: var(--radius); background: var(--color-primary); color: var(--color-on-primary); font: 600 var(--fs-md)/1 var(--font-body); text-decoration: none; }
+.btn:active { background: color-mix(in srgb, var(--color-primary) 90%, black); }
+.btn svg { width: 18px; height: 18px; }
+
+/* 스티커 */
+.jp-sticker { display: inline-grid; justify-items: center; gap: 2px; transform: rotate(-6deg); pointer-events: none; }
+.jp-sticker .jp { font: 400 var(--fs-lg)/1 var(--font-sticker); color: var(--light-primary); -webkit-text-stroke: 6px var(--color-text); paint-order: stroke fill; }
+.jp-sticker .sub { font: 600 var(--fs-xs)/1 var(--font-body); color: #fff; -webkit-text-stroke: 3px var(--color-text); paint-order: stroke fill; }
+
+/* 첫 화면 */
+.hero { gap: var(--sp-3); padding-top: var(--sp-3); }
+.brandrow { display: flex; align-items: center; gap: 10px; }
+.brandrow img { width: 40px; height: 40px; border-radius: 22%; border: 2px solid var(--color-text); }
+.brandrow .fx { font-size: var(--fs-lg); }
+.scene { font-size: var(--fs-md); font-weight: 600; word-break: keep-all; }
+.kv { position: relative; width: 100%; aspect-ratio: 4 / 3.4; border: 3px solid var(--color-text); border-radius: 28px; overflow: hidden; background: linear-gradient(180deg, var(--mid-primary) 0%, color-mix(in srgb, #8B5CF6 22%, white) 48%, var(--tint-info) 100%); box-shadow: 6px 6px 0 var(--mid-primary); }
+.kv svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kv .sue { position: absolute; right: 6%; bottom: 3%; height: 82%; width: auto; }
+.kv .icon { position: absolute; left: 6%; bottom: 8%; width: 30%; height: auto; border: 3px solid var(--color-text); border-radius: 24%; transform: rotate(-8deg); box-shadow: 3px 3px 0 var(--color-text); }
+.kv .jp-sticker { position: absolute; left: 6%; top: 7%; }
+.kv .tag { position: absolute; left: 7%; top: 38%; font: 400 var(--fs-sm)/1.2 var(--font-display); background: #fff; border: 2px solid var(--color-text); border-radius: 14px; padding: 6px 10px; transform: rotate(3deg); }
+.for { border-left: 4px solid var(--color-primary); padding-left: var(--sp-2); word-break: keep-all; }
+.cta-group { display: flex; flex-direction: column; gap: var(--sp-1); }
+.conds { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); }
+.conds li { display: inline-flex; align-items: center; height: 28px; border: 1px solid var(--color-text); background: #fff; border-radius: var(--radius); padding: 0 12px; font-size: var(--fs-xs); font-weight: 600; }
+
+/* ① 0곳 */
+.zero { display: flex; align-items: baseline; gap: var(--sp-1); }
+.zero .fx { font-size: 56px; --si: 5px; --so: 12px; line-height: 1.1; }
+.places { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.places li { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--color-line); background: #fff; color: var(--color-muted); font-size: var(--fs-xs); font-weight: 600; text-decoration: line-through; text-decoration-color: var(--color-danger); text-decoration-thickness: 2px; }
+.places li::before { content: "✕"; color: var(--color-danger); text-decoration: none; display: inline-block; }
+.places li.yes { color: var(--color-on-primary); background: var(--color-primary); border: 2px solid var(--color-text); text-decoration: none; box-shadow: 2px 2px 0 var(--color-text); }
+.places li.yes::before { content: "✦"; color: #fff; }
+
+/* 회장 슈갤 */
+.sue-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--sp-2); align-items: end; }
+.sue-card img { width: 112px; height: auto; }
+.bubbles { display: grid; gap: var(--sp-1); min-width: 0; }
+.bubble { position: relative; background: #fff; border: 2px solid var(--color-text); border-radius: 18px; padding: 8px 12px; font: 400 var(--fs-sm)/1.35 var(--font-display); word-break: keep-all; }
+.bubble.pink { background: var(--tint-primary); }
+.faces { display: flex; gap: var(--sp-1); }
+.faces figure { display: grid; justify-items: center; gap: 2px; }
+.faces img { width: 64px; height: auto; }
+.faces figcaption { font-size: var(--fs-xs); color: var(--color-muted); font-weight: 600; }
+
+/* 앱 화면 캐러셀 */
+.shots { display: flex; gap: var(--sp-2); overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(var(--sp-2) * -1); padding: var(--sp-1) var(--sp-2) var(--sp-2); -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.shot { flex: none; scroll-snap-align: center; display: flex; flex-direction: column; gap: var(--sp-1); width: var(--mock-w); }
+.shot img { display: block; width: 100%; height: auto; filter: drop-shadow(4px 4px 0 var(--mid-primary)); }
+.shot figcaption { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--color-muted); font-size: var(--fs-xs); font-weight: 600; }
+.shot figcaption b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: var(--radius); background: var(--color-text); color: #fff; font-size: 11px; }
+.swipe { display: flex; align-items: center; gap: 6px; color: var(--color-muted); font-size: var(--fs-xs); font-weight: 600; }
+
+/* 산 10곳 */
+.mts { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.mts li { display: flex; align-items: center; gap: 8px; min-width: 0; background: #fff; border: 2px solid var(--color-text); border-radius: 16px; padding: 8px 10px; }
+.mts .rg { flex: none; display: inline-grid; place-items: center; min-width: 34px; height: 22px; padding: 0 6px; border-radius: var(--radius); background: var(--tint-success); color: var(--color-success); border: 1px solid var(--color-success); font-size: 11px; font-weight: 700; }
+.mts .nm { font: 400 var(--fs-sm)/1.2 var(--font-display); white-space: nowrap; }
+.mts .h { margin-inline-start: auto; font-size: var(--fs-xs); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 키캡 설명 */
+.howto { list-style: none; display: grid; gap: var(--sp-1); }
+.howto li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; word-break: keep-all; }
+.howto li b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius); background: var(--color-primary); color: #fff; font: 400 var(--fs-sm)/1 var(--font-display); border: 2px solid var(--color-text); }
+.soon { display: flex; gap: 10px; align-items: center; border: 2px dashed var(--color-text); border-radius: 18px; padding: 12px 14px; background: #fff; word-break: keep-all; }
+.soon .chip { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--radius); background: var(--color-warning); color: var(--color-text); font-size: 11px; font-weight: 700; border: 1px solid var(--color-text); }
+
+/* 만든 사람 */
+.maker { display: flex; gap: var(--sp-2); align-items: center; }
+.maker p { word-break: keep-all; }
+.avatar { width: 96px; height: 96px; flex: none; border-radius: var(--radius); border: 3px solid var(--color-text); background: var(--tint-primary); display: grid; place-items: center; overflow: hidden; }
+.avatar img { width: 120%; height: auto; margin-top: 30%; }
+.fill-in { color: var(--color-primary); font-weight: 700; }
+
+/* 질문 */
+.faq { display: grid; gap: var(--sp-1); }
+details { border: 2px solid var(--color-text); border-radius: 20px; padding: 14px var(--sp-2); background: #fff; }
+summary { font: 400 var(--fs-md)/1.35 var(--font-display); cursor: pointer; list-style: none; word-break: keep-all; display: flex; justify-content: space-between; gap: var(--sp-1); }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-family: var(--font-body); font-weight: 700; color: var(--color-primary); }
+details[open] summary::after { content: "−"; }
+details[open] summary { margin-bottom: var(--sp-1); }
+details p { word-break: keep-all; color: color-mix(in srgb, var(--color-text) 85%, white); }
+
+/* 아래 고정 버튼 */
+.sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; width: var(--page-w); max-width: 100%; margin: 0 auto; padding: var(--sp-2) var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom, 0px)); background: var(--color-bg); border-top: 2px solid var(--color-text); transition: transform .2s ease; }
+.sticky.off { transform: translateY(100%); pointer-events: none; }
+.sticky.off .btn { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kv .sue { animation: bob 2.6s ease-in-out infinite; }
+  .kv .icon { animation: tilt 3.2s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .sticky { transition: none; } html { scroll-behavior: auto; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes tilt { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(-3deg); } }
+</style>
+</head>
+<body>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="spark" viewBox="-12 -12 24 24"><path d="M0-11C1-4 4-1 11 0 4 1 1 4 0 11-1 4-4 1-11 0-4-1-1-4 0-11Z"/></symbol>
+    <symbol id="peak" viewBox="0 0 12 12"><path d="M1 11 6 2l5 9Z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<main class="page">
+
+  <!-- 첫 화면 -->
+  <header class="block hero">
+    <div class="brandrow">
+      <img src="assets/icon.png" alt="">
+      <span class="fx" data-text="야호산악회"><span>야호산악회</span></span>
+    </div>
+    <p class="scene">과제, 손님, 부모님 때문에 쌓인 말을 하루 종일 삼킨 날.</p>
+    <h1 class="fx xl" data-text="쌓인 말, 산 정상에서 외치고 와요~"><span>쌓인 말, 산 정상에서 외치고 와요~</span></h1>
+    <div class="kv" role="img" aria-label="파스텔 하늘 아래 산 앞에 회장 슈갤이 서 있고, 거꾸로 든 브이 손 앱 아이콘이 붙어 있어요">
+      <svg viewBox="0 0 340 290" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <g stroke="#1A1A1A" stroke-width="3" stroke-linejoin="round">
+          <path d="M-10 300 L-10 220 L60 170 L120 210 L-10 300Z M350 300 L350 196 L290 160 L230 220Z" fill="var(--soft-success)"/>
+          <path d="M60 300 L200 92 L340 300Z" fill="var(--color-success)"/>
+          <path d="M200 92 L184 118 L196 113 L203 126 L212 112 L224 118Z" fill="#fff"/>
+          <circle cx="292" cy="48" r="20" fill="var(--color-warning)"/>
+        </g>
+        <g fill="#fff"><use href="#spark" x="148" y="26" width="24" height="24"/><use href="#spark" x="250" y="110" width="16" height="16"/><use href="#spark" x="30" y="128" width="14" height="14"/><use href="#spark" x="124" y="186" width="18" height="18"/></g>
+      </svg>
+      <div class="jp-sticker" aria-hidden="true"><span class="jp">ヤッホー！</span><span class="sub">얏호~!</span></div>
+      <span class="tag" aria-hidden="true">회장 슈갤이랑 같이~✌🏻</span>
+      <img class="icon" src="assets/icon.png" alt="">
+      <img class="sue" src="assets/characters/sue-front.png" alt="">
+    </div>
+    <p class="for">소리 지를 곳이 없어서 말이 쌓인 사람을 위한 산악회예요. 들어오는 데 필요한 건 쌓인 말 하나뿐이에요.</p>
+    <div class="cta-group">
+      <a class="btn" id="cta-top" href="index.html"><svg aria-hidden="true"><use href="#peak"/></svg>소리 지르러 갈까요~</a>
+      <ul class="conds" aria-label="이용 조건">
+        <li>가입 없이</li>
+        <li>무료</li>
+        <li>지금은 가격 없음</li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ① 장면 + 믿는 것 -->
+  <section class="block">
+    <p class="zero"><span class="fx" data-text="0곳"><span>0곳</span></span></p>
+    <h2 class="fx q" data-text="소리 질러도 되는 곳이 하나도 없었어요"><span>소리 질러도 되는 곳이 하나도 없었어요</span></h2>
+    <ul class="places" aria-label="우리가 하루 동안 다니는 곳">
+      <li>도서관</li><li>알바 매장</li><li>집</li><li>지하철</li><li>원룸</li>
+      <li class="yes">산 정상</li>
+    </ul>
+    <p class="lead">우리가 하루 동안 다니는 다섯 곳 중에 소리를 지를 수 있는 곳은 없었어요.</p>
+    <p class="lead">소리를 끝까지 질러 본 곳은 산 정상뿐이었어요. 매번 산까지 갈 수는 없어서, 산을 손안으로 가져왔어요.</p>
+  </section>
+
+  <!-- 회장 슈갤 -->
+  <section class="block">
+    <h2 class="fx q" data-text="혼자 오르면 쑥스러우니까, 산악회예요"><span>혼자 오르면 쑥스러우니까, 산악회예요</span></h2>
+    <div class="sue-card">
+      <img src="assets/characters/sue-greet.png" alt="손 흔드는 회장 슈갤">
+      <div class="bubbles">
+        <p class="bubble">오늘 완전 소리 지르고 싶은 날이죠~?</p>
+        <p class="bubble pink">소레나~ 그건 진짜 속상했겠어요. 그럴 만했어요.</p>
+      </div>
+    </div>
+    <p class="lead">회장 슈갤은 등산 베테랑이자 분위기 메이커예요. 올라가는 동안은 옆에서 텐션을 올려 주고, 정상에서는 아무 말 없이 브이 하나만 해 줘요.</p>
+    <div class="faces" aria-label="슈갤 표정">
+      <figure><img src="assets/characters/sue-wink.png" alt="윙크하는 슈갤"><figcaption>윙크</figcaption></figure>
+      <figure><img src="assets/characters/sue-yaho.png" alt="야호를 외치는 슈갤"><figcaption>야호!</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ② 홈 화면: 산 고르기 -->
+  <section class="block">
+    <h2 class="fx q" data-text="먼저 오늘 올라갈 산을 골라요"><span>먼저 오늘 올라갈 산을 골라요</span></h2>
+    <p class="lead">지도에서 지역을 고르고, 산을 정하면 돼요. 지역마다 대표 산이 하나씩, 서울은 세 곳이에요.</p>
+    <p class="swipe" aria-hidden="true">← 옆으로 넘겨서 볼 수 있어요 →</p>
+    <div class="shots" tabindex="0" aria-label="산 고르기 화면 3장, 옆으로 넘겨서 볼 수 있어요">
+      <figure class="shot"><img src="assets/shots/home.webp" alt="전국 지도 화면: 산이 있는 8개 지역 중 서울을 고른 모습, 울릉도와 독도도 표시되어 있어요" width="468" height="984" loading="lazy"><figcaption><b>1</b>전국 지도</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/seoul.webp" alt="서울 지도 화면: 한강을 사이에 두고 북한산, 인왕산, 관악산이 표시되고 관악산을 고른 모습" width="468" height="984" loading="lazy"><figcaption><b>2</b>서울 지도</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/mountain.webp" alt="산 확인 화면: 관악산 올라갈까요? 연주대 632m, 키캡 약 7번" width="468" height="984" loading="lazy"><figcaption><b>3</b>산 확인</figcaption></figure>
+    </div>
+    <ul class="mts" aria-label="올라갈 수 있는 산 10곳">
+      <li><span class="rg">서울</span><span class="nm">관악산</span><span class="h">632m</span></li>
+      <li><span class="rg">서울</span><span class="nm">북한산</span><span class="h">836m</span></li>
+      <li><span class="rg">서울</span><span class="nm">인왕산</span><span class="h">338m</span></li>
+      <li><span class="rg">강원</span><span class="nm">설악산</span><span class="h">1,708m</span></li>
+      <li><span class="rg">충북</span><span class="nm">속리산</span><span class="h">1,058m</span></li>
+      <li><span class="rg">충남</span><span class="nm">계룡산</span><span class="h">845m</span></li>
+      <li><span class="rg">전북</span><span class="nm">덕유산</span><span class="h">1,614m</span></li>
+      <li><span class="rg">경북</span><span class="nm">주왕산</span><span class="h">721m</span></li>
+      <li><span class="rg">경남</span><span class="nm">지리산</span><span class="h">1,915m</span></li>
+      <li><span class="rg">제주</span><span class="nm">한라산</span><span class="h">1,947m</span></li>
+    </ul>
+    <p class="muted">높이는 각 산의 최고봉 기준이에요.</p>
+  </section>
+
+  <!-- ③ 등산 화면 -->
+  <section class="block">
+    <h2 class="fx q" data-text="키캡을 번갈아 누르며 한 걸음씩~"><span>키캡을 번갈아 누르며 한 걸음씩~</span></h2>
+    <ol class="howto">
+      <li><b>1</b><span>✦ 반짝이는 키캡을 눌러요. 왼발, 오른발 번갈아 누를수록 쭉쭉 올라가요.</span></li>
+      <li><b>2</b><span>누를 때마다 "한 걸음~", "영차~" 같은 글자가 떠오르고 슈갤이 정상에 가까워져요.</span></li>
+      <li><b>3</b><span>산이 높을수록 많이 눌러야 해요. 인왕산은 6번, 한라산은 22번이에요.</span></li>
+    </ol>
+    <p class="swipe" aria-hidden="true">← 옆으로 넘겨서 볼 수 있어요 →</p>
+    <div class="shots" tabindex="0" aria-label="등산 화면 2장">
+      <figure class="shot"><img src="assets/shots/climb.webp" alt="등산 화면: 굽이진 등산로를 오르는 슈갤, 진행 막대, 호피 키캡 두 개" width="468" height="984" loading="lazy"><figcaption><b>4</b>등반 중</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/near.webp" alt="정상이 보여요 화면: 깃발 꽂힌 정상 바로 아래의 슈갤" width="468" height="984" loading="lazy"><figcaption><b>5</b>정상이 보여요</figcaption></figure>
+    </div>
+    <p class="muted">키보드 F, J로도 올라갈 수 있어요.</p>
+  </section>
+
+  <!-- ④ 정상 -->
+  <section class="block">
+    <h2 class="fx q" data-text="정상에서 외치고, 브이 하나 받고 하산"><span>정상에서 외치고, 브이 하나 받고 하산</span></h2>
+    <p class="lead">정상석 앞에서 마음에 있는 말을 적고 소리 질러요. 외친 말은 "야호~" 메아리로 흩어지고 저장되지 않아요. 다 외치면 화면에는 ✌🏻 하나만 남아요.</p>
+    <p class="swipe" aria-hidden="true">← 옆으로 넘겨서 볼 수 있어요 →</p>
+    <div class="shots" tabindex="0" aria-label="정상 화면 3장, 옆으로 넘겨서 볼 수 있어요">
+      <figure class="shot"><img src="assets/shots/summit.webp" alt="정상 도착 화면: 관악산 정상석 옆에 선 슈갤" width="468" height="984" loading="lazy"><figcaption><b>6</b>정상 도착</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/shouting.webp" alt="소리 지르기 화면: 적은 말이 하늘로 크게 날아가고 메아리가 퍼지는 모습" width="468" height="984" loading="lazy"><figcaption><b>7</b>소리 지르기</figcaption></figure>
+      <figure class="shot"><img src="assets/shots/done.webp" alt="외친 뒤 화면: 브이 손 하나만 남은 모습, 하산 버튼은 왼쪽 위에 있어요" width="468" height="984" loading="lazy"><figcaption><b>8</b>외친 뒤</figcaption></figure>
+    </div>
+    <p class="muted">하산 버튼은 일부러 왼쪽 위에 작게 두었어요. 실수로 내려가지 않게 한 번 더 물어봐요.</p>
+    <div class="soon"><span class="chip">준비 중</span><span>정상 인증샷은 곧 나와요. 정상에서 사진 한 장 남길 수 있게 만들고 있어요.</span></div>
+  </section>
+
+  <!-- ⑤ 증거 -->
+  <section class="block">
+    <h2 class="fx q" data-text="야호산악회는 지금 베타 중이에요"><span>야호산악회는 지금 베타 중이에요</span></h2>
+    <p class="lead">아직 숫자로 말할 만큼 쓴 사람이 없어요. 후기도 지어내지 않을게요. 대신 만든 사람을 소개할게요.</p>
+    <div class="maker">
+      <div class="avatar"><img src="assets/characters/sue-wink.png" alt="만든 사람 사진 자리 (임시로 슈갤)"></div>
+      <p><span class="fill-in">(이름 넣기)</span><br>우리도 소리 지를 곳이 없어서 만들었어요. 도서관, 알바 매장, 집, 지하철, 원룸 어디에서도 못 질렀거든요.</p>
+    </div>
+  </section>
+
+  <!-- ⑥ 안심 -->
+  <section class="block">
+    <h2 class="fx q" data-text="가격은 0원이에요"><span>가격은 0원이에요</span></h2>
+    <p class="lead">가입 없이 무료로 쓸 수 있어요. 기록을 남기고 싶을 때만 가입하면 돼요.</p>
+    <div class="faq">
+      <details>
+        <summary>내가 쓴 글이 저장되나요?</summary>
+        <p>아니요. 정상에서 쓴 글은 저장되지 않아요. 외치고 나면 그대로 내려오면 돼요.</p>
+      </details>
+      <details>
+        <summary>가입해야 하나요?</summary>
+        <p>아니요. 가입 없이 외치고 내려올 수 있어요. 등산 기록을 남기고 싶다면 그때 가입할 수 있어요.</p>
+      </details>
+      <details>
+        <summary>소리가 나나요?</summary>
+        <p>처음엔 조용해요. 정상 화면 오른쪽 위 스피커를 켜면 바람 소리가 나고, 외친 말을 읽어 준 뒤 "야호~" 메아리가 작게 울려요. 읽어 주기는 브라우저에 따라 안 될 수 있어요.</p>
+      </details>
+      <details>
+        <summary>어떤 산에 오를 수 있나요?</summary>
+        <p>지역마다 대표 산 하나씩, 모두 10곳이에요. 서울은 관악산, 북한산, 인왕산 세 곳이고 강원 설악산, 충북 속리산, 충남 계룡산, 전북 덕유산, 경북 주왕산, 경남 지리산, 제주 한라산이 있어요.</p>
+      </details>
+    </div>
+    <p class="muted">환불: 지금은 결제가 없어서 환불할 일이 없어요.</p>
+    <p class="muted">연락처: <span class="fill-in">(이메일 주소 넣기)</span></p>
+  </section>
+
+  <!-- ⑦ 마지막 -->
+  <section class="block center">
+    <h2 class="fx q" style="align-self:center;text-align:center" data-text="오늘은 어느 산에서 소리 지를까요?"><span>오늘은 어느 산에서 소리 지를까요?</span></h2>
+    <img src="assets/characters/sue-cheer.png" alt="정상에서 두 팔을 든 슈갤" style="width:120px;height:auto">
+    <a class="btn" id="cta-end" href="index.html"><svg aria-hidden="true"><use href="#peak"/></svg>소리 지르러 갈까요~</a>
+    <ul class="conds" aria-label="이용 조건">
+      <li>가입 없이</li>
+      <li>무료</li>
+      <li>지금은 가격 없음</li>
+    </ul>
+  </section>
+
+</main>
+
+<div class="sticky off" id="sticky">
+  <a class="btn" href="index.html"><svg aria-hidden="true"><use href="#peak"/></svg>소리 지르러 갈까요~</a>
+</div>
+
+<script>
+(function () {
+  var sticky = document.getElementById('sticky');
+  var top = document.getElementById('cta-top');
+  var end = document.getElementById('cta-end');
+  var seen = { top: true, end: false };
+  function update() { sticky.classList.toggle('off', seen.top || seen.end); }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { seen[e.target === top ? 'top' : 'end'] = e.isIntersecting; });
+      update();
+    });
+    io.observe(top); io.observe(end);
+  } else { seen.top = false; update(); }
+})();
+</script>
+
+</body>
+</html>
