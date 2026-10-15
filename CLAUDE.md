@@ -16,9 +16,8 @@
 |---|---|
 | `index.html` | 눌러 보는 프로토타입. 한 파일 안에 HTML·CSS·JS. 왼쪽 패널(브랜드·화면 바로가기) + 가운데 휴대폰 한 대 |
 | `landing.html` | 소개(랜딩) 페이지. 390px 세로 한 줄, 앱 화면 캐러셀, 하단 고정 버튼. 버튼은 `index.html`로 연결 |
-| `logo-preview.html` | 원래 아이콘과 시작 화면용 단순 로고 비교용 |
-| `assets/logo/yaho-mark.svg` | 단순화한 로고 마크(핑크 한 색 브이 손 + 검정 커프). 시작 화면(`index.html`의 `splash`)에 ヤッホー와 함께 쓴다 |
 | `assets/icon.png` | 앱 아이콘 (거꾸로 든 브이 손 = 산봉우리) |
+| `assets/splash/hand.png` | 시작 화면 손 그림(배경 지운 PNG). 원본은 `assets/reference/hand-ref.png` |
 | `assets/characters/` | 슈갤 포즈: greet(인사), climb(등산), cheer(정상 환호), front(정면), wink·yaho(얼굴) |
 | `assets/shots/` | 랜딩에 쓰는 프로토타입 화면 캡처 8장. 프로토타입을 바꾸면 다시 캡처해야 한다 |
 | `assets/reference/` | 원본 레퍼런스: 캐릭터 시트, 캐릭터 장면, 키캡 사진, 첫 컨셉(아이콘·이전 캐릭터) |
@@ -76,4 +75,4 @@
 - primary는 핑크 호피 계열 #D6247F(흰 글자 대비 약 4.7:1). bg #FFF4F9. 갈색·황토는 앱 아이콘과 어울리지 않아 뺐다
 - 등산 화면의 실제 사진 대신 홈과 같은 스티커 일러스트로 통일
 - 발 버튼 → 레퍼런스 키캡 스타일로 변경
-- 시작 화면 추가: 단순 로고 + ヤッホー (영어 YAHO 버전은 버림). 사용자가 한글 독음 없이 쓰기로 정함 (brand.md의 "독음 항상 붙임" 규칙의 예외, 시작 화면 로고에만)
+- 시작 화면(`index.html`의 `splash`): 움직임 없는 정지 화면. 사용자가 준 그림에서 배경을 지운 손(`assets/splash/hand.png`, 원본 `assets/reference/hand-ref.png`) + 원래 로고를 따라 그린 배경·산·언덕·장식 + 제목 "야호산악회". 누르거나 2.4초 뒤 홈으로. 손 애니메이션(V 뒤집기·내려앉기)은 시도했다가 뺌. 예외: 로고 색(`--logo-*`)은 design.md 5색 밖, 제목 44px은 5단계 크기 밖

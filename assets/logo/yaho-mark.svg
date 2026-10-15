@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="야호산악회 로고: 거꾸로 든 브이 손">
-  <rect x="30" y="0" width="60" height="26" rx="9" fill="#1A1A1A"/>
-  <g fill="#FFF4F9"><circle cx="45" cy="13" r="3.4"/><circle cx="60" cy="10" r="3.4"/><circle cx="75" cy="14" r="3.4"/></g>
-  <g fill="#D6247F">
-    <path d="M36 28 H84 Q92 52 84 70 H36 Q28 52 36 28Z"/>
-    <path d="M48 62 L26 126 M72 62 L94 126" fill="none" stroke="#D6247F" stroke-width="24" stroke-linecap="round"/>
-  </g>
-  <g fill="#FFF4F9"><ellipse cx="27" cy="121" rx="6" ry="8" transform="rotate(19 27 121)"/><ellipse cx="93" cy="121" rx="6" ry="8" transform="rotate(-19 93 121)"/></g>
-</svg>

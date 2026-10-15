@@ -115,17 +115,19 @@ button, input { font: inherit; color: inherit; }
 .pill { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding-inline: 10px; border-radius: var(--radius); background: #fff; border: 1px solid var(--color-text); font-size: var(--fs-xs); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .pill svg { width: 12px; height: 12px; }
 
-/* 시작 화면: 깔끔한 바탕에 로고 + 글자만. 장식(스티커·호피·반짝이)은 넣지 않는다 */
-.screen[data-screen="splash"] { cursor: pointer; }
-.splash-body { flex: 1; display: grid; place-content: center; justify-items: center; gap: var(--sp-3); text-align: center; }
-.splash-mark { width: 112px; height: auto; }
-.splash-word { margin: 0; font: 400 var(--fs-xl)/1 var(--font-sticker); color: var(--color-text); letter-spacing: .42em; margin-right: -.42em; }
-.splash-word.jp { letter-spacing: .24em; margin-right: -.24em; }
-.splash-sub { margin: calc(var(--sp-1) * -1) 0 0; font: 600 var(--fs-xs)/1 var(--font-body); color: var(--color-muted); letter-spacing: .08em; }
-.splash-hint { text-align: center; font-size: var(--fs-xs); color: var(--color-muted); margin: 0 0 var(--sp-2); flex: none; }
-.nav .ver { display: flex; gap: 6px; padding-inline-start: 6px; }
-.nav .ver button { width: auto; min-height: 32px; padding: 4px 12px; font-size: var(--fs-xs); }
-.nav .ver button[aria-pressed="true"] { background: var(--color-text); color: #fff; }
+/* 시작 화면(정지 화면): 사용자가 준 그림에서 잘라 낸 손(assets/splash/hand.png) + 원래 앱 로고를 따라 그린 배경·산·언덕·장식.
+   색은 로고 그림에서 가져온 값 */
+.screen[data-screen="splash"] {
+  --logo-pink: #FE7FDF; --logo-lilac: #D9A2FA; --logo-mint: #86EEF4; --logo-yellow: #FFE45C;
+  --logo-hill: #A6D96A; --logo-mtn: #4FA04A;
+  cursor: pointer; background: var(--logo-hill);
+}
+.splash-stage { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 500 / 889; pointer-events: none; }
+.splash-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.splash-title { position: absolute; left: 0; right: 0; top: 62%; margin: 0 auto; width: max-content; font-size: 44px; --si: 6px; --so: 14px; }
+.splash-title > span { background: linear-gradient(180deg, color-mix(in srgb, var(--logo-pink) 70%, white), var(--logo-lilac)); -webkit-background-clip: text; background-clip: text; }
+.splash-spacer { flex: 1; }
+.splash-hint { text-align: center; font-size: var(--fs-xs); color: var(--color-text); margin: 0 0 var(--sp-2); flex: none; position: relative; z-index: 1; }
 .back-btn { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding-inline: 8px 12px; border-radius: var(--radius); border: 1px solid var(--color-line); background: #fff; color: var(--color-text); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; cursor: pointer; justify-self: start; }
 .back-btn svg { width: 16px; height: 16px; }
 
@@ -307,11 +309,41 @@ button, input { font: inherit; color: inherit; }
   <div class="phone" id="phone">
     <!-- 0. 시작 화면 -->
     <section class="screen" data-screen="splash" aria-label="야호산악회 시작 화면" data-go="home">
-      <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
-      <div class="splash-body">
-        <img class="splash-mark" src="assets/logo/yaho-mark.svg" alt="">
-        <p class="splash-word jp" lang="ja">ヤッホー</p>
+      <div class="splash-stage">
+        <svg class="splash-svg" viewBox="110 0 500 889" preserveAspectRatio="xMidYMin slice" role="img" aria-label="호피 소매를 입은 브이 손이 산을 덮고 있는 야호산악회 시작 화면">
+          <defs>
+            <linearGradient id="sk-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" style="stop-color:var(--logo-pink)"/><stop offset=".55" style="stop-color:var(--logo-lilac)"/><stop offset="1" style="stop-color:var(--logo-lilac)"/>
+            </linearGradient>
+            <radialGradient id="sk-glow" cx="360" cy="325" r="300" gradientUnits="userSpaceOnUse">
+              <stop offset="0" style="stop-color:var(--logo-mint)"/><stop offset=".55" style="stop-color:var(--logo-mint);stop-opacity:.7"/><stop offset="1" style="stop-color:var(--logo-mint);stop-opacity:0"/>
+            </radialGradient>
+          </defs>
+
+          <rect x="-200" y="-200" width="1120" height="1700" fill="url(#sk-sky)"/>
+          <rect x="-200" y="-200" width="1120" height="1700" fill="url(#sk-glow)"/>
+
+          <g class="decor">
+            <polygon transform="translate(150 70) rotate(18) scale(1.0)" points="0,0 34,0 18,40 42,40 -8,108 6,58 -16,58" fill="var(--logo-yellow)" stroke="var(--color-text)" stroke-width="5" stroke-linejoin="round"/><polygon transform="translate(560 62) rotate(20) scale(1.0)" points="0,0 34,0 18,40 42,40 -8,108 6,58 -16,58" fill="var(--logo-yellow)" stroke="var(--color-text)" stroke-width="5" stroke-linejoin="round"/>
+            <use href="#spark" x="142.0" y="162.0" width="56" height="56" fill="var(--logo-yellow)" stroke="var(--color-text)" stroke-width="1.5"/><use href="#spark" x="195.0" y="227.0" width="38" height="38" fill="var(--logo-yellow)" stroke="var(--color-text)" stroke-width="1.5"/><use href="#spark" x="139.0" y="269.0" width="42" height="42" fill="var(--logo-yellow)" stroke="var(--color-text)" stroke-width="1.5"/><use href="#spark" x="526.0" y="174.0" width="52" height="52" fill="var(--logo-yellow)" stroke="var(--color-text)" stroke-width="1.5"/><use href="#spark" x="504.0" y="246.0" width="32" height="32" fill="#fff" stroke="var(--color-text)" stroke-width="1.5"/>
+            <path transform="translate(560 320) scale(1.0)" d="M0 12 C-20 -4 -15 -20 0 -10 C15 -20 20 -4 0 12Z" fill="color-mix(in srgb, var(--logo-pink) 75%, white)" stroke="var(--color-text)" stroke-width="5.0" stroke-linejoin="round"/><path transform="translate(584 384) scale(0.85)" d="M0 12 C-20 -4 -15 -20 0 -10 C15 -20 20 -4 0 12Z" fill="color-mix(in srgb, var(--logo-pink) 75%, white)" stroke="var(--color-text)" stroke-width="5.9" stroke-linejoin="round"/><path transform="translate(150 380) scale(0.85)" d="M0 12 C-20 -4 -15 -20 0 -10 C15 -20 20 -4 0 12Z" fill="color-mix(in srgb, var(--logo-pink) 75%, white)" stroke="var(--color-text)" stroke-width="5.9" stroke-linejoin="round"/><path transform="translate(170 630) scale(0.8)" d="M0 12 C-20 -4 -15 -20 0 -10 C15 -20 20 -4 0 12Z" fill="color-mix(in srgb, var(--logo-pink) 75%, white)" stroke="var(--color-text)" stroke-width="6.2" stroke-linejoin="round"/><path transform="translate(560 640) scale(0.8)" d="M0 12 C-20 -4 -15 -20 0 -10 C15 -20 20 -4 0 12Z" fill="color-mix(in srgb, var(--logo-pink) 75%, white)" stroke="var(--color-text)" stroke-width="6.2" stroke-linejoin="round"/>
+            <g transform="translate(186 450) scale(1.0)" stroke="var(--color-text)" stroke-width="3.5"><g fill="#fff"><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(0)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(36)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(72)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(108)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(144)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(180)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(216)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(252)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(288)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(324)"/></g><circle r="9" fill="var(--logo-yellow)"/></g><g transform="translate(548 470) scale(1.0)" stroke="var(--color-text)" stroke-width="3.5"><g fill="#fff"><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(0)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(36)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(72)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(108)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(144)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(180)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(216)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(252)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(288)"/><ellipse cx="0" cy="-17" rx="8" ry="14" transform="rotate(324)"/></g><circle r="9" fill="var(--logo-yellow)"/></g>
+            <use href="#spark" x="135.0" y="545.0" width="30" height="30" fill="#fff" stroke="var(--color-text)" stroke-width="1.5"/><use href="#spark" x="563.0" y="565.0" width="30" height="30" fill="#fff" stroke="var(--color-text)" stroke-width="1.5"/>
+          </g>
+
+          <g class="mtn">
+            <path d="M358.5 285.0 L898.7 1100 L-181.7 1100Z" fill="var(--logo-mtn)" stroke="var(--color-text)" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M358.5 285.0 L324.5 337.0 L340.5 329.0 L352.5 345.0 L366.5 329.0 L380.5 343.0 L394.5 335.0Z" fill="#fff" stroke="var(--color-text)" stroke-width="5" stroke-linejoin="round"/>
+            <use href="#cloud" x="388.5" y="355.0" width="76" height="32.9"/><use href="#cloud" x="454.5" y="365.0" width="64" height="27.7"/>
+          </g>
+          <path d="M-200 560 C60 524 220 520 360 540 C500 520 660 524 920 560 L920 1500 L-200 1500Z" fill="var(--logo-hill)" stroke="var(--color-text)" stroke-width="5"/>
+
+          <image href="assets/splash/hand.png" x="210" y="0" width="300" height="450"/>
+        </svg>
+        <p class="fx splash-title" data-text="야호산악회"><span>야호산악회</span></p>
       </div>
+      <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
+      <div class="splash-spacer"></div>
       <p class="splash-hint">화면을 누르면 시작해요~</p>
       <div class="home-bar" aria-hidden="true"></div>
     </section>
