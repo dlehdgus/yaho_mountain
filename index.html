@@ -40,6 +40,10 @@
   --rock: color-mix(in srgb, var(--color-muted) 30%, white);
   --ground: color-mix(in srgb, var(--color-primary) 10%, white);
   --scrim: color-mix(in srgb, var(--color-text) 45%, transparent);
+  /* 깔끔한 입체 스타일: 굵은 검정 테두리 대신 연한 테두리 + 아래쪽 두께(립) */
+  --primary-dark: color-mix(in srgb, var(--color-primary) 72%, black);
+  --line-dark: color-mix(in srgb, var(--color-line) 72%, var(--color-muted));
+  --lip: 4px;
 
   --font-display: 'Jua', 'Noto Sans KR', sans-serif;
   --font-body: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
@@ -82,16 +86,16 @@ button, input { font: inherit; color: inherit; }
 .nav { display: grid; gap: var(--sp-1); }
 .nav h2 { margin: 0; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; color: var(--color-muted); }
 .nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.nav button { width: 100%; display: flex; align-items: center; gap: var(--sp-1); min-height: 44px; padding: 6px 14px 6px 6px; border-radius: var(--radius); background: #fff; border: 2px solid var(--color-text); cursor: pointer; text-align: left; font-weight: 600; }
-.nav button b { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: var(--radius); background: var(--color-text); color: #fff; font-size: var(--fs-xs); flex: none; }
+.nav button { width: 100%; display: flex; align-items: center; gap: var(--sp-1); min-height: 44px; padding: 6px 14px 6px 6px; border-radius: var(--radius); background: #fff; border: 2px solid var(--color-line); box-shadow: 0 var(--lip) 0 var(--line-dark); cursor: pointer; text-align: left; font-weight: 700; margin-bottom: var(--lip); }
+.nav button b { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: var(--radius); background: var(--tint-primary); color: var(--color-primary); font-size: var(--fs-xs); flex: none; }
 .nav button small { margin-inline-start: auto; color: var(--color-muted); font-weight: 400; font-size: var(--fs-xs); }
-.nav button[aria-current="step"] { background: var(--color-primary); color: var(--color-on-primary); box-shadow: 3px 3px 0 var(--color-text); }
+.nav button[aria-current="step"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); box-shadow: 0 var(--lip) 0 var(--primary-dark); }
 .nav button[aria-current="step"] small { color: var(--color-on-primary); }
 .nav button[aria-current="step"] b { background: #fff; color: var(--color-primary); }
 .mountains-note { margin: 0; font-size: var(--fs-xs); color: var(--color-muted); }
 .cast { display: flex; align-items: flex-end; gap: var(--sp-1); }
 .cast img { height: 96px; width: auto; }
-.cast .bubble { background: #fff; border: 2px solid var(--color-text); border-radius: 18px; padding: 8px 12px; font: 400 var(--fs-sm)/1.3 var(--font-display); align-self: center; }
+.cast .bubble { background: #fff; border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); border-radius: 18px; padding: 8px 12px; font: 400 var(--fs-sm)/1.3 var(--font-display); align-self: center; }
 
 /* 휴대폰 */
 .phone { position: relative; width: 390px; max-width: 100%; height: 820px; background: var(--color-bg); border: 3px solid var(--color-text); border-radius: 44px; box-shadow: 8px 8px 0 var(--mid-primary); overflow: hidden; }
@@ -100,19 +104,19 @@ button, input { font: inherit; color: inherit; }
 .status i { display: block; width: 22px; height: 11px; border: 2px solid var(--color-text); border-radius: 4px; position: relative; }
 .status i::after { content: ""; position: absolute; inset: 1px; right: 5px; background: var(--color-text); border-radius: 1px; }
 .appbar { display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; height: 48px; flex: none; }
-.appbar > .title { text-align: center; font-size: var(--fs-xs); color: var(--color-muted); font-weight: 600; }
+.appbar > .title { text-align: center; font-size: var(--fs-xs); color: var(--color-muted); font-weight: 700; letter-spacing: .02em; }
 .appbar > .r { justify-self: end; }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: var(--radius); cursor: pointer; }
 .icon-btn:active { background: var(--tint-primary); }
 .icon-btn[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
-.down-btn { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding-inline: 8px 10px; border-radius: var(--radius); border: 1px solid var(--color-line); background: #fff; color: var(--color-muted); font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
+.down-btn { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding-inline: 8px 10px; border-radius: var(--radius); border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); background: #fff; color: var(--color-muted); font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
 .down-btn svg { width: 14px; height: 14px; }
 .head { display: grid; gap: 4px; margin-block: 4px var(--sp-2); justify-items: start; flex: none; }
 .head p { margin: 0; color: var(--color-muted); font-size: var(--fs-sm); }
 .head .meta-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .cta { margin-top: auto; padding-top: var(--sp-2); display: grid; gap: var(--sp-1); flex: none; }
 .home-bar { align-self: center; width: 120px; height: 5px; border-radius: var(--radius); background: var(--color-text); margin-top: 10px; flex: none; }
-.pill { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding-inline: 10px; border-radius: var(--radius); background: #fff; border: 1px solid var(--color-text); font-size: var(--fs-xs); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.pill { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding-inline: 10px; border-radius: var(--radius); background: var(--tint-primary); color: var(--primary-dark); border: 0; font-size: var(--fs-xs); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .pill svg { width: 12px; height: 12px; }
 
 /* 시작 화면(정지 화면): 사용자가 준 그림에서 잘라 낸 손(assets/splash/hand.png) + 원래 앱 로고를 따라 그린 배경·산·언덕·장식.
@@ -128,40 +132,54 @@ button, input { font: inherit; color: inherit; }
 .splash-title > span { background: linear-gradient(180deg, color-mix(in srgb, var(--logo-pink) 70%, white), var(--logo-lilac)); -webkit-background-clip: text; background-clip: text; }
 .splash-spacer { flex: 1; }
 .splash-hint { text-align: center; font-size: var(--fs-xs); color: var(--color-text); margin: 0 0 var(--sp-2); flex: none; position: relative; z-index: 1; }
-.back-btn { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding-inline: 8px 12px; border-radius: var(--radius); border: 1px solid var(--color-line); background: #fff; color: var(--color-text); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; cursor: pointer; justify-self: start; }
+.back-btn { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding-inline: 8px 12px; border-radius: var(--radius); border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); background: #fff; color: var(--color-text); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; cursor: pointer; justify-self: start; }
 .back-btn svg { width: 16px; height: 16px; }
 
 /* 버튼 */
-.btn { height: var(--btn-h); width: 100%; display: flex; align-items: center; justify-content: center; gap: var(--sp-1); border-radius: var(--radius); font-size: var(--fs-md); font-weight: 600; line-height: 1; cursor: pointer; border: 0; }
-.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
-.btn-primary:active { background: color-mix(in srgb, var(--color-primary) 90%, black); }
-.btn-primary:disabled { background: color-mix(in srgb, var(--color-muted) 40%, white); cursor: not-allowed; }
-.btn-secondary { background: transparent; border: 1px solid var(--color-primary); color: var(--color-primary); }
-.btn-secondary:active { background: var(--tint-primary); }
+.btn { height: var(--btn-h); width: 100%; display: flex; align-items: center; justify-content: center; gap: var(--sp-1); border-radius: var(--radius); font-size: var(--fs-md); font-weight: 700; letter-spacing: .02em; line-height: 1; cursor: pointer; border: 0; margin-bottom: var(--lip); }
+.btn-primary { background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 var(--lip) 0 var(--primary-dark); }
+.btn-primary:active { transform: translateY(var(--lip)); box-shadow: none; }
+.btn-primary:disabled { background: color-mix(in srgb, var(--color-muted) 40%, white); box-shadow: 0 var(--lip) 0 color-mix(in srgb, var(--color-muted) 55%, white); cursor: not-allowed; transform: none; }
+.btn-secondary { background: #fff; border: 2px solid var(--color-line); box-shadow: 0 var(--lip) 0 var(--line-dark); color: var(--color-primary); }
+.btn-secondary:active { transform: translateY(var(--lip)); box-shadow: none; }
 
 /* 지도 */
 .map { position: relative; width: 100%; flex: none; }
 .map svg { display: block; width: 100%; height: auto; }
-.map.korea { aspect-ratio: 270 / 310; }
-.map.region { aspect-ratio: 268 / 232; border: 3px solid var(--color-text); border-radius: 24px; overflow: hidden; }
-.map.korea .frame { position: absolute; inset: 0; border: 3px solid var(--color-text); border-radius: 24px; pointer-events: none; }
-.map.korea { border-radius: 24px; overflow: hidden; }
-.chip { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; height: 28px; padding-inline: 10px; border-radius: var(--radius); background: #fff; border: 2px solid var(--color-text); font-size: var(--fs-xs); font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; }
+.map.korea { aspect-ratio: 232 / 304; }
+.map.region { aspect-ratio: 268 / 232; border: 2px solid var(--color-line); box-shadow: 0 var(--lip) 0 var(--line-dark); border-radius: 24px; overflow: hidden; }
+.map.korea .frame { position: absolute; inset: 0; border: 2px solid var(--color-line); border-radius: 24px; pointer-events: none; }
+.map.korea { border-radius: 24px; overflow: hidden; box-shadow: 0 var(--lip) 0 var(--line-dark); }
+.chip { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; height: 28px; padding-inline: 10px; border-radius: var(--radius); background: #fff; border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); font-size: var(--fs-xs); font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; }
 .chip.mt { transform: translate(-50%, calc(-100% - 6px)); }
-.chip.on { background: var(--color-primary); color: var(--color-on-primary); box-shadow: 2px 2px 0 var(--color-text); }
+.chip.on { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); box-shadow: 0 3px 0 var(--primary-dark); }
 .chip.on:not(.mt)::before { content: "✦"; }
 .chip svg { width: 12px; height: 12px; }
 .chip:active { transform: translate(-50%, -50%) scale(.96); }
 .chip.mt:active { transform: translate(-50%, calc(-100% - 6px)) scale(.96); }
 .map-tag { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; height: 28px; padding-inline: 12px; border-radius: var(--radius); background: var(--color-text); color: #fff; font: 400 var(--fs-sm)/1 var(--font-display); }
 .map .greeter { position: absolute; right: 2%; bottom: 1%; height: 30%; width: auto; pointer-events: none; }
-.map .jp-sticker { position: absolute; right: 8%; top: 46%; }
+.map .jp-sticker { position: absolute; right: 5%; top: 4%; }
+/* 슈갤 말풍선: 지역을 고를 때마다 바뀐다 */
+.map.zooming > :not(svg) { opacity: 0; pointer-events: none; }
+.map .say { position: absolute; right: 3%; bottom: 31%; max-width: 38%; margin: 0; background: #fff; border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); border-radius: 16px; padding: 8px 10px; font: 400 var(--fs-xs)/1.4 var(--font-display); word-break: keep-all; }
+.map .say::after { content: ""; position: absolute; right: 22%; bottom: -9px; width: 14px; height: 14px; background: #fff; border-right: 2px solid var(--color-line); border-bottom: 2px solid var(--color-line); transform: rotate(45deg); }
+
+/* 홈 산 정보 카드: 고른 지역의 산을 미리 보여 준다 */
+.home-info { display: grid; gap: var(--sp-1); margin-top: var(--sp-2); flex: none; }
+.home-info .info-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--color-muted); }
+.lv { display: inline-flex; align-items: center; gap: 1px; height: 24px; padding-inline: 8px; border-radius: var(--radius); font-size: var(--fs-xs); font-weight: 700; flex: none; }
+.lv svg { width: 10px; height: 10px; }
+.lv[data-lv="1"] { background: var(--tint-success); color: var(--color-success); }
+.lv[data-lv="2"] { background: var(--tint-info); color: color-mix(in srgb, var(--color-info) 70%, black); }
+.lv[data-lv="3"] { background: var(--tint-warning); color: color-mix(in srgb, var(--color-warning) 60%, black); }
 
 /* 산 카드 */
 .mt-list { display: grid; gap: var(--sp-1); margin-top: var(--sp-2); }
-.mt-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 2px solid var(--color-text); border-radius: 20px; padding: 10px 14px; cursor: pointer; }
-.mt-card[aria-pressed="true"] { border-color: var(--color-primary); box-shadow: 3px 3px 0 var(--color-primary); }
-.mt-card .ic { width: 36px; height: 36px; border-radius: var(--radius); display: grid; place-items: center; background: var(--tint-success); border: 2px solid var(--color-text); flex: none; color: var(--color-success); }
+.mt-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 2px solid var(--color-line); box-shadow: 0 var(--lip) 0 var(--line-dark); border-radius: 20px; padding: 10px 14px; cursor: pointer; }
+.mt-card:active { transform: translateY(var(--lip)); box-shadow: none; }
+.mt-card[aria-pressed="true"] { border-color: var(--color-primary); background: var(--tint-primary); box-shadow: 0 var(--lip) 0 var(--color-primary); }
+.mt-card .ic { width: 36px; height: 36px; border-radius: var(--radius); display: grid; place-items: center; background: var(--tint-success); border: 0; flex: none; color: var(--color-success); }
 .mt-card[aria-pressed="true"] .ic { background: var(--color-primary); color: #fff; }
 .mt-card .ic svg { width: 16px; height: 16px; }
 .mt-card .grow { flex: 1; min-width: 0; display: grid; }
@@ -170,18 +188,22 @@ button, input { font: inherit; color: inherit; }
 .mt-card .h { font: 700 var(--fs-sm)/1 var(--font-body); font-variant-numeric: tabular-nums; }
 
 /* 장면 */
-.scene { position: relative; border: 3px solid var(--color-text); border-radius: 28px; overflow: hidden; background: var(--tint-info); flex: none; }
+.scene { position: relative; border: 2px solid var(--color-line); box-shadow: 0 var(--lip) 0 var(--line-dark); border-radius: 28px; overflow: hidden; background: var(--tint-info); flex: none; }
 .scene > svg { display: block; width: 100%; height: 100%; }
 .scene.mid { aspect-ratio: 268 / 250; }
 .scene.climb { aspect-ratio: 268 / 284; }
 .scene.tall2 { aspect-ratio: 268 / 300; }
 .scene .chibi { position: absolute; width: auto; max-width: none; pointer-events: none; }
-.scene .jp-sticker { position: absolute; }
+.scene .jp-sticker { position: absolute; z-index: 1; }
+.scene .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scene .chibi { z-index: 1; }
+.photo-credits { max-width: 1080px; margin: var(--sp-1) auto 0; color: var(--color-muted); font-size: 11px; line-height: 1.6; }
+.photo-credits a { color: inherit; }
 
 /* 등반 */
 .progress { display: grid; gap: 4px; width: 100%; margin-top: 4px; }
-.progress .bar { height: 12px; border-radius: var(--radius); border: 2px solid var(--color-text); background: #fff; overflow: hidden; }
-.progress .fill { height: 100%; width: 0; background: var(--color-primary); border-radius: var(--radius); }
+.progress .bar { height: 16px; border-radius: var(--radius); border: 0; background: var(--color-line); overflow: hidden; }
+.progress .fill { height: 100%; width: 0; background: var(--color-primary); border-radius: var(--radius); box-shadow: inset 0 4px 0 -1px color-mix(in srgb, white 35%, transparent); }
 .progress .row { display: flex; justify-content: space-between; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; font-weight: 600; }
 .progress .row b { color: var(--color-text); }
 #climber { height: 30%; transform: translate(-50%, -94%); left: 50%; top: 99%; }
@@ -203,7 +225,7 @@ button, input { font: inherit; color: inherit; }
 .keycap.next .face { box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--color-text) 25%, transparent), 0 0 0 4px #fff, 0 0 0 6px var(--color-text); }
 .keycap:disabled { cursor: default; filter: grayscale(.6); opacity: .55; }
 .hint { text-align: center; font-size: var(--fs-xs); color: var(--color-muted); margin: 10px 0 0; flex: none; }
-.hint kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid var(--color-text); border-bottom-width: 2px; border-radius: 5px; background: #fff; font: 700 11px/16px var(--font-body); color: var(--color-text); }
+.hint kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 2px solid var(--color-line); border-bottom-width: 3px; border-radius: 5px; background: #fff; font: 700 11px/16px var(--font-body); color: var(--color-text); }
 
 /* 정상석 */
 .marker-text { font-family: var(--font-display); }
@@ -211,8 +233,8 @@ button, input { font: inherit; color: inherit; }
 /* 소리 지르기 */
 .field { display: grid; gap: 4px; }
 .field label { font-size: var(--fs-xs); font-weight: 600; color: var(--color-muted); }
-.input { height: 48px; width: 100%; border-radius: var(--radius); border: 1px solid var(--color-line); background: #fff; padding-inline: var(--sp-2); font-size: var(--fs-sm); }
-.input:focus { outline: none; border: 2px solid var(--color-primary); padding-inline: calc(var(--sp-2) - 1px); }
+.input { height: 48px; width: 100%; border-radius: var(--radius); border: 2px solid var(--color-line); background: #fff; padding-inline: var(--sp-2); font-size: var(--fs-sm); }
+.input:focus { outline: none; border: 2px solid var(--color-primary); }
 .input[aria-invalid="true"] { border: 2px solid var(--color-danger); }
 .err { display: flex; gap: 6px; align-items: flex-start; font-size: var(--fs-xs); color: var(--color-danger); background: var(--tint-danger); border-radius: 12px; padding: 8px 10px; margin: 0; }
 .err svg { flex: none; width: 16px; height: 16px; margin-top: 1px; }
@@ -223,7 +245,7 @@ button, input { font: inherit; color: inherit; }
 
 /* 하산 확인 시트 */
 .sheet-wrap { position: absolute; inset: 0; z-index: 20; background: var(--scrim); display: grid; align-items: end; }
-.sheet { background: var(--color-bg); border-top: 3px solid var(--color-text); border-radius: 28px 28px 0 0; padding: var(--sp-3) var(--sp-2) var(--sp-3); display: grid; gap: var(--sp-1); }
+.sheet { background: var(--color-bg); border-top: 0; border-radius: 28px 28px 0 0; padding: var(--sp-3) var(--sp-2) var(--sp-3); display: grid; gap: var(--sp-1); }
 .sheet .grab { justify-self: center; width: 44px; height: 5px; border-radius: var(--radius); background: var(--color-line); margin-bottom: var(--sp-1); }
 .sheet p { margin: 0 0 var(--sp-1); color: var(--color-muted); }
 .sheet .face { justify-self: center; width: 84px; height: auto; }
@@ -232,6 +254,7 @@ button, input { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: no-preference) {
   .btn, .chip, .nav button { transition: background-color .12s, transform .12s, box-shadow .12s; }
+  .map > :not(svg) { transition: opacity .2s; }
   .keycap .cap { transition: transform .06s, box-shadow .06s; }
   .progress .fill { transition: width .3s ease-out; }
   #climber { transition: left .3s ease-out, top .3s ease-out; }
@@ -260,6 +283,7 @@ button, input { font: inherit; color: inherit; }
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="spark" viewBox="-12 -12 24 24"><path d="M0-11C1-4 4-1 11 0 4 1 1 4 0 11-1 4-4 1-11 0-4-1-1-4 0-11Z"/></symbol>
+    <symbol id="mtn-ico" viewBox="0 0 26 20"><g stroke="#1A1A1A" stroke-width="1.6" stroke-linejoin="round"><path d="M2 18.5 L9 7 L14 13.5 L18 18.5Z" fill="color-mix(in srgb, currentColor 45%, white)"/><path d="M7 18.5 L16 3 L24.5 18.5Z" fill="currentColor"/><path d="M16 3 L12.6 8.9 L14.8 8 L16 9.8 L17.3 8 L19.4 8.9Z" fill="#fff"/></g></symbol>
     <symbol id="peak" viewBox="0 0 12 12"><path d="M1 11 6 2l5 9Z" fill="currentColor"/></symbol>
     <symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -357,6 +381,7 @@ button, input { font: inherit; color: inherit; }
         <h2 class="fx" id="h-home" data-text="어느 산 갈까요?"><span>어느 산 갈까요?</span></h2>
       </div>
       <div class="map korea" id="korea-map"></div>
+      <div class="home-info" id="home-info"></div>
       <div class="cta"><button class="btn btn-primary" type="button" id="cta-home">서울로 갈까요~</button></div>
       <div class="home-bar" aria-hidden="true"></div>
     </section>
@@ -478,35 +503,41 @@ button, input { font: inherit; color: inherit; }
   </div>
 </div>
 
+<p class="photo-credits">산 사진: 위키미디어 공용(Wikimedia Commons) · <a href="https://commons.wikimedia.org/wiki/File:Dinosaur_Ridge_of_Seoraksan.jpg">설악산</a> Taewangkorea, CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Gwaneum_Peak_at_Songnisan.jpg">속리산</a> Yoo Chung, CC BY-SA 2.5 · <a href="https://commons.wikimedia.org/wiki/File:Mount_Gyeryong_from_Jang-gun_peak.jpg">계룡산</a> Yoo Chung, CC BY-SA 2.5 · <a href="https://commons.wikimedia.org/wiki/File:Deogyusan_from_Hyangjeok_Peak.jpg">덕유산</a> Yoo Chung, CC BY-SA 2.5 · <a href="https://commons.wikimedia.org/wiki/File:Korea-Mountain-Jirisan-15.jpg">지리산</a> eimoberg, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Juwangsan_national_park.jpg">주왕산</a> garycycles3, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Hallasan_Above.jpg">한라산</a> LG전자, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Seoul.Mountain-Gwanaksan-01.jpg">관악산</a> hojusaram, CC BY-SA 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Bukhansan_(북한산).jpg">북한산</a> Kellnerp, CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Mount_Inwang.jpg">인왕산</a> MonasteryInwang, CC BY-SA 4.0</p>
 <p class="foot-note">입력칸 문장은 예시예요. 캐릭터와 앱 아이콘은 보내 주신 시트와 레퍼런스에서 잘라 쓴 임시 에셋이에요. 지도는 위경도를 바탕으로 단순화한 그림이라 실제 경계와 다를 수 있어요.</p>
 
 <script>
 (function () {
   'use strict';
-  var IMG = { greet: 'assets/characters/sue-greet.png', climb: 'assets/characters/sue-climb.png', cheer: 'assets/characters/sue-cheer.png', front: 'assets/characters/sue-front.png', yaho: 'assets/characters/sue-yaho.png' };
+  var IMG = { greet: 'assets/characters/sue-greet.png', climb: 'assets/characters/sue-climb.png', cheer: 'assets/characters/sue-cheer.png', front: 'assets/characters/sue-front.png', back: 'assets/characters/sue-back.png', yaho: 'assets/characters/sue-yaho.png' };
   var KOREA_D = 'M9.6 55.6 L20.9 52.3 L33.9 43.2 L45.7 33.4 L53.1 24.3 L71.8 22.7 L87.0 23.2 L96.6 20.0 L104.4 9.2 L107.0 7.6 L111.8 18.9 L117.0 30.2 L124.0 41.5 L130.5 52.3 L137.0 61.0 L142.2 70.1 L147.9 82.5 L151.4 95.5 L153.1 109.5 L152.2 124.1 L150.9 134.8 L153.6 142.9 L159.6 144.0 L157.5 151.0 L154.9 163.4 L152.2 176.4 L147.9 185.0 L141.4 193.6 L134.8 198.0 L128.3 196.9 L121.8 201.2 L118.3 210.4 L115.3 217.4 L109.6 210.4 L102.2 208.7 L93.5 210.9 L86.1 214.1 L79.6 218.5 L73.9 222.8 L67.4 228.2 L60.9 230.3 L53.1 226.5 L45.7 233.6 L37.0 238.4 L28.3 240.6 L21.8 234.6 L17.4 224.9 L22.6 213.1 L20.4 202.3 L24.8 194.2 L18.7 183.4 L25.2 174.2 L27.0 164.5 L34.8 152.7 L31.3 145.6 L27.0 134.8 L28.3 124.1 L19.6 118.7 L10.9 110.6 L17.4 101.9 L25.2 98.7 L32.6 95.5 L41.3 94.4 L38.3 86.3 L31.3 78.2 L30.4 68.5 L29.1 61.0 L21.8 59.3 L9.6 55.6Z';
   var SEOUL_D = 'M34.2 93.4 L57.0 68.3 L85.5 57.5 L108.3 35.9 L125.4 10.8 L148.3 14.4 L171.1 18.0 L193.9 18.0 L205.3 39.5 L211.0 68.3 L239.5 89.8 L253.7 107.8 L245.2 129.3 L250.9 154.5 L228.1 176.0 L205.3 183.2 L188.2 197.6 L165.4 201.2 L142.6 204.8 L119.7 197.6 L102.6 186.8 L79.8 176.0 L62.7 161.7 L45.6 147.3 L17.1 132.9 L14.3 115.0 L34.2 93.4Z';
   var HAN_D = 'M2.9 82.6 C8.1 85.2 23.8 93.6 34.2 98.4 C44.7 103.2 56.1 107.5 65.6 111.4 C75.1 115.4 83.6 117.9 91.2 122.1 C98.8 126.3 104.6 132.9 111.2 136.5 C117.8 140.1 124.0 142.5 131.1 143.7 C138.2 144.9 146.4 144.9 154.0 143.7 C161.6 142.5 169.2 138.9 176.8 136.5 C184.4 134.1 192.0 131.7 199.6 129.3 C207.2 126.9 214.8 125.1 222.4 122.1 C230.0 119.1 238.1 115.0 245.2 111.4 C252.3 107.8 261.8 102.4 265.1 100.6';
-  var MAP_W = 269.7, MAP_H = 310.2;
+  var MAP_VB = [0, 0, 232, 304];  /* 전국 지도 보이는 범위 (울릉도·독도는 약식 위치) */
   var JEJU = { cx: 28.3, cy: 289.7, rx: 17.4, ry: 9.2 };
-  var ULLEUNG = [216.2, 67.4], DOKDO = [259.7, 81.4];
+  var ULLEUNG = [196, 60], DOKDO = [220, 74];
+  /* 도 경계: 위경도로 그린 대략적인 경계를 남한 윤곽으로 잘라 쓴다. 경기는 산이 없어 고를 수 없음. 전북·전남은 '전라' 하나로 묶음 */
+  var PROV = [{"id": "gyeonggi", "d": "M-69.6 -24.3 L54.4 -24.3 L54.4 23.2 L58.7 37.8 L65.2 43.2 L73.9 51.3 L74.8 62.1 L77.4 70.2 L80.5 78.3 L82.6 83.7 L74.8 89.1 L67.4 91.8 L61.8 98.3 L52.2 97.2 L43.5 95.6 L39.1 96.1 L-69.6 96.1Z", "fill": "color-mix(in srgb, var(--color-muted) 12%, white)"}, {"id": "gangwon", "d": "M54.4 -24.3 L243.6 -24.3 L243.6 89.1 L153.1 89.1 L139.2 88.0 L128.3 91.8 L115.3 91.8 L104.4 89.1 L93.5 86.4 L82.6 83.7 L80.5 78.3 L77.4 70.2 L74.8 62.1 L73.9 51.3 L65.2 43.2 L58.7 37.8 L54.4 23.2Z", "fill": "color-mix(in srgb, var(--color-success) 30%, white)"}, {"id": "chungbuk", "d": "M82.6 83.7 L93.5 86.4 L104.4 89.1 L115.3 91.8 L106.6 102.6 L93.5 113.4 L89.2 124.2 L87.0 135.0 L87.0 143.1 L76.1 143.1 L71.8 137.7 L68.7 126.9 L63.1 118.8 L60.9 108.0 L61.8 98.3 L67.4 91.8 L74.8 89.1Z", "fill": "color-mix(in srgb, var(--color-info) 22%, white)"}, {"id": "chungnam", "d": "M-69.6 96.1 L39.1 96.1 L43.5 95.6 L52.2 97.2 L61.8 98.3 L60.9 108.0 L63.1 118.8 L68.7 126.9 L71.8 137.7 L76.1 143.1 L71.8 149.6 L63.1 148.5 L54.4 143.1 L45.7 145.8 L34.8 147.4 L-69.6 147.4Z", "fill": "color-mix(in srgb, var(--color-info) 36%, white)"}, {"id": "gyeongbuk", "d": "M153.1 89.1 L243.6 89.1 L243.6 164.7 L154.4 164.7 L150.1 165.8 L143.5 167.4 L132.7 170.1 L121.8 169.0 L108.8 167.4 L97.9 159.3 L86.1 151.2 L87.0 143.1 L87.0 135.0 L89.2 124.2 L93.5 113.4 L106.6 102.6 L115.3 91.8 L128.3 91.8 L139.2 88.0Z", "fill": "color-mix(in srgb, var(--color-success) 18%, white)"}, {"id": "gyeongnam", "d": "M243.6 164.7 L243.6 256.5 L80.5 256.5 L80.5 205.2 L78.3 194.4 L74.8 185.2 L73.9 180.9 L76.1 170.1 L82.6 156.6 L86.1 151.2 L97.9 159.3 L108.8 167.4 L121.8 169.0 L132.7 170.1 L143.5 167.4 L150.1 165.8 L154.4 164.7Z", "fill": "color-mix(in srgb, var(--color-primary) 22%, white)"}, {"id": "jeolla", "d": "M-69.6 147.4 L34.8 147.4 L45.7 145.8 L54.4 143.1 L63.1 148.5 L71.8 149.6 L76.1 143.1 L87.0 143.1 L86.1 151.2 L82.6 156.6 L76.1 170.1 L73.9 180.9 L74.8 185.2 L78.3 194.4 L80.5 205.2 L80.5 256.5 L-69.6 256.5Z", "fill": "color-mix(in srgb, var(--color-warning) 34%, white)"}];
+  var SEOUL_NAT_D = 'M39.1 63.2 L45.7 56.7 L52.2 57.8 L55.7 64.8 L52.2 70.7 L45.7 70.2 L40.0 68.6Z';
+  var PROV_FILL = {"jeju": "color-mix(in srgb, var(--color-warning) 22%, white)", "seoul": "color-mix(in srgb, var(--color-primary) 30%, white)"};
+
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var REGIONS = [
-    { id: 'seoul', name: '서울', chip: [47, 64], center: [47, 64], mts: ['gwanak', 'bukhan', 'inwang'], seoul: true },
-    { id: 'gangwon', name: '강원', chip: [102, 54], center: [104, 52], mts: ['seorak'], vb: [43.3, -1.1, 117.8, 102.0] },
-    { id: 'chungbuk', name: '충북', chip: [88, 97], center: [84, 106], mts: ['songni'], vb: [45.4, 75.4, 87.5, 75.7] },
-    { id: 'chungnam', name: '충남', chip: [31, 114], center: [36, 122], mts: ['gyeryong'], vb: [-0.8, 84.4, 82.2, 71.1] },
-    { id: 'jeonbuk', name: '전북', chip: [50, 163], center: [52, 160], mts: ['deogyu'], vb: [9.9, 127.9, 84.6, 73.2] },
-    { id: 'gyeongbuk', name: '경북', chip: [121, 107], center: [126, 128], mts: ['juwang'], vb: [70.6, 80.0, 111.0, 96.1] },
-    { id: 'gyeongnam', name: '경남', chip: [112, 190], center: [104, 186], mts: ['jiri'], vb: [61.6, 148.0, 94.2, 81.5] },
-    { id: 'jeju', name: '제주', chip: [56, 274], center: [28.3, 289.7], mts: ['halla'], vb: [0.1, 265.5, 56.4, 48.8] }
+    { id: 'seoul', name: '서울', zoom: [27, 47, 42, 36.4], chip: [47.0, 63.7], center: [47, 64], mts: ['gwanak', 'bukhan', 'inwang'], seoul: true },
+    { id: 'gangwon', name: '강원', chip: [102.2, 55.6], center: [104, 52], mts: ['seorak'], vb: [43.3, -1.1, 117.8, 102.0] },
+    { id: 'chungbuk', name: '충북', chip: [81.8, 106.4], center: [84, 106], mts: ['songni'], vb: [45.4, 75.4, 87.5, 75.7] },
+    { id: 'chungnam', name: '충남', chip: [41.3, 120.4], center: [36, 122], mts: ['gyeryong'], vb: [-0.8, 84.4, 82.2, 71.1] },
+    { id: 'jeolla', name: '전라도', chip: [45.7, 186.3], center: [45.7, 186.3], mts: ['deogyu'], vb: [-10, 130, 120, 104] },
+    { id: 'gyeongbuk', name: '경북', chip: [122.7, 129.6], center: [126, 128], mts: ['juwang'], vb: [70.6, 80.0, 111.0, 96.1] },
+    { id: 'gyeongnam', name: '경남', chip: [103.5, 185.2], center: [104, 186], mts: ['jiri'], vb: [61.6, 148.0, 94.2, 81.5] },
+    { id: 'jeju', name: '제주', chip: [28.3, 271.0], center: [28.3, 289.7], mts: ['halla'], vb: [0.1, 265.5, 56.4, 48.8] }
   ];
   var MTS = {
     seorak:   { name: '설악산', region: 'gangwon',   loc: '강원 속초·인제·양양', h: 1708, peak: '대청봉', pos: [111.6, 34.0], type: 'jagged' },
     songni:   { name: '속리산', region: 'chungbuk',  loc: '충북 보은',          h: 1058, peak: '천왕봉', pos: [85.7, 119.2], type: 'rocky' },
     gyeryong: { name: '계룡산', region: 'chungnam',  loc: '충남 공주·계룡',     h: 845,  peak: '천황봉', pos: [57.0, 130.0], type: 'jagged' },
-    deogyu:   { name: '덕유산', region: 'jeonbuk',   loc: '전북 무주',          h: 1614, peak: '향적봉', pos: [80.5, 155.9], type: 'round' },
+    deogyu:   { name: '덕유산', region: 'jeolla',    loc: '전북 무주',          h: 1614, peak: '향적봉', pos: [80.5, 155.9], type: 'round' },
     jiri:     { name: '지리산', region: 'gyeongnam', loc: '경남 산청·함양·하동', h: 1915, peak: '천왕봉', pos: [79.6, 183.9], type: 'round' },
     juwang:   { name: '주왕산', region: 'gyeongbuk', loc: '경북 청송',          h: 721,  peak: '주봉',   pos: [142.2, 126.8], type: 'rocky' },
     halla:    { name: '한라산', region: 'jeju',      loc: '제주',               h: 1947, peak: '백록담', pos: [27.4, 290.7], type: 'dome' },
@@ -515,6 +546,9 @@ button, input { font: inherit; color: inherit; }
     inwang:   { name: '인왕산', region: 'seoul',     loc: '서울 종로구·서대문구', h: 338, peak: '정상', pos: [123.7, 93.4], type: 'rocky' }
   };
   var SEOUL_VB = [0, -4.6, 268, 232];
+  /* 산 확인 화면 사진: 위키미디어 공용(Wikimedia Commons)의 CC 라이선스 사진. 출처는 휴대폰 밖 아래 사진 정보에 적는다 */
+  var PHOTOS = { "seorak": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Dinosaur_Ridge_of_Seoraksan.jpg/960px-Dinosaur_Ridge_of_Seoraksan.jpg", "by": "Taewangkorea", "lic": "CC BY-SA 4.0", "file": "Dinosaur_Ridge_of_Seoraksan.jpg" }, "songni": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Gwaneum_Peak_at_Songnisan.jpg/960px-Gwaneum_Peak_at_Songnisan.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Gwaneum_Peak_at_Songnisan.jpg" }, "gyeryong": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Mount_Gyeryong_from_Jang-gun_peak.jpg/960px-Mount_Gyeryong_from_Jang-gun_peak.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Mount_Gyeryong_from_Jang-gun_peak.jpg" }, "deogyu": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Deogyusan_from_Hyangjeok_Peak.jpg/960px-Deogyusan_from_Hyangjeok_Peak.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Deogyusan_from_Hyangjeok_Peak.jpg" }, "jiri": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Korea-Mountain-Jirisan-15.jpg/960px-Korea-Mountain-Jirisan-15.jpg", "by": "eimoberg", "lic": "CC BY 2.0", "file": "Korea-Mountain-Jirisan-15.jpg" }, "juwang": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Juwangsan_national_park.jpg/960px-Juwangsan_national_park.jpg", "by": "garycycles3", "lic": "CC BY 2.0", "file": "Juwangsan_national_park.jpg" }, "halla": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hallasan_Above.jpg/960px-Hallasan_Above.jpg", "by": "LG전자", "lic": "CC BY 2.0", "file": "Hallasan_Above.jpg" }, "gwanak": { "src": "https://upload.wikimedia.org/wikipedia/commons/9/99/Seoul.Mountain-Gwanaksan-01.jpg", "by": "hojusaram", "lic": "CC BY-SA 2.0", "file": "Seoul.Mountain-Gwanaksan-01.jpg" }, "bukhan": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Bukhansan_%28%EB%B6%81%ED%95%9C%EC%82%B0%29.jpg/960px-Bukhansan_%28%EB%B6%81%ED%95%9C%EC%82%B0%29.jpg", "by": "Kellnerp", "lic": "CC BY-SA 4.0", "file": "Bukhansan_(북한산).jpg" }, "inwang": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Inwang.jpg/960px-Mount_Inwang.jpg", "by": "MonasteryInwang", "lic": "CC BY-SA 4.0", "file": "Mount_Inwang.jpg" } };
+
 
   var state = { screen: 'home', region: 'seoul', mountain: 'gwanak', progress: 0, nextFoot: 'l', shouted: false };
 
@@ -528,10 +562,27 @@ button, input { font: inherit; color: inherit; }
   function fmt(n) { return n.toLocaleString('ko-KR'); }
   function setFx(el, text) { el.setAttribute('data-text', text); el.querySelector('span').textContent = text; }
   function peakLabel(m) { return (m.peak === '정상' ? '정상' : m.peak) + ' ' + fmt(m.h) + 'm'; }
-  function stepsFor(m) { return Math.max(6, Math.min(22, Math.round(m.h / 90))); }
+  function stepsFor(m) { return Math.round(m.h / 100 * 30); }   /* 100m당 30번 */
   function summitName(m) { return m.peak === '정상' ? m.name + ' 정상' : m.peak; }
   function pct(v, o, s) { return ((v - o) / s * 100) + '%'; }
   var PEAK_ICON = '<svg aria-hidden="true"><use href="#peak"/></svg>';
+  /* 홈 슈갤 말풍선 (지역마다 한 줄, 일본어 표기는 한 문장 1개까지) */
+  var SAY = {
+    seoul: '서울은 산이 세 곳이나 있어요~ 가볍게 슝 다녀올까요?✌🏻',
+    gangwon: '설악산은 바위가 쵸 멋져요~ 대청봉까지 같이 가요✨',
+    chungbuk: '속리산이에요~ 쌓인 말 두고 오기 딱 좋은 산이죠💖',
+    chungnam: '계룡산 정상각이에요~ 천황봉에서 크게 외쳐볼까요?',
+    jeolla: '덕유산은 능선이 완전 부드러워요~ 쭉쭉 올라가요✨',
+    gyeongbuk: '주왕산은 바위 절벽이 마지 멋있어요~ 슝 가볼까요?',
+    gyeongnam: '지리산은 1,915m예요! 오래 쌓인 말 있는 날 딱이죠✌🏻',
+    jeju: '한라산은 남한에서 제일 높아요~ 정상각 제대로죠✨'
+  };
+  /* 난이도: 높이로 나눈다 (1 산책 · 2 보통 · 3 도전) */
+  function levelFor(m) { return m.h < 700 ? 1 : m.h < 1300 ? 2 : 3; }
+  var LV_NAME = ['', '산책', '보통', '도전'];
+  function lvBadge(m) { var n = levelFor(m); var icons = ''; for (var i = 0; i < n; i++) icons += PEAK_ICON; return '<span class="lv" data-lv="' + n + '">' + icons + ' ' + LV_NAME[n] + '</span>'; }
+  /* 예상 시간: 1초에 5번 누른다고 보고 10초 단위로 */
+  function climbTime(m) { var t = Math.round(stepsFor(m) / 5 / 10) * 10; return t < 60 ? '약 ' + t + '초' : '약 ' + Math.floor(t / 60) + '분' + (t % 60 ? ' ' + (t % 60) + '초' : ''); }
 
   /* ---------- 화면 전환 ---------- */
   var screens = document.querySelectorAll('.screen');
@@ -559,44 +610,97 @@ button, input { font: inherit; color: inherit; }
     if (t) go(t.getAttribute('data-go'));
   });
 
+  /* ---------- 지도 공통: 육지(그림자) + 도별 색 + 도 경계 실선 + 해안선 ---------- */
+  function jejuEl(extra) { return '<ellipse cx="' + JEJU.cx + '" cy="' + JEJU.cy + '" rx="' + JEJU.rx + '" ry="' + JEJU.ry + '" transform="rotate(-4 ' + JEJU.cx + ' ' + JEJU.cy + ')"' + (extra || '') + '/>'; }
+  function landSVG(key, sel) {
+    var NS = ' vector-effect="non-scaling-stroke"';
+    var on = function (id) { return id === sel ? 'color-mix(in srgb, var(--color-primary) 45%, white)' : null; };
+    return '<defs><clipPath id="land-' + key + '"><path d="' + KOREA_D + '"/>' + jejuEl() + '</clipPath></defs>' +
+      '<g fill="var(--line-dark)" transform="translate(0 3)"><path d="' + KOREA_D + '"/>' + jejuEl() + '</g>' +
+      '<g clip-path="url(#land-' + key + ')" stroke="var(--color-text)" stroke-width="1.3" stroke-linejoin="round">' +
+        PROV.map(function (pv) { return '<path d="' + pv.d + '" fill="' + (on(pv.id) || pv.fill) + '"' + NS + '/>'; }).join('') +
+        '<path d="' + SEOUL_NAT_D + '" fill="' + (on('seoul') || PROV_FILL.seoul) + '"' + NS + '/>' +
+        jejuEl(' fill="' + (on('jeju') || PROV_FILL.jeju) + '"' + NS) +
+      '</g>' +
+      '<g fill="none" stroke="var(--color-text)" stroke-width="2.4" stroke-linejoin="round"><path d="' + KOREA_D + '"' + NS + '/>' + jejuEl(NS) + '</g>';
+  }
+
   /* ---------- 1. 전국 지도 ---------- */
   function renderKorea() {
     var tri = '';
     Object.keys(MTS).forEach(function (k) {
       var m = MTS[k]; if (m.region === 'seoul') return;
-      tri += '<path d="M' + (m.pos[0] - 4.5) + ' ' + (m.pos[1] + 3.5) + ' L' + m.pos[0] + ' ' + (m.pos[1] - 4.5) + ' L' + (m.pos[0] + 4.5) + ' ' + (m.pos[1] + 3.5) + 'Z" fill="var(--color-success)" stroke="var(--color-text)" stroke-width="1.5" stroke-linejoin="round"/>';
+      tri += '<use href="#mtn-ico" x="' + (m.pos[0] - 8) + '" y="' + (m.pos[1] - 10) + '" width="16" height="12.3" style="color:var(--color-success)"/>';
     });
     var svg =
-      '<svg viewBox="0 0 ' + MAP_W + ' ' + MAP_H + '" role="img" aria-label="대한민국 지도. 산이 있는 지역 8곳을 고를 수 있고, 동쪽 바다에 울릉도와 독도가 있어요">' +
-        '<rect x="0" y="0" width="' + MAP_W + '" height="' + MAP_H + '" fill="var(--sea)"/>' +
-        '<g fill="#fff" opacity=".9"><use href="#spark" x="190" y="150" width="18" height="18"/><use href="#spark" x="226" y="196" width="12" height="12"/><use href="#spark" x="12" y="14" width="14" height="14"/></g>' +
-        '<g stroke="var(--color-text)" stroke-width="2.4" stroke-linejoin="round">' +
-          '<path d="' + KOREA_D + '" fill="var(--tint-primary)"/>' +
-          '<ellipse cx="' + JEJU.cx + '" cy="' + JEJU.cy + '" rx="' + JEJU.rx + '" ry="' + JEJU.ry + '" fill="var(--tint-primary)" transform="rotate(-4 ' + JEJU.cx + ' ' + JEJU.cy + ')"/>' +
-          '<ellipse cx="' + ULLEUNG[0] + '" cy="' + ULLEUNG[1] + '" rx="4.2" ry="3.6" fill="var(--tint-primary)" stroke-width="1.8"/>' +
-          '<circle cx="' + (DOKDO[0] - 1.6) + '" cy="' + DOKDO[1] + '" r="1.7" fill="var(--tint-primary)" stroke-width="1.4"/>' +
-          '<circle cx="' + (DOKDO[0] + 1.8) + '" cy="' + (DOKDO[1] + .6) + '" r="1.5" fill="var(--tint-primary)" stroke-width="1.4"/>' +
+      '<svg id="korea-svg" viewBox="' + MAP_VB.join(' ') + '" role="img" aria-label="대한민국 지도. 도마다 경계선이 있고, 산이 있는 지역 8곳을 고를 수 있어요. 동쪽 바다에 울릉도와 독도가 있어요">' +
+        '<rect x="-40" y="-40" width="320" height="400" fill="var(--sea)"/>' +
+        '<g fill="#fff" opacity=".9"><use href="#spark" x="176" y="150" width="18" height="18"/><use href="#spark" x="200" y="200" width="12" height="12"/><use href="#spark" x="12" y="14" width="14" height="14"/></g>' +
+        landSVG('home', state.region) +
+        '<g stroke="var(--color-text)" stroke-linejoin="round" fill="color-mix(in srgb, var(--color-muted) 12%, white)">' +
+          '<ellipse cx="' + ULLEUNG[0] + '" cy="' + ULLEUNG[1] + '" rx="4.2" ry="3.6" stroke-width="1.8"/>' +
+          '<circle cx="' + (DOKDO[0] - 1.6) + '" cy="' + DOKDO[1] + '" r="1.7" stroke-width="1.4"/>' +
+          '<circle cx="' + (DOKDO[0] + 1.8) + '" cy="' + (DOKDO[1] + .6) + '" r="1.5" stroke-width="1.4"/>' +
         '</g>' +
         tri +
-        '<g font-family="Noto Sans KR, sans-serif" font-size="11" font-weight="700" fill="var(--color-text)" text-anchor="middle">' +
-          '<text x="' + ULLEUNG[0] + '" y="' + (ULLEUNG[1] + 17) + '">울릉도</text>' +
-          '<text x="' + (DOKDO[0] + 6) + '" y="' + (DOKDO[1] + 16) + '" text-anchor="end">독도</text>' +
+        '<g font-family="Noto Sans KR, sans-serif" font-size="10" font-weight="700" fill="var(--color-text)" text-anchor="middle">' +
+          '<text x="' + ULLEUNG[0] + '" y="' + (ULLEUNG[1] + 15) + '">울릉도</text>' +
+          '<text x="' + DOKDO[0] + '" y="' + (DOKDO[1] + 15) + '">독도</text>' +
         '</g>' +
       '</svg>';
     var chips = REGIONS.map(function (r) {
-      return '<button class="chip' + (r.id === state.region ? ' on' : '') + '" type="button" data-region="' + r.id + '" aria-pressed="' + (r.id === state.region) + '" style="left:' + pct(r.chip[0], 0, MAP_W) + ';top:' + pct(r.chip[1], 0, MAP_H) + '">' + r.name + '</button>';
+      return '<button class="chip' + (r.id === state.region ? ' on' : '') + '" type="button" data-region="' + r.id + '" aria-pressed="' + (r.id === state.region) + '" style="left:' + pct(r.chip[0], MAP_VB[0], MAP_VB[2]) + ';top:' + pct(r.chip[1], MAP_VB[1], MAP_VB[3]) + '">' + r.name + '</button>';
     }).join('');
     $('korea-map').innerHTML = svg + chips +
       '<div class="jp-sticker sm" aria-hidden="true"><span class="jp">ヤッホー！</span><span class="sub">얏호~!</span></div>' +
       '<img class="greeter bob" src="' + IMG.greet + '" alt="손 흔드는 회장 슈갤">' +
+      '<p class="say" aria-live="polite">' + SAY[state.region] + '</p>' +
       '<span class="frame" aria-hidden="true"></span>';
     $('cta-home').textContent = ro(regionById(state.region).name) + ' 갈까요~';
   }
+  /* 같은 버튼을 0.4초 안에 두 번 누르면(더블클릭·두 번 탭) 다음 화면으로 넘어간다 */
+  var lastTap = { id: null, t: 0 };
+  function isDoubleTap(id) {
+    var now = Date.now(), dbl = lastTap.id === id && now - lastTap.t < 400;
+    lastTap = dbl ? { id: null, t: 0 } : { id: id, t: now };
+    return dbl;
+  }
   $('korea-map').addEventListener('click', function (e) {
     var b = e.target.closest('[data-region]'); if (!b) return;
-    selectRegion(b.getAttribute('data-region'));
+    var id = b.getAttribute('data-region');
+    selectRegion(id);
+    if (isDoubleTap('region:' + id)) zoomToRegion();
   });
-  $('cta-home').addEventListener('click', function () { go('region'); });
+  /* 줌인: 지도 보이는 범위(viewBox)를 고른 지역까지 천천히 좁힌 뒤 지역 지도로 넘어간다 */
+  var zooming = false;
+  function zoomToRegion() {
+    if (zooming) return;
+    var r = regionById(state.region), svgEl = $('korea-svg');
+    var vb = r.seoul ? r.zoom : r.vb;
+    /* 지도 칸 비율에 맞춰 위아래를 넓혀서 빈 곳 없이 확대한다 */
+    var th = vb[2] * MAP_VB[3] / MAP_VB[2];
+    var to = [vb[0], vb[1] + vb[3] / 2 - th / 2, vb[2], th];
+    if (reduce || !svgEl) { go('region'); return; }
+    zoomSvg(svgEl, $('korea-map'), MAP_VB, to, 'region');
+  }
+  /* 지도 보이는 범위(viewBox)를 from → to로 0.75초 동안 바꾼 뒤 next 화면으로 */
+  function zoomSvg(svgEl, box, from, to, next) {
+    zooming = true;
+    box.classList.add('zooming');
+    var t0 = performance.now(), dur = 750;
+    function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function frame(now) {
+      var k = ease(Math.min(1, (now - t0) / dur));
+      svgEl.setAttribute('viewBox', from.map(function (v, i) { return (v + (to[i] - v) * k).toFixed(2); }).join(' '));
+      if (k < 1) { requestAnimationFrame(frame); return; }
+      zooming = false;
+      go(next);
+      box.classList.remove('zooming');
+      svgEl.setAttribute('viewBox', from.join(' '));
+    }
+    requestAnimationFrame(frame);
+  }
+  $('cta-home').addEventListener('click', zoomToRegion);
   function selectRegion(id) {
     state.region = id;
     var r = regionById(id);
@@ -610,7 +714,7 @@ button, input { font: inherit; color: inherit; }
     var vb = r.seoul ? SEOUL_VB : r.vb;
     var svg;
     if (r.seoul) {
-      svg = '<svg viewBox="' + vb.join(' ') + '" role="img" aria-label="서울 지도. 한강이 가운데를 가로지르고 북한산, 인왕산, 관악산이 표시되어 있어요">' +
+      svg = '<svg id="region-svg" viewBox="' + vb.join(' ') + '" role="img" aria-label="서울 지도. 한강이 가운데를 가로지르고 북한산, 인왕산, 관악산이 표시되어 있어요">' +
         '<rect x="' + vb[0] + '" y="' + vb[1] + '" width="' + vb[2] + '" height="' + vb[3] + '" fill="var(--sea)"/>' +
         '<path d="' + SEOUL_D + '" fill="var(--tint-primary)" stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round"/>' +
         '<path d="' + HAN_D + '" fill="none" stroke="var(--color-text)" stroke-width="15" stroke-linecap="round"/>' +
@@ -620,17 +724,9 @@ button, input { font: inherit; color: inherit; }
         '<g fill="#fff"><use href="#spark" x="16" y="20" width="16" height="16"/><use href="#spark" x="236" y="190" width="14" height="14"/></g>' +
         markers(r) + '</svg>';
     } else {
-      var rad = vb[2] * 0.34;
-      svg = '<svg viewBox="' + vb.join(' ') + '" role="img" aria-label="' + r.name + ' 지역을 확대한 지도. ' + r.mts.map(function (k) { return MTS[k].name; }).join(', ') + '이 표시되어 있어요">' +
-        '<defs><clipPath id="land-' + r.id + '"><path d="' + KOREA_D + '"/><ellipse cx="' + JEJU.cx + '" cy="' + JEJU.cy + '" rx="' + JEJU.rx + '" ry="' + JEJU.ry + '" transform="rotate(-4 ' + JEJU.cx + ' ' + JEJU.cy + ')"/></clipPath></defs>' +
+      svg = '<svg id="region-svg" viewBox="' + vb.join(' ') + '" role="img" aria-label="' + r.name + ' 지역을 확대한 지도. ' + r.mts.map(function (k) { return MTS[k].name; }).join(', ') + '이 표시되어 있어요">' +
         '<rect x="' + vb[0] + '" y="' + vb[1] + '" width="' + vb[2] + '" height="' + vb[3] + '" fill="var(--sea)"/>' +
-        '<path d="' + KOREA_D + '" fill="var(--tint-primary)"/>' +
-        '<ellipse cx="' + JEJU.cx + '" cy="' + JEJU.cy + '" rx="' + JEJU.rx + '" ry="' + JEJU.ry + '" fill="var(--tint-primary)" transform="rotate(-4 ' + JEJU.cx + ' ' + JEJU.cy + ')"/>' +
-        '<circle cx="' + r.center[0] + '" cy="' + r.center[1] + '" r="' + rad + '" fill="url(#glow)" clip-path="url(#land-' + r.id + ')"/>' +
-        '<g fill="none" stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke">' +
-          '<path d="' + KOREA_D + '" vector-effect="non-scaling-stroke"/>' +
-          '<ellipse cx="' + JEJU.cx + '" cy="' + JEJU.cy + '" rx="' + JEJU.rx + '" ry="' + JEJU.ry + '" transform="rotate(-4 ' + JEJU.cx + ' ' + JEJU.cy + ')" vector-effect="non-scaling-stroke"/>' +
-        '</g>' +
+        landSVG('region', r.id) +
         markers(r) + '</svg>';
     }
     var chips = r.mts.map(function (k) {
@@ -657,18 +753,28 @@ button, input { font: inherit; color: inherit; }
     var vb = r.seoul ? SEOUL_VB : r.vb;
     var s = vb[2] / 268;
     return r.mts.map(function (k) {
-      var m = MTS[k], x = m.pos[0], y = m.pos[1], w = 9 * s, h = 11 * s;
-      return '<path d="M' + (x - w) + ' ' + (y + h * .45) + ' L' + x + ' ' + (y - h * .55) + ' L' + (x + w) + ' ' + (y + h * .45) + 'Z" fill="' + (k === state.mountain ? 'var(--color-primary)' : 'var(--color-success)') + '" stroke="var(--color-text)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+      var m = MTS[k], w = 24 * s, h = w * 20 / 26;
+      return '<use href="#mtn-ico" x="' + (m.pos[0] - w / 2) + '" y="' + (m.pos[1] - h * .8) + '" width="' + w + '" height="' + h + '" style="color:' + (k === state.mountain ? 'var(--color-primary)' : 'var(--color-success)') + '"/>';
     }).join('');
   }
   function onPickMountain(e) {
     var b = e.target.closest('[data-mt]'); if (!b) return;
     state.mountain = b.getAttribute('data-mt');
     renderAll();
+    if (e.currentTarget.id === 'region-map' && isDoubleTap('mt:' + state.mountain)) zoomToMountain();
   }
   $('region-map').addEventListener('click', onPickMountain);
   $('mt-list').addEventListener('click', onPickMountain);
-  $('cta-region').addEventListener('click', function () { go('mountain'); });
+  /* 줌인: 지역 지도에서 고른 산 쪽으로 확대한 뒤 산 확인 화면으로 */
+  function zoomToMountain() {
+    if (zooming) return;
+    var r = regionById(state.region), m = MTS[state.mountain], svgEl = $('region-svg');
+    var vb = r.seoul ? SEOUL_VB : r.vb;
+    if (reduce || !svgEl) { go('mountain'); return; }
+    var w = vb[2] * .22, h = vb[3] * .22;
+    zoomSvg(svgEl, $('region-map'), vb, [m.pos[0] - w / 2, m.pos[1] - h / 2, w, h], 'mountain');
+  }
+  $('cta-region').addEventListener('click', zoomToMountain);
 
   /* ---------- 산 일러스트 ---------- */
   function mountainShape(m) {
@@ -704,7 +810,7 @@ button, input { font: inherit; color: inherit; }
     setFx($('h-mountain'), m.name + ' 올라갈까요~?');
     $('mountain-loc').textContent = m.loc;
     $('mountain-peak').textContent = peakLabel(m);
-    $('mountain-steps').textContent = '키캡 약 ' + stepsFor(m) + '번';
+    $('mountain-steps').textContent = '키캡 약 ' + fmt(stepsFor(m)) + '번';
     $('mountain-scene').innerHTML =
       '<svg viewBox="0 0 268 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + m.name + ' 일러스트">' +
         sceneSky(250) +
@@ -714,8 +820,9 @@ button, input { font: inherit; color: inherit; }
         mountainShape(m) +
         sparkles([[96, 18, 18], [30, 104, 12], [238, 112, 14], [232, 206, 20]]) +
       '</svg>' +
+      '<img class="photo" src="' + PHOTOS[state.mountain].src + '" alt="' + m.name + ' 사진" referrerpolicy="no-referrer" onerror="this.remove()">' +
       '<div class="jp-sticker sm" aria-hidden="true" style="top:12px;left:12px"><span class="jp">登山</span><span class="sub">토잔 (등산)</span></div>' +
-      '<img class="chibi bob" src="' + IMG.greet + '" alt="손 흔드는 회장 슈갤" style="height:52%;left:4%;bottom:-2px">';
+      '<img class="chibi" src="' + IMG.back + '" alt="' + m.name + '을 바라보는 회장 슈갤 뒷모습" style="height:56%;left:50%;bottom:-2px;transform:translateX(-50%)">';
   }
 
   /* ---------- 4. 등반 ---------- */
@@ -970,8 +1077,28 @@ button, input { font: inherit; color: inherit; }
   }
 
   /* ---------- 전체 갱신 ---------- */
+  /* 홈 산 정보 카드 */
+  function renderHomeInfo() {
+    var r = regionById(state.region);
+    $('home-info').innerHTML =
+      '<p class="info-head"><span>' + r.name + '의 산 ' + r.mts.length + '곳</span><span>눌러서 바로 볼 수 있어요</span></p>' +
+      r.mts.map(function (k) {
+        var m = MTS[k];
+        return '<button class="mt-card" type="button" data-mt="' + k + '" aria-pressed="' + (k === state.mountain) + '">' +
+          '<span class="ic">' + PEAK_ICON + '</span>' +
+          '<span class="grow"><span class="name">' + m.name + '</span><span class="meta">' + peakLabel(m) + ' · 키캡 ' + fmt(stepsFor(m)) + '번 · ' + climbTime(m) + '</span></span>' +
+          lvBadge(m) + '</button>';
+      }).join('');
+  }
+  $('home-info').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mt]'); if (!b) return;
+    state.mountain = b.getAttribute('data-mt');
+    renderAll();
+    go('mountain');
+  });
+
   function renderAll() {
-    renderKorea(); renderRegion(); renderMountain(); renderSummit();
+    renderKorea(); renderHomeInfo(); renderRegion(); renderMountain(); renderSummit();
     if (state.screen === 'climb') renderClimb(); else { nearShown = null; drawClimbScene(); renderClimb(); }
     if (state.screen !== 'shout') renderShoutScene();
     $('nav-region').textContent = regionById(state.region).name;
