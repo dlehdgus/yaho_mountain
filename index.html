@@ -32,6 +32,11 @@
   --tint-primary: color-mix(in srgb, var(--color-primary) 14%, white);
   --mid-primary: color-mix(in srgb, var(--color-primary) 30%, white);
   --tint-info: color-mix(in srgb, var(--color-info) 24%, white);
+  /* 등반 하늘: 높이 올라갈수록 하늘색 → 연보라 → 보라 → 핑크 (아래 구간 위쪽 색 = 위 구간 아래쪽 색이라 이어 붙여도 끊기지 않음) */
+  --sky-0: var(--tint-info);
+  --sky-1: color-mix(in srgb, color-mix(in srgb, var(--color-info) 70%, var(--color-primary)) 30%, white);
+  --sky-2: color-mix(in srgb, color-mix(in srgb, var(--color-primary) 55%, var(--color-info)) 40%, white);
+  --sky-3: color-mix(in srgb, var(--color-primary) 40%, white);
   --sea: color-mix(in srgb, var(--color-info) 16%, white);
   --tint-success: color-mix(in srgb, var(--color-success) 16%, white);
   --soft-success: color-mix(in srgb, var(--color-success) 45%, white);
@@ -207,22 +212,21 @@ button, input { font: inherit; color: inherit; }
 .progress .row { display: flex; justify-content: space-between; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; font-weight: 600; }
 .progress .row b { color: var(--color-text); }
 #climber { height: 30%; transform: translate(-50%, -94%); left: 50%; top: 99%; }
+.climb-strip { position: absolute; left: 0; right: 0; top: 0; }
+.climb-strip > svg { display: block; width: 100%; height: auto; }
 .float-word { position: absolute; transform: translate(-50%, -50%); font: 400 var(--fs-md)/1 var(--font-display); color: #fff; -webkit-text-stroke: 5px var(--color-text); paint-order: stroke fill; white-space: nowrap; pointer-events: none; z-index: 5; }
 .float-word.pink { color: var(--light-primary); }
 
-/* 키캡 버튼 (레퍼런스: 핑크 키캡 + 호피 옆면 + 흰 라벨 + 투명 아크릴 받침) */
+/* 키캡 버튼: 사용자가 준 그림(assets/keycap/, 원본 assets/reference/keycap/)을 위 키캡·아래 받침으로 나눠 쓴다. 누르면 키캡만 5px 내려간다
+   위치 값은 원본 그림 기준(키캡 438×451, 받침 406×236, 받침은 키캡보다 오른쪽 16·아래 441 지점) */
 .keys { position: relative; display: flex; justify-content: center; gap: var(--sp-3); padding-top: var(--sp-2); margin-top: auto; flex: none; }
-.keycap { position: relative; width: 116px; height: 118px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.keycap .base { position: absolute; left: 4px; right: 4px; bottom: 0; height: 40px; border-radius: 12px; border: 2px solid var(--color-text); background: linear-gradient(180deg, color-mix(in srgb, white 85%, var(--color-info)) 0%, color-mix(in srgb, white 70%, var(--color-info)) 100%); box-shadow: inset 6px 0 0 color-mix(in srgb, white 70%, transparent), inset -3px -3px 0 color-mix(in srgb, var(--color-info) 25%, transparent); }
-.keycap .base::after { content: ""; position: absolute; left: 50%; top: 12px; width: 26px; height: 12px; transform: translateX(-50%); border-radius: 50%; border: 2px solid color-mix(in srgb, var(--color-text) 45%, transparent); }
-.keycap .cap { position: absolute; left: 0; right: 0; top: 0; height: 90px; border-radius: 18px; border: 3px solid var(--color-text); background: var(--leopard); background-size: 46px 46px; box-shadow: 0 6px 0 var(--color-text); display: grid; place-items: center; }
-.keycap .face { width: 82%; height: 62%; border-radius: 12px; border: 2px solid var(--color-text); background: var(--color-primary); display: grid; place-items: center; box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--color-text) 25%, transparent); }
-.keycap .label { display: grid; justify-items: center; gap: 1px; background: #fff; border: 2px solid var(--color-text); border-radius: 10px; padding: 4px 6px; white-space: nowrap; }
-.keycap .label b { font: 400 var(--fs-sm)/1.1 var(--font-display); }
-.keycap .label small { font-size: 11px; font-weight: 700; color: var(--color-muted); line-height: 1; letter-spacing: .04em; }
-.keycap.down .cap, .keycap:active .cap { transform: translateY(5px); box-shadow: 0 1px 0 var(--color-text); }
+.keycap { position: relative; width: 96px; aspect-ratio: 438 / 677; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.keycap img { position: absolute; display: block; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.keycap .base { left: 3.65%; top: 65.14%; width: 92.69%; }
+.keycap .cap { left: 0; top: 0; width: 100%; z-index: 1; }
+.keycap.down .cap, .keycap:active .cap { transform: translateY(5px); }
 .keycap.next::before { content: "✦"; position: absolute; left: 50%; top: -18px; transform: translateX(-50%); font-size: var(--fs-lg); color: var(--color-primary); -webkit-text-stroke: 1.5px var(--color-text); z-index: 2; }
-.keycap.next .face { box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--color-text) 25%, transparent), 0 0 0 4px #fff, 0 0 0 6px var(--color-text); }
+.keycap.next .cap { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--color-primary)); }
 .keycap:disabled { cursor: default; filter: grayscale(.6); opacity: .55; }
 .hint { text-align: center; font-size: var(--fs-xs); color: var(--color-muted); margin: 10px 0 0; flex: none; }
 .hint kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 2px solid var(--color-line); border-bottom-width: 3px; border-radius: 5px; background: #fff; font: 700 11px/16px var(--font-body); color: var(--color-text); }
@@ -258,6 +262,7 @@ button, input { font: inherit; color: inherit; }
   .keycap .cap { transition: transform .06s, box-shadow .06s; }
   .progress .fill { transition: width .3s ease-out; }
   #climber { transition: left .3s ease-out, top .3s ease-out; }
+  .climb-strip { transition: transform .7s cubic-bezier(.4,0,.2,1); }
   .float-word { animation: floatUp 1.1s ease-out forwards; }
   .echo { animation: echo 1.6s ease-out forwards; }
   .shout-text.go { animation: shout 1.4s cubic-bezier(.2,.8,.3,1) forwards; }
@@ -294,6 +299,10 @@ button, input { font: inherit; color: inherit; }
       <stop offset="0" style="stop-color:var(--mid-primary)"/>
       <stop offset="1" style="stop-color:var(--tint-info)"/>
     </linearGradient>
+    <linearGradient id="sky-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-1)"/><stop offset="1" style="stop-color:var(--sky-0)"/></linearGradient>
+    <linearGradient id="sky-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-2)"/><stop offset="1" style="stop-color:var(--sky-1)"/></linearGradient>
+    <linearGradient id="sky-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-3)"/><stop offset="1" style="stop-color:var(--sky-2)"/></linearGradient>
+    <linearGradient id="sky-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-3)"/><stop offset=".55" style="stop-color:var(--sky-1)"/><stop offset="1" style="stop-color:var(--sky-0)"/></linearGradient>
     <radialGradient id="glow">
       <stop offset="0" style="stop-color:var(--color-primary);stop-opacity:.42"/>
       <stop offset=".7" style="stop-color:var(--color-primary);stop-opacity:.16"/>
@@ -443,8 +452,8 @@ button, input { font: inherit; color: inherit; }
       </div>
       <div class="scene climb" id="climb-scene"></div>
       <div class="keys" id="keys">
-        <button class="keycap next" type="button" id="key-l" aria-label="왼발로 한 걸음 (키보드 F)"><span class="base"></span><span class="cap"><span class="face"><span class="label"><b>왼발~</b><small>F</small></span></span></span></button>
-        <button class="keycap" type="button" id="key-r" aria-label="오른발로 한 걸음 (키보드 J)"><span class="base"></span><span class="cap"><span class="face"><span class="label"><b>오른발~</b><small>J</small></span></span></span></button>
+        <button class="keycap next" type="button" id="key-l" aria-label="왼발로 한 걸음 (키보드 F)"><img class="base" src="assets/keycap/base-l.png" alt=""><img class="cap" src="assets/keycap/cap-l.png" alt=""></button>
+        <button class="keycap" type="button" id="key-r" aria-label="오른발로 한 걸음 (키보드 J)"><img class="base" src="assets/keycap/base-r.png" alt=""><img class="cap" src="assets/keycap/cap-r.png" alt=""></button>
       </div>
       <p class="hint">✦ 빛나는 키캡을 번갈아 누르면 한 걸음씩 올라가요 · 키보드 <kbd>F</kbd> <kbd>J</kbd></p>
       <div class="home-bar" aria-hidden="true"></div>
@@ -570,7 +579,7 @@ button, input { font: inherit; color: inherit; }
   var PHOTOS = { "seorak": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Dinosaur_Ridge_of_Seoraksan.jpg/960px-Dinosaur_Ridge_of_Seoraksan.jpg", "by": "Taewangkorea", "lic": "CC BY-SA 4.0", "file": "Dinosaur_Ridge_of_Seoraksan.jpg" }, "songni": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Gwaneum_Peak_at_Songnisan.jpg/960px-Gwaneum_Peak_at_Songnisan.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Gwaneum_Peak_at_Songnisan.jpg" }, "gyeryong": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Mount_Gyeryong_from_Jang-gun_peak.jpg/960px-Mount_Gyeryong_from_Jang-gun_peak.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Mount_Gyeryong_from_Jang-gun_peak.jpg" }, "deogyu": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Deogyusan_from_Hyangjeok_Peak.jpg/960px-Deogyusan_from_Hyangjeok_Peak.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Deogyusan_from_Hyangjeok_Peak.jpg" }, "jiri": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Korea-Mountain-Jirisan-15.jpg/960px-Korea-Mountain-Jirisan-15.jpg", "by": "eimoberg", "lic": "CC BY 2.0", "file": "Korea-Mountain-Jirisan-15.jpg" }, "juwang": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Juwangsan_national_park.jpg/960px-Juwangsan_national_park.jpg", "by": "garycycles3", "lic": "CC BY 2.0", "file": "Juwangsan_national_park.jpg" }, "halla": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hallasan_Above.jpg/960px-Hallasan_Above.jpg", "by": "LG전자", "lic": "CC BY 2.0", "file": "Hallasan_Above.jpg" }, "gwanak": { "src": "https://upload.wikimedia.org/wikipedia/commons/9/99/Seoul.Mountain-Gwanaksan-01.jpg", "by": "hojusaram", "lic": "CC BY-SA 2.0", "file": "Seoul.Mountain-Gwanaksan-01.jpg" }, "bukhan": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Bukhansan_%28%EB%B6%81%ED%95%9C%EC%82%B0%29.jpg/960px-Bukhansan_%28%EB%B6%81%ED%95%9C%EC%82%B0%29.jpg", "by": "Kellnerp", "lic": "CC BY-SA 4.0", "file": "Bukhansan_(북한산).jpg" }, "inwang": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Inwang.jpg/960px-Mount_Inwang.jpg", "by": "MonasteryInwang", "lic": "CC BY-SA 4.0", "file": "Mount_Inwang.jpg" } };
 
 
-  var state = { screen: 'home', region: 'seoul', mountain: 'gwanak', progress: 0, nextFoot: 'l', pose: 'stand', rested: false, resting: false, shouted: false };
+  var state = { screen: 'home', region: 'seoul', mountain: 'gwanak', progress: 0, nextFoot: 'l', pose: 'stand', resting: false, lastRest: null, shouted: false };
 
   /* ---------- 공통 도우미 ---------- */
   function $(id) { return document.getElementById(id); }
@@ -819,8 +828,8 @@ button, input { font: inherit; color: inherit; }
     }
     return g + '</g>';
   }
-  function sceneSky(h) {
-    return '<rect width="268" height="' + h + '" fill="url(#sky)"/>';
+  function sceneSky(h, id) {
+    return '<rect width="268" height="' + h + '" fill="url(#' + (id || 'sky') + ')"/>';
   }
   function sparkles(list) {
     return '<g fill="#fff">' + list.map(function (p) { return '<use href="#spark" x="' + p[0] + '" y="' + p[1] + '" width="' + p[2] + '" height="' + p[2] + '"/>'; }).join('') + '</g>';
@@ -854,47 +863,125 @@ button, input { font: inherit; color: inherit; }
       '<img class="chibi" src="assets/characters/poses/pose-' + pose.n + '.png" alt="' + m.name + ' 앞에서 ' + pose.alt + '" style="height:62%;right:6%;bottom:-2px">';
   }
 
-  /* ---------- 4. 등반 ---------- */
-  var TRAIL = 'M134 282 C60 266 214 240 132 218 C72 202 196 180 140 160 C96 144 176 122 140 104 C128 96 136 86 134 76';
-  function climbSVG(near) {
-    if (near) {
-      return '<svg viewBox="0 0 268 284" role="img" aria-label="정상이 바로 앞에 보여요. 꼭대기에 핑크 깃발이 꽂혀 있어요">' + sceneSky(284) +
+  /* ---------- 4. 등반 ----------
+     높이 구간마다 화면 1장: 0~500m · 500~1000m · 1000m~정상 (최대 3장).
+     산이 그 구간 안에서 끝나면 그 화면에 꼭대기가 보이고, 더 높으면 꼭대기 없이 산 아래·중턱만 보인다.
+     화면들을 위아래로 이어 붙여 두고(아래 구간이 아래), 구간이 바뀌면 카메라가 위로 올라가듯 넘어간다.
+     모든 등산로는 아래 가운데(134, 284)에서 시작해 위 가운데(134, 0)로 나가서 다음 화면과 이어진다 */
+  var TRAIL = 'M134 284 C60 266 214 240 132 218 C72 202 196 180 140 160 C96 144 176 122 140 104 C128 96 136 86 134 76';
+  var TRAIL_UP = 'M134 284 C70 262 204 236 134 208 C76 186 196 160 134 134 C84 112 186 84 134 58 C110 46 134 20 134 0';
+  var TRAIL_NEAR = 'M134 284 C84 262 188 238 134 212 C96 194 170 168 134 146 C118 136 134 124 134 114';
+  /* 배경 그림에서 꼭대기 앞 평지가 낮게 끝나는 산은 등산로를 일찍 멈춘다 (한라산: 분화구 벽 앞에서 멈춤) */
+  var TRAIL_NEAR_BG = { halla: 'M134 284 C84 264 188 242 134 218 C104 202 158 184 134 164' };
+  function climbBands(m) {
+    var starts = [0];
+    for (var a = 500; a < m.h && a <= 1000; a += 500) starts.push(a);
+    return starts.map(function (s, i) { return { lo: s, hi: i < starts.length - 1 ? starts[i + 1] : m.h }; });
+  }
+  function bandIndex(bands, alt) {
+    for (var i = bands.length - 1; i > 0; i--) if (alt >= bands[i].lo) return i;
+    return 0;
+  }
+  function trailPaths(d, i) {
+    return '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="' + d + '" stroke="var(--color-text)" stroke-width="15"/>' +
+      '<path id="trail-' + i + '" d="' + d + '" stroke="var(--tint-warning)" stroke-width="10"/>' +
+    '</g>';
+  }
+  function trees(list) {
+    return '<g stroke="var(--color-text)" stroke-width="2" stroke-linejoin="round" fill="var(--soft-success)">' +
+      list.map(function (t) { var x = t[0], y = t[1], s = t[2]; return '<path d="M' + x + ' ' + (y - 22 * s) + ' L' + (x - 9 * s) + ' ' + y + ' L' + (x + 9 * s) + ' ' + y + 'Z"/>'; }).join('') + '</g>';
+  }
+  function altSign(x, y, text) {
+    return '<g stroke="var(--color-text)" stroke-width="2" stroke-linejoin="round"><rect x="' + x + '" y="' + y + '" width="58" height="20" rx="4" fill="#fff"/><path d="M' + (x + 10) + ' ' + (y + 20) + 'v22" stroke-width="3"/></g>' +
+      '<text x="' + (x + 29) + '" y="' + (y + 14) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--color-text)" font-family="Noto Sans KR, sans-serif">' + text + '</text>';
+  }
+  /* 배경 그림(제미나이로 만든 것)이 준비되면 이름을 여기에 넣는다: 'base', 'mid', 'summit-<산 id>'.
+     파일은 assets/climb-bg/<이름>.webp. 목록에 없으면 아래 일러스트로 그린다. 만드는 법은 docs/climb-backgrounds.md */
+  var CLIMB_BG = ['base', 'mid', 'summit-gwanak', 'summit-bukhan', 'summit-gyeryong', 'summit-juwang', 'summit-songni', 'summit-deogyu', 'summit-seorak', 'summit-inwang', 'summit-jiri', 'summit-halla'];
+  function bgImg(name) {
+    return CLIMB_BG.indexOf(name) > -1 ? '<image href="assets/climb-bg/' + name + '.webp" width="268" height="284" preserveAspectRatio="xMidYMid slice"/>' : '';
+  }
+  /* 꼭대기가 보이는 화면 (500m 이하 산: 산 아래부터 꼭대기까지 한 화면) */
+  function sceneFar(i) {
+    return '<svg viewBox="0 0 268 284" role="img" aria-label="굽이진 등산로 끝에 꼭대기가 보여요">' + sceneSky(284, 'sky-far') +
+      (bgImg('summit-' + state.mountain) ||
+        '<use href="#cloud" x="16" y="30" width="56" height="24"/><use href="#cloud" x="196" y="70" width="46" height="20"/>' +
+        '<g stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round">' +
+          '<circle cx="222" cy="32" r="16" fill="var(--color-warning)"/>' +
+          '<path d="M-4 170 L50 116 L84 146 L-4 216Z" fill="var(--soft-success)"/>' +
+          '<path d="M272 136 L230 108 L196 152 L272 226Z" fill="var(--soft-success)"/>' +
+          '<path d="M6 288 L134 50 L262 288Z" fill="var(--color-success)"/>' +
+          '<path d="M134 50 L120 76 L130 72 L136 82 L143 71 L151 76Z" fill="#fff"/>' +
+        '</g>') +
+      trailPaths(TRAIL, i) +
+      sparkles([[92, 16, 16], [18, 224, 14], [232, 238, 18]]) +
+      altSign(190, 196, summitName(MTS[state.mountain]) + ' →') +
+    '</svg>';
+  }
+  /* 산 아래 ~ 중턱: 아침 하늘 (꼭대기는 화면 위로 벗어나 있음) */
+  function sceneBase(i, top) {
+    return '<svg viewBox="0 0 268 284" role="img" aria-label="산 아래 숲길에서 출발해요. 꼭대기는 아직 안 보여요">' + sceneSky(284, 'sky-base') +
+      (bgImg('base') ||
+        '<g stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round">' +
+          '<circle cx="236" cy="96" r="14" fill="var(--color-warning)"/>' +
+          '<path d="M-6 290 L-6 160 L56 52 L84 -6 L184 -6 L212 52 L274 160 L274 290Z" fill="var(--color-success)"/>' +
+          '<path d="M70 120 L84 96 L96 112Z M184 176 L198 150 L210 172Z" fill="var(--soft-success)"/>' +
+          '<path d="M-6 290 L-6 238 Q50 216 104 242 Q172 272 274 234 L274 290Z" fill="var(--soft-success)"/>' +
+        '</g>' +
+        trees([[22, 236, 1], [44, 250, 1.2], [226, 238, 1.1], [250, 226, .9], [30, 180, .8], [236, 186, .8]]) +
+        '<use href="#cloud" x="-14" y="6" width="74" height="32"/><use href="#cloud" x="204" y="-4" width="74" height="32"/>') +
+      trailPaths(TRAIL_UP, i) +
+      sparkles([[30, 70, 14], [214, 120, 16]]) +
+      altSign(176, 40, fmt(top) + 'm ↑') +
+      altSign(20, 254, '입구') +
+    '</svg>';
+  }
+  /* 중턱 ~ 능선: 보랏빛 하늘, 구름이 발아래로 (꼭대기는 아직 위) */
+  function sceneMid(i, top) {
+    return '<svg viewBox="0 0 268 284" role="img" aria-label="구름 위 바위 능선을 지나요. 꼭대기는 아직 위에 있어요">' + sceneSky(284, 'sky-mid') +
+      (bgImg('mid') ||
+        '<g stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round">' +
+          '<path d="M-6 290 L-6 214 L36 160 L58 104 L90 42 L108 -6 L160 -6 L178 42 L210 104 L232 160 L274 214 L274 290Z" fill="var(--color-success)"/>' +
+          '<path d="M58 104 L72 84 L84 98 L74 112Z M200 120 L214 98 L226 124Z M86 196 L100 178 L112 194 L98 206Z" fill="var(--rock)"/>' +
+        '</g>' +
+        '<use href="#cloud" x="-20" y="226" width="96" height="40"/><use href="#cloud" x="192" y="236" width="96" height="40"/>' +
+        '<use href="#cloud" x="-10" y="4" width="64" height="28"/><use href="#cloud" x="212" y="-2" width="64" height="28"/>') +
+      trailPaths(TRAIL_UP, i) +
+      sparkles([[30, 90, 14], [232, 70, 18], [210, 196, 12]]) +
+      altSign(176, 40, fmt(top) + 'm ↑') +
+    '</svg>';
+  }
+  /* 꼭대기 바로 아래: 핑크 노을 (높은 산의 마지막 구간) */
+  function sceneNear(i) {
+    return '<svg viewBox="0 0 268 284" role="img" aria-label="노을 진 하늘 아래 정상이 바로 앞에 보여요. 꼭대기에 핑크 깃발이 꽂혀 있어요">' + sceneSky(284, 'sky-near') +
+      (bgImg('summit-' + state.mountain) ||
+        '<circle cx="46" cy="176" r="22" fill="var(--color-warning)" stroke="var(--color-text)" stroke-width="2.5"/>' +
         '<use href="#cloud" x="10" y="80" width="70" height="30"/><use href="#cloud" x="192" y="48" width="58" height="25"/>' +
         '<g stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">' +
           '<path d="M-6 290 L134 70 L274 290Z" fill="var(--color-success)"/>' +
           '<path d="M134 70 L112 104 L126 99 L135 112 L145 98 L158 104Z" fill="#fff"/>' +
           '<path d="M134 72 V28" stroke-width="3"/><path d="M134 28 L164 36 L134 46Z" fill="var(--color-primary)"/>' +
-          '<path d="M-6 290 L-6 242 Q60 224 120 248 Q190 274 274 240 L274 290Z" fill="var(--soft-success)"/>' +
-        '</g>' + sparkles([[170, 6, 22], [92, 22, 16], [226, 128, 18]]) +
-        '<path id="trail" d="M150 284 C130 262 170 250 150 230 C134 214 150 200 142 186" fill="none" stroke="none"/>' +
-      '</svg>';
-    }
-    return '<svg viewBox="0 0 268 284" role="img" aria-label="굽이진 등산로를 따라 슈갤이 올라가고 있어요">' + sceneSky(284) +
-      '<use href="#cloud" x="16" y="30" width="56" height="24"/><use href="#cloud" x="196" y="70" width="46" height="20"/>' +
-      '<g stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round">' +
-        '<circle cx="222" cy="32" r="16" fill="var(--color-warning)"/>' +
-        '<path d="M-4 170 L50 116 L84 146 L-4 216Z" fill="var(--soft-success)"/>' +
-        '<path d="M272 136 L230 108 L196 152 L272 226Z" fill="var(--soft-success)"/>' +
-        '<path d="M6 288 L134 50 L262 288Z" fill="var(--color-success)"/>' +
-        '<path d="M134 50 L120 76 L130 72 L136 82 L143 71 L151 76Z" fill="#fff"/>' +
-      '</g>' +
-      '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-        '<path d="' + TRAIL + '" stroke="var(--color-text)" stroke-width="15"/>' +
-        '<path id="trail" d="' + TRAIL + '" stroke="var(--tint-warning)" stroke-width="10"/>' +
-      '</g>' +
-      sparkles([[92, 16, 16], [18, 224, 14], [232, 238, 18]]) +
-      '<g stroke="var(--color-text)" stroke-width="2" stroke-linejoin="round"><rect x="190" y="196" width="58" height="20" rx="4" fill="#fff"/><path d="M200 216v22" stroke-width="3"/></g>' +
-      '<text x="219" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="var(--color-text)" font-family="Noto Sans KR, sans-serif">' + summitName(MTS[state.mountain]) + ' →</text>' +
+        '</g>' +
+        '<use href="#cloud" x="-24" y="234" width="100" height="42"/><use href="#cloud" x="190" y="240" width="100" height="42"/>') +
+      trailPaths((bgImg('summit-' + state.mountain) && TRAIL_NEAR_BG[state.mountain]) || TRAIL_NEAR, i) +
+      sparkles([[170, 6, 22], [92, 22, 16], [226, 128, 18]]) +
     '</svg>';
   }
-  var nearShown = null;
+  var sceneFor = null, sceneBands = [];
   function drawClimbScene() {
-    var near = state.progress >= 80;
-    if (near === nearShown) return;
-    nearShown = near;
-    $('climb-scene').innerHTML = climbSVG(near) + '<img class="chibi" id="climber" src="' + climbSrc(state.pose) + '" alt="' + CLIMB_IMG[state.pose].alt + '">';
+    if (sceneFor === state.mountain) return;
+    sceneFor = state.mountain;
+    var m = MTS[state.mountain], bands = climbBands(m), n = bands.length;
+    sceneBands = bands;
+    var svgs = '';
+    for (var i = n - 1; i >= 0; i--) {   /* 위 구간이 위에 오도록 거꾸로 쌓는다 */
+      svgs += n === 1 ? sceneFar(i) : i === n - 1 ? sceneNear(i) : i === 0 ? sceneBase(i, bands[i].hi) : sceneMid(i, bands[i].hi);
+    }
+    $('climb-scene').innerHTML = '<div class="climb-strip" id="climb-strip" style="height:' + (n * 100) + '%">' + svgs +
+      '<img class="chibi" id="climber" src="' + climbSrc(state.pose) + '" alt="' + CLIMB_IMG[state.pose].alt + '"></div>';
   }
-  /* 슈갤 그림 바꾸기: 걷기(키마다 왼발·오른발) → 잠깐 안 누르면 멈춤 → 절반에서 한 번 휴식 → 정상에서 점프 */
+  /* 슈갤 그림: 걷기(키마다 왼발·오른발) → 0.6초 안 누르면 멈춤 → 2.7초 안 누르면 휴식 → 정상에서 점프 */
   var idleTimer = null, restTimer = null;
   function setPose(k) {
     state.pose = k;
@@ -904,20 +991,26 @@ button, input { font: inherit; color: inherit; }
   }
   function sizeClimber() {
     var c = $('climber'); if (!c) return;
-    c.style.height = ((state.progress >= 80 ? 34 : 30) * CLIMB_IMG[state.pose].s) + '%';
+    c.style.height = (30 * CLIMB_IMG[state.pose].s / sceneBands.length) + '%';
   }
   function resetClimb() {
     clearTimeout(idleTimer); clearTimeout(restTimer); clearTimeout(arriving);
-    state.progress = 0; state.nextFoot = 'l'; state.pose = 'stand'; state.rested = false; state.resting = false;
-    nearShown = null; renderClimb();
+    state.progress = 0; state.nextFoot = 'l'; state.pose = 'stand'; state.resting = false;
+    sceneFor = null; renderClimb();
   }
   function startRest() {
-    var k = RESTS[Math.floor(Math.random() * RESTS.length)];
-    state.rested = true; state.resting = true;
-    clearTimeout(idleTimer);
+    if (state.screen !== 'climb' || state.progress <= 0 || state.progress >= 100) return;
+    var k;
+    do { k = RESTS[Math.floor(Math.random() * RESTS.length)]; } while (k === state.lastRest);
+    state.lastRest = k; state.resting = true;
     setPose(k);
-    renderClimb();
-    restTimer = setTimeout(function () { state.resting = false; setPose('stand'); renderClimb(); }, 1800);
+    $('climb-msg').textContent = climbMessage(state.progress);
+  }
+  function waitIdle() {
+    clearTimeout(idleTimer); clearTimeout(restTimer);
+    if (state.progress >= 100) return;
+    idleTimer = setTimeout(function () { if (state.screen === 'climb') setPose('stand'); }, 600);
+    restTimer = setTimeout(startRest, 2700);
   }
   function climbMessage(p) {
     if (state.resting) return CLIMB_IMG[state.pose].say;
@@ -930,28 +1023,29 @@ button, input { font: inherit; color: inherit; }
   function renderClimb() {
     var m = MTS[state.mountain];
     drawClimbScene();
-    var p = state.progress;
+    var p = state.progress, n = sceneBands.length;
+    var alt = m.h * p / 100, b = bandIndex(sceneBands, alt), band = sceneBands[b];
     $('climb-title').textContent = m.name + ' 등반';
-    setFx($('h-climb'), p >= 80 ? '정상이 보여요!' : '열심히 올라가는 중~');
+    setFx($('h-climb'), (n > 1 ? b === n - 1 : p >= 80) ? '정상이 보여요!' : '열심히 올라가는 중~');
     $('climb-msg').textContent = climbMessage(p);
     $('climb-fill').style.width = p + '%';
     $('climb-bar').setAttribute('aria-valuenow', Math.round(p));
-    $('climb-now').textContent = fmt(Math.round(m.h * p / 100)) + 'm';
+    $('climb-now').textContent = fmt(Math.round(alt)) + 'm';
     $('climb-top').textContent = peakLabel(m);
-    var trail = $('trail'), climber = $('climber');
+    var trail = $('trail-' + b), climber = $('climber'), strip = $('climb-strip');
     if (trail && climber) {
-      var near = p >= 80;
-      var local = near ? (p - 80) / 20 : p / 80;
-      var len = trail.getTotalLength();
-      var pt = trail.getPointAtLength(len * Math.max(0, Math.min(1, local)));
+      var local = Math.max(0, Math.min(1, (alt - band.lo) / (band.hi - band.lo)));
+      var pt = trail.getPointAtLength(trail.getTotalLength() * local);
+      var row = n - 1 - b;   /* 띠 안에서 위에서부터 몇 번째 화면인지 */
       climber.style.left = (pt.x / 268 * 100) + '%';
-      climber.style.top = (pt.y / 284 * 100) + '%';
+      climber.style.top = ((row * 284 + pt.y) / (n * 284) * 100) + '%';
+      strip.style.transform = 'translateY(' + (-row * 100 / n) + '%)';
       sizeClimber();
     }
-    var done = p >= 100, off = done || state.resting;
-    $('key-l').classList.toggle('next', !off && state.nextFoot === 'l');
-    $('key-r').classList.toggle('next', !off && state.nextFoot === 'r');
-    $('key-l').disabled = off; $('key-r').disabled = off;
+    var done = p >= 100;
+    $('key-l').classList.toggle('next', !done && state.nextFoot === 'l');
+    $('key-r').classList.toggle('next', !done && state.nextFoot === 'r');
+    $('key-l').disabled = done; $('key-r').disabled = done;
   }
   var WORDS = ['한 걸음~', '쭉쭉', '영차~', '슝', '야호각~'];
   function floatWord(host, xPct, yPct) {
@@ -965,24 +1059,24 @@ button, input { font: inherit; color: inherit; }
   }
   var arriving = null;
   function step(foot) {
-    if (state.screen !== 'climb' || state.progress >= 100 || state.resting) return;
+    if (state.screen !== 'climb' || state.progress >= 100) return;
     var m = MTS[state.mountain], unit = 100 / stepsFor(m);
     state.progress = Math.min(100, state.progress + (foot === state.nextFoot ? unit : unit / 2));
     state.nextFoot = foot === 'l' ? 'r' : 'l';
+    state.resting = false;
     setPose(state.progress >= 100 ? 'jump' : foot === 'l' ? 'walk-left' : 'walk-right');
-    clearTimeout(idleTimer);
-    if (state.progress < 100) idleTimer = setTimeout(function () { if (state.screen === 'climb' && !state.resting) setPose('stand'); }, 600);
+    waitIdle();
     renderClimb();
     var key = foot === 'l' ? $('key-l') : $('key-r');
     key.classList.add('down'); setTimeout(function () { key.classList.remove('down'); }, 90);
-    var c = $('climber');
-    floatWord($('climb-scene'), Math.min(82, Math.max(18, parseFloat(c.style.left) + (Math.random() * 24 - 12))), parseFloat(c.style.top) - 30);
+    /* 떠다니는 글자는 화면(띠가 아니라 보이는 장면) 기준으로 슈갤 머리 위에 */
+    var sc = $('climb-scene').getBoundingClientRect(), cr = $('climber').getBoundingClientRect();
+    var cx = ((cr.left + cr.width / 2) - sc.left) / sc.width * 100, cy = (cr.top - sc.top) / sc.height * 100;
+    floatWord($('climb-scene'), Math.min(82, Math.max(18, cx + (Math.random() * 24 - 12))), Math.max(8, cy));
     floatWord($('keys'), foot === 'l' ? 30 : 70, 10);
     if (state.progress >= 100) {
       clearTimeout(arriving);
       arriving = setTimeout(function () { if (state.screen === 'climb') go('summit'); }, 1200);
-    } else if (!state.rested && state.progress >= 50) {
-      startRest();
     }
   }
   $('key-l').addEventListener('click', function () { step('l'); });
@@ -1158,7 +1252,7 @@ button, input { font: inherit; color: inherit; }
 
   function renderAll() {
     renderKorea(); renderHomeInfo(); renderRegion(); renderMountain(); renderSummit();
-    if (state.screen === 'climb') renderClimb(); else { nearShown = null; drawClimbScene(); renderClimb(); }
+    if (state.screen === 'climb') renderClimb(); else { sceneFor = null; renderClimb(); }
     if (state.screen !== 'shout') renderShoutScene();
     $('nav-region').textContent = regionById(state.region).name;
     $('nav-mountain').textContent = MTS[state.mountain].name;
