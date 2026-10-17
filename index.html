@@ -510,6 +510,26 @@ button, input { font: inherit; color: inherit; }
 (function () {
   'use strict';
   var IMG = { greet: 'assets/characters/sue-greet.png', climb: 'assets/characters/sue-climb.png', cheer: 'assets/characters/sue-cheer.png', front: 'assets/characters/sue-front.png', back: 'assets/characters/sue-back.png', yaho: 'assets/characters/sue-yaho.png' };
+  /* 등반 그림: s = 높이 배율 (얼굴 크기가 비슷해 보이게 맞춘 값) */
+  var CLIMB_IMG = {
+    'walk-left': { s: 1, alt: '왼발을 내딛는 슈갤' }, 'walk-right': { s: 1, alt: '오른발을 내딛는 슈갤' }, stand: { s: 1, alt: '잠깐 멈춰 선 슈갤' },
+    'rest-selfie': { s: .85, alt: '앉아서 셀카 찍는 슈갤', say: '잠깐 셀카 한 장 찍고 갈까요~✌🏻' },
+    'rest-drink': { s: .9, alt: '앉아서 물 마시는 슈갤', say: '물 한 모금 마시고 갈까요~' },
+    'stretch-1': { s: 1.15, alt: '만세 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-2': { s: 1, alt: '옆구리 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-3': { s: .85, alt: '앉아서 몸 비트는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-4': { s: .85, alt: '땅 짚고 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-5': { s: 1, alt: '한 발로 균형 잡는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-6': { s: .95, alt: '앞굽이 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    jump: { s: 1.6, alt: '등산 스틱 들고 점프하는 슈갤' }
+  };
+  var RESTS = ['rest-selfie', 'rest-drink', 'stretch-1', 'stretch-2', 'stretch-3', 'stretch-4', 'stretch-5', 'stretch-6'];
+  function climbSrc(k) { return 'assets/characters/climb/' + k + '.png'; }
+  Object.keys(CLIMB_IMG).forEach(function (k) { new Image().src = climbSrc(k); });   /* 미리 불러 두기 */
+  var POSES = [
+    { n: 1, alt: '눈가에 브이하고 윙크하는 슈갤' }, { n: 2, alt: '폴더폰으로 셀카 찍는 슈갤' }, { n: 3, alt: '팔 뻗어 브이하는 슈갤' },
+    { n: 4, alt: '토끼 브이로 셀카 찍는 슈갤' }, { n: 5, alt: '양손으로 하트 만드는 슈갤' }, { n: 6, alt: '폴더폰 셀카에 윙크하는 슈갤' }
+  ];
   var KOREA_D = 'M9.6 55.6 L20.9 52.3 L33.9 43.2 L45.7 33.4 L53.1 24.3 L71.8 22.7 L87.0 23.2 L96.6 20.0 L104.4 9.2 L107.0 7.6 L111.8 18.9 L117.0 30.2 L124.0 41.5 L130.5 52.3 L137.0 61.0 L142.2 70.1 L147.9 82.5 L151.4 95.5 L153.1 109.5 L152.2 124.1 L150.9 134.8 L153.6 142.9 L159.6 144.0 L157.5 151.0 L154.9 163.4 L152.2 176.4 L147.9 185.0 L141.4 193.6 L134.8 198.0 L128.3 196.9 L121.8 201.2 L118.3 210.4 L115.3 217.4 L109.6 210.4 L102.2 208.7 L93.5 210.9 L86.1 214.1 L79.6 218.5 L73.9 222.8 L67.4 228.2 L60.9 230.3 L53.1 226.5 L45.7 233.6 L37.0 238.4 L28.3 240.6 L21.8 234.6 L17.4 224.9 L22.6 213.1 L20.4 202.3 L24.8 194.2 L18.7 183.4 L25.2 174.2 L27.0 164.5 L34.8 152.7 L31.3 145.6 L27.0 134.8 L28.3 124.1 L19.6 118.7 L10.9 110.6 L17.4 101.9 L25.2 98.7 L32.6 95.5 L41.3 94.4 L38.3 86.3 L31.3 78.2 L30.4 68.5 L29.1 61.0 L21.8 59.3 L9.6 55.6Z';
   var SEOUL_D = 'M34.2 93.4 L57.0 68.3 L85.5 57.5 L108.3 35.9 L125.4 10.8 L148.3 14.4 L171.1 18.0 L193.9 18.0 L205.3 39.5 L211.0 68.3 L239.5 89.8 L253.7 107.8 L245.2 129.3 L250.9 154.5 L228.1 176.0 L205.3 183.2 L188.2 197.6 L165.4 201.2 L142.6 204.8 L119.7 197.6 L102.6 186.8 L79.8 176.0 L62.7 161.7 L45.6 147.3 L17.1 132.9 L14.3 115.0 L34.2 93.4Z';
   var HAN_D = 'M2.9 82.6 C8.1 85.2 23.8 93.6 34.2 98.4 C44.7 103.2 56.1 107.5 65.6 111.4 C75.1 115.4 83.6 117.9 91.2 122.1 C98.8 126.3 104.6 132.9 111.2 136.5 C117.8 140.1 124.0 142.5 131.1 143.7 C138.2 144.9 146.4 144.9 154.0 143.7 C161.6 142.5 169.2 138.9 176.8 136.5 C184.4 134.1 192.0 131.7 199.6 129.3 C207.2 126.9 214.8 125.1 222.4 122.1 C230.0 119.1 238.1 115.0 245.2 111.4 C252.3 107.8 261.8 102.4 265.1 100.6';
@@ -550,7 +570,7 @@ button, input { font: inherit; color: inherit; }
   var PHOTOS = { "seorak": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Dinosaur_Ridge_of_Seoraksan.jpg/960px-Dinosaur_Ridge_of_Seoraksan.jpg", "by": "Taewangkorea", "lic": "CC BY-SA 4.0", "file": "Dinosaur_Ridge_of_Seoraksan.jpg" }, "songni": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Gwaneum_Peak_at_Songnisan.jpg/960px-Gwaneum_Peak_at_Songnisan.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Gwaneum_Peak_at_Songnisan.jpg" }, "gyeryong": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Mount_Gyeryong_from_Jang-gun_peak.jpg/960px-Mount_Gyeryong_from_Jang-gun_peak.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Mount_Gyeryong_from_Jang-gun_peak.jpg" }, "deogyu": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Deogyusan_from_Hyangjeok_Peak.jpg/960px-Deogyusan_from_Hyangjeok_Peak.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Deogyusan_from_Hyangjeok_Peak.jpg" }, "jiri": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Korea-Mountain-Jirisan-15.jpg/960px-Korea-Mountain-Jirisan-15.jpg", "by": "eimoberg", "lic": "CC BY 2.0", "file": "Korea-Mountain-Jirisan-15.jpg" }, "juwang": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Juwangsan_national_park.jpg/960px-Juwangsan_national_park.jpg", "by": "garycycles3", "lic": "CC BY 2.0", "file": "Juwangsan_national_park.jpg" }, "halla": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hallasan_Above.jpg/960px-Hallasan_Above.jpg", "by": "LG전자", "lic": "CC BY 2.0", "file": "Hallasan_Above.jpg" }, "gwanak": { "src": "https://upload.wikimedia.org/wikipedia/commons/9/99/Seoul.Mountain-Gwanaksan-01.jpg", "by": "hojusaram", "lic": "CC BY-SA 2.0", "file": "Seoul.Mountain-Gwanaksan-01.jpg" }, "bukhan": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Bukhansan_%28%EB%B6%81%ED%95%9C%EC%82%B0%29.jpg/960px-Bukhansan_%28%EB%B6%81%ED%95%9C%EC%82%B0%29.jpg", "by": "Kellnerp", "lic": "CC BY-SA 4.0", "file": "Bukhansan_(북한산).jpg" }, "inwang": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Inwang.jpg/960px-Mount_Inwang.jpg", "by": "MonasteryInwang", "lic": "CC BY-SA 4.0", "file": "Mount_Inwang.jpg" } };
 
 
-  var state = { screen: 'home', region: 'seoul', mountain: 'gwanak', progress: 0, nextFoot: 'l', shouted: false };
+  var state = { screen: 'home', region: 'seoul', mountain: 'gwanak', progress: 0, nextFoot: 'l', pose: 'stand', rested: false, resting: false, shouted: false };
 
   /* ---------- 공통 도우미 ---------- */
   function $(id) { return document.getElementById(id); }
@@ -805,8 +825,17 @@ button, input { font: inherit; color: inherit; }
   function sparkles(list) {
     return '<g fill="#fff">' + list.map(function (p) { return '<use href="#spark" x="' + p[0] + '" y="' + p[1] + '" width="' + p[2] + '" height="' + p[2] + '"/>'; }).join('') + '</g>';
   }
+  /* 산 확인 화면 포즈: 산이 바뀔 때마다 랜덤, 바로 전 포즈는 다시 안 나오게 */
+  var poseFor = null, poseIdx = -1;
+  function pickPose() {
+    if (poseFor === state.mountain) return POSES[poseIdx];
+    var i = Math.floor(Math.random() * (POSES.length - 1));
+    if (poseIdx > -1 && i >= poseIdx) i++;
+    poseFor = state.mountain; poseIdx = i;
+    return POSES[i];
+  }
   function renderMountain() {
-    var m = MTS[state.mountain];
+    var m = MTS[state.mountain], pose = pickPose();
     setFx($('h-mountain'), m.name + ' 올라갈까요~?');
     $('mountain-loc').textContent = m.loc;
     $('mountain-peak').textContent = peakLabel(m);
@@ -822,7 +851,7 @@ button, input { font: inherit; color: inherit; }
       '</svg>' +
       '<img class="photo" src="' + PHOTOS[state.mountain].src + '" alt="' + m.name + ' 사진" referrerpolicy="no-referrer" onerror="this.remove()">' +
       '<div class="jp-sticker sm" aria-hidden="true" style="top:12px;left:12px"><span class="jp">登山</span><span class="sub">토잔 (등산)</span></div>' +
-      '<img class="chibi" src="' + IMG.back + '" alt="' + m.name + '을 바라보는 회장 슈갤 뒷모습" style="height:56%;left:50%;bottom:-2px;transform:translateX(-50%)">';
+      '<img class="chibi" src="assets/characters/poses/pose-' + pose.n + '.png" alt="' + m.name + ' 앞에서 ' + pose.alt + '" style="height:62%;right:6%;bottom:-2px">';
   }
 
   /* ---------- 4. 등반 ---------- */
@@ -863,10 +892,35 @@ button, input { font: inherit; color: inherit; }
     var near = state.progress >= 80;
     if (near === nearShown) return;
     nearShown = near;
-    $('climb-scene').innerHTML = climbSVG(near) + '<img class="chibi" id="climber" src="' + IMG.climb + '" alt="등산 스틱을 짚고 올라가는 슈갤">';
+    $('climb-scene').innerHTML = climbSVG(near) + '<img class="chibi" id="climber" src="' + climbSrc(state.pose) + '" alt="' + CLIMB_IMG[state.pose].alt + '">';
   }
-  function resetClimb() { state.progress = 0; state.nextFoot = 'l'; nearShown = null; renderClimb(); }
+  /* 슈갤 그림 바꾸기: 걷기(키마다 왼발·오른발) → 잠깐 안 누르면 멈춤 → 절반에서 한 번 휴식 → 정상에서 점프 */
+  var idleTimer = null, restTimer = null;
+  function setPose(k) {
+    state.pose = k;
+    var c = $('climber');
+    if (c && c.getAttribute('src') !== climbSrc(k)) { c.src = climbSrc(k); c.alt = CLIMB_IMG[k].alt; }
+    sizeClimber();
+  }
+  function sizeClimber() {
+    var c = $('climber'); if (!c) return;
+    c.style.height = ((state.progress >= 80 ? 34 : 30) * CLIMB_IMG[state.pose].s) + '%';
+  }
+  function resetClimb() {
+    clearTimeout(idleTimer); clearTimeout(restTimer); clearTimeout(arriving);
+    state.progress = 0; state.nextFoot = 'l'; state.pose = 'stand'; state.rested = false; state.resting = false;
+    nearShown = null; renderClimb();
+  }
+  function startRest() {
+    var k = RESTS[Math.floor(Math.random() * RESTS.length)];
+    state.rested = true; state.resting = true;
+    clearTimeout(idleTimer);
+    setPose(k);
+    renderClimb();
+    restTimer = setTimeout(function () { state.resting = false; setPose('stand'); renderClimb(); }, 1800);
+  }
   function climbMessage(p) {
+    if (state.resting) return CLIMB_IMG[state.pose].say;
     if (p >= 100) return '정상이에요~! 바로 이어져요';
     if (p >= 80) return '거의 다 왔어요~ 쵸 조금만 더!';
     if (p >= 50) return '오~ 절반 넘었어요!';
@@ -892,12 +946,12 @@ button, input { font: inherit; color: inherit; }
       var pt = trail.getPointAtLength(len * Math.max(0, Math.min(1, local)));
       climber.style.left = (pt.x / 268 * 100) + '%';
       climber.style.top = (pt.y / 284 * 100) + '%';
-      climber.style.height = near ? '34%' : '30%';
+      sizeClimber();
     }
-    var done = p >= 100;
-    $('key-l').classList.toggle('next', !done && state.nextFoot === 'l');
-    $('key-r').classList.toggle('next', !done && state.nextFoot === 'r');
-    $('key-l').disabled = done; $('key-r').disabled = done;
+    var done = p >= 100, off = done || state.resting;
+    $('key-l').classList.toggle('next', !off && state.nextFoot === 'l');
+    $('key-r').classList.toggle('next', !off && state.nextFoot === 'r');
+    $('key-l').disabled = off; $('key-r').disabled = off;
   }
   var WORDS = ['한 걸음~', '쭉쭉', '영차~', '슝', '야호각~'];
   function floatWord(host, xPct, yPct) {
@@ -911,10 +965,13 @@ button, input { font: inherit; color: inherit; }
   }
   var arriving = null;
   function step(foot) {
-    if (state.screen !== 'climb' || state.progress >= 100) return;
+    if (state.screen !== 'climb' || state.progress >= 100 || state.resting) return;
     var m = MTS[state.mountain], unit = 100 / stepsFor(m);
     state.progress = Math.min(100, state.progress + (foot === state.nextFoot ? unit : unit / 2));
     state.nextFoot = foot === 'l' ? 'r' : 'l';
+    setPose(state.progress >= 100 ? 'jump' : foot === 'l' ? 'walk-left' : 'walk-right');
+    clearTimeout(idleTimer);
+    if (state.progress < 100) idleTimer = setTimeout(function () { if (state.screen === 'climb' && !state.resting) setPose('stand'); }, 600);
     renderClimb();
     var key = foot === 'l' ? $('key-l') : $('key-r');
     key.classList.add('down'); setTimeout(function () { key.classList.remove('down'); }, 90);
@@ -923,7 +980,9 @@ button, input { font: inherit; color: inherit; }
     floatWord($('keys'), foot === 'l' ? 30 : 70, 10);
     if (state.progress >= 100) {
       clearTimeout(arriving);
-      arriving = setTimeout(function () { if (state.screen === 'climb') go('summit'); }, 900);
+      arriving = setTimeout(function () { if (state.screen === 'climb') go('summit'); }, 1200);
+    } else if (!state.rested && state.progress >= 50) {
+      startRest();
     }
   }
   $('key-l').addEventListener('click', function () { step('l'); });
