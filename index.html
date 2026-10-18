@@ -218,11 +218,12 @@ button, input { font: inherit; color: inherit; }
 .float-word.pink { color: var(--light-primary); }
 
 /* 키캡 버튼: 사용자가 준 그림(assets/keycap/, 원본 assets/reference/keycap/)을 위 키캡·아래 받침으로 나눠 쓴다. 누르면 키캡만 5px 내려간다
-   위치 값은 원본 그림 기준(키캡 438×451, 받침 406×236, 받침은 키캡보다 오른쪽 16·아래 441 지점) */
+   위치 값은 원본 그림 기준(키캡 438×451, 받침 406×166, 받침은 키캡보다 오른쪽 16·아래 441 지점)
+   받침은 스프링·부피를 줄이려고 원본(406×236)의 가운데 70px(위에서 70~140)을 잘라 냈다 */
 .keys { position: relative; display: flex; justify-content: center; gap: var(--sp-3); padding-top: var(--sp-2); margin-top: auto; flex: none; }
-.keycap { position: relative; width: 96px; aspect-ratio: 438 / 677; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.keycap { position: relative; width: 96px; aspect-ratio: 438 / 607; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .keycap img { position: absolute; display: block; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.keycap .base { left: 3.65%; top: 65.14%; width: 92.69%; }
+.keycap .base { left: 3.65%; top: 72.65%; width: 92.69%; }
 .keycap .cap { left: 0; top: 0; width: 100%; z-index: 1; }
 .keycap.down .cap, .keycap:active .cap { transform: translateY(5px); }
 .keycap.next::before { content: "✦"; position: absolute; left: 50%; top: -18px; transform: translateX(-50%); font-size: var(--fs-lg); color: var(--color-primary); -webkit-text-stroke: 1.5px var(--color-text); z-index: 2; }

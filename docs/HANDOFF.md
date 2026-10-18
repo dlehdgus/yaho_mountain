@@ -50,7 +50,7 @@
 | `characters/climb/stretch-1~6.png` | 441×907 · 233×327 · 232×293 · 210×274 · 221×344 · 210×309 | 만세 · 옆구리 · 앉아서 비틀기 · 땅 짚기 · 한 발 · 앞굽이 |
 | `characters/climb/jump.png` | 513×934 | 폴 들고 점프, 아래 바위 포함 |
 | `climb-bg/*.webp` | 804×852 | 등반 배경 12장 (원본 정사각형을 268:284로 가운데 자름) |
-| `keycap/cap-*.png` · `base-*.png` | 438×451 · 406×236 | 키캡 · 받침 (받침은 키캡 기준 왼쪽 16, 위 441 지점) |
+| `keycap/cap-*.png` · `base-*.png` | 438×451 · 406×166 | 키캡 · 받침 (받침은 키캡 기준 왼쪽 16, 위 441 지점. 스프링·부피를 줄이려고 원본 받침 236px의 가운데 70px을 잘라 냄) |
 정확한 크기는 `ffprobe -v error -show_entries stream=width,height -of csv=p=0 <파일>`로 확인.
 
 ## 그림 다루기 (`tools/`, ffmpeg)
