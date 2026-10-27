@@ -167,7 +167,7 @@ button, input { font: inherit; color: inherit; }
 .map-tag { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; height: 28px; padding-inline: 12px; border-radius: var(--radius); background: var(--color-text); color: #fff; font: 400 var(--fs-sm)/1 var(--font-display); }
 .map .greeter { position: absolute; right: 2%; bottom: 1%; height: 30%; width: auto; pointer-events: none; }
 .map .jp-sticker { position: absolute; right: 5%; top: 4%; }
-/* 슈갤 말풍선: 지역을 고를 때마다 바뀐다 */
+/* 갸루언니 말풍선: 지역을 고를 때마다 바뀐다 */
 .map.zooming > :not(svg) { opacity: 0; pointer-events: none; }
 .map .say { position: absolute; right: 3%; bottom: 31%; max-width: 38%; margin: 0; background: #fff; border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); border-radius: 16px; padding: 8px 10px; font: 400 var(--fs-xs)/1.4 var(--font-display); word-break: keep-all; }
 .map .say::after { content: ""; position: absolute; right: 22%; bottom: -9px; width: 14px; height: 14px; background: #fff; border-right: 2px solid var(--color-line); border-bottom: 2px solid var(--color-line); transform: rotate(45deg); }
@@ -324,8 +324,8 @@ button, input { font: inherit; color: inherit; }
       </div>
     </div>
     <div class="cast">
-      <img src="assets/characters/sue-wink.png" alt="윙크하는 회장 슈갤">
-      <span class="bubble">회장 슈갤이랑<br>같이 올라갈까요~?</span>
+      <img src="assets/characters/sue-wink.png" alt="윙크하는 회장 갸루언니">
+      <span class="bubble">회장 갸루언니이랑<br>같이 올라갈까요~?</span>
     </div>
     <nav class="nav" aria-label="화면 바로가기">
       <h2>화면 바로가기</h2>
@@ -524,23 +524,23 @@ button, input { font: inherit; color: inherit; }
   var IMG = { greet: 'assets/characters/sue-greet.png', climb: 'assets/characters/sue-climb.png', cheer: 'assets/characters/sue-cheer.png', front: 'assets/characters/sue-front.png', back: 'assets/characters/sue-back.png', yaho: 'assets/characters/sue-yaho.png' };
   /* 등반 그림: s = 높이 배율 (얼굴 크기가 비슷해 보이게 맞춘 값) */
   var CLIMB_IMG = {
-    'walk-left': { s: 1, alt: '왼발을 내딛는 슈갤' }, 'walk-right': { s: 1, alt: '오른발을 내딛는 슈갤' }, stand: { s: 1, alt: '잠깐 멈춰 선 슈갤' },
-    'rest-selfie': { s: .85, alt: '앉아서 셀카 찍는 슈갤', say: '잠깐 셀카 한 장 찍고 갈까요~✌🏻' },
-    'rest-drink': { s: .9, alt: '앉아서 물 마시는 슈갤', say: '물 한 모금 마시고 갈까요~' },
-    'stretch-1': { s: 1.15, alt: '만세 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-2': { s: 1, alt: '옆구리 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-3': { s: .85, alt: '앉아서 몸 비트는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-4': { s: .85, alt: '땅 짚고 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-5': { s: 1, alt: '한 발로 균형 잡는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-6': { s: .95, alt: '앞굽이 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    jump: { s: 1.6, alt: '등산 스틱 들고 점프하는 슈갤' }
+    'walk-left': { s: 1, alt: '왼발을 내딛는 갸루언니' }, 'walk-right': { s: 1, alt: '오른발을 내딛는 갸루언니' }, stand: { s: 1, alt: '잠깐 멈춰 선 갸루언니' },
+    'rest-selfie': { s: .85, alt: '앉아서 셀카 찍는 갸루언니', say: '잠깐 셀카 한 장 찍고 갈까요~✌🏻' },
+    'rest-drink': { s: .9, alt: '앉아서 물 마시는 갸루언니', say: '물 한 모금 마시고 갈까요~' },
+    'stretch-1': { s: 1.15, alt: '만세 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-2': { s: 1, alt: '옆구리 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-3': { s: .85, alt: '앉아서 몸 비트는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-4': { s: .85, alt: '땅 짚고 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-5': { s: 1, alt: '한 발로 균형 잡는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-6': { s: .95, alt: '앞굽이 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    jump: { s: 1.6, alt: '등산 스틱 들고 점프하는 갸루언니' }
   };
   var RESTS = ['rest-selfie', 'rest-drink', 'stretch-1', 'stretch-2', 'stretch-3', 'stretch-4', 'stretch-5', 'stretch-6'];
   function climbSrc(k) { return 'assets/characters/climb/' + k + '.png'; }
   Object.keys(CLIMB_IMG).forEach(function (k) { new Image().src = climbSrc(k); });   /* 미리 불러 두기 */
   var POSES = [
-    { n: 1, alt: '눈가에 브이하고 윙크하는 슈갤' }, { n: 2, alt: '폴더폰으로 셀카 찍는 슈갤' }, { n: 3, alt: '팔 뻗어 브이하는 슈갤' },
-    { n: 4, alt: '토끼 브이로 셀카 찍는 슈갤' }, { n: 5, alt: '양손으로 하트 만드는 슈갤' }, { n: 6, alt: '폴더폰 셀카에 윙크하는 슈갤' }
+    { n: 1, alt: '눈가에 브이하고 윙크하는 갸루언니' }, { n: 2, alt: '폴더폰으로 셀카 찍는 갸루언니' }, { n: 3, alt: '팔 뻗어 브이하는 갸루언니' },
+    { n: 4, alt: '토끼 브이로 셀카 찍는 갸루언니' }, { n: 5, alt: '양손으로 하트 만드는 갸루언니' }, { n: 6, alt: '폴더폰 셀카에 윙크하는 갸루언니' }
   ];
   var KOREA_D = 'M9.6 55.6 L20.9 52.3 L33.9 43.2 L45.7 33.4 L53.1 24.3 L71.8 22.7 L87.0 23.2 L96.6 20.0 L104.4 9.2 L107.0 7.6 L111.8 18.9 L117.0 30.2 L124.0 41.5 L130.5 52.3 L137.0 61.0 L142.2 70.1 L147.9 82.5 L151.4 95.5 L153.1 109.5 L152.2 124.1 L150.9 134.8 L153.6 142.9 L159.6 144.0 L157.5 151.0 L154.9 163.4 L152.2 176.4 L147.9 185.0 L141.4 193.6 L134.8 198.0 L128.3 196.9 L121.8 201.2 L118.3 210.4 L115.3 217.4 L109.6 210.4 L102.2 208.7 L93.5 210.9 L86.1 214.1 L79.6 218.5 L73.9 222.8 L67.4 228.2 L60.9 230.3 L53.1 226.5 L45.7 233.6 L37.0 238.4 L28.3 240.6 L21.8 234.6 L17.4 224.9 L22.6 213.1 L20.4 202.3 L24.8 194.2 L18.7 183.4 L25.2 174.2 L27.0 164.5 L34.8 152.7 L31.3 145.6 L27.0 134.8 L28.3 124.1 L19.6 118.7 L10.9 110.6 L17.4 101.9 L25.2 98.7 L32.6 95.5 L41.3 94.4 L38.3 86.3 L31.3 78.2 L30.4 68.5 L29.1 61.0 L21.8 59.3 L9.6 55.6Z';
   var SEOUL_D = 'M34.2 93.4 L57.0 68.3 L85.5 57.5 L108.3 35.9 L125.4 10.8 L148.3 14.4 L171.1 18.0 L193.9 18.0 L205.3 39.5 L211.0 68.3 L239.5 89.8 L253.7 107.8 L245.2 129.3 L250.9 154.5 L228.1 176.0 L205.3 183.2 L188.2 197.6 L165.4 201.2 L142.6 204.8 L119.7 197.6 L102.6 186.8 L79.8 176.0 L62.7 161.7 L45.6 147.3 L17.1 132.9 L14.3 115.0 L34.2 93.4Z';
@@ -598,7 +598,7 @@ button, input { font: inherit; color: inherit; }
   function summitName(m) { return m.peak === '정상' ? m.name + ' 정상' : m.peak; }
   function pct(v, o, s) { return ((v - o) / s * 100) + '%'; }
   var PEAK_ICON = '<svg aria-hidden="true"><use href="#peak"/></svg>';
-  /* 홈 슈갤 말풍선 (지역마다 한 줄, 일본어 표기는 한 문장 1개까지) */
+  /* 홈 갸루언니 말풍선 (지역마다 한 줄, 일본어 표기는 한 문장 1개까지) */
   var SAY = {
     seoul: '서울은 산이 세 곳이나 있어요~ 가볍게 슝 다녀올까요?✌🏻',
     gangwon: '설악산은 바위가 쵸 멋져요~ 대청봉까지 같이 가요✨',
@@ -685,7 +685,7 @@ button, input { font: inherit; color: inherit; }
     }).join('');
     $('korea-map').innerHTML = svg + chips +
       '<div class="jp-sticker sm" aria-hidden="true"><span class="jp">ヤッホー！</span><span class="sub">얏호~!</span></div>' +
-      '<img class="greeter bob" src="' + IMG.greet + '" alt="손 흔드는 회장 슈갤">' +
+      '<img class="greeter bob" src="' + IMG.greet + '" alt="손 흔드는 회장 갸루언니">' +
       '<p class="say" aria-live="polite">' + SAY[state.region] + '</p>' +
       '<span class="frame" aria-hidden="true"></span>';
     $('cta-home').textContent = ro(regionById(state.region).name) + ' 갈까요~';
@@ -984,7 +984,7 @@ button, input { font: inherit; color: inherit; }
     $('climb-scene').innerHTML = '<div class="climb-strip" id="climb-strip" style="height:' + (n * 100) + '%">' + svgs +
       '<img class="chibi" id="climber" src="' + climbSrc(state.pose) + '" alt="' + CLIMB_IMG[state.pose].alt + '"></div>';
   }
-  /* 슈갤 그림: 걷기(키마다 왼발·오른발) → 0.6초 안 누르면 멈춤 → 2.7초 안 누르면 휴식 → 정상에서 점프 */
+  /* 갸루언니 그림: 걷기(키마다 왼발·오른발) → 0.6초 안 누르면 멈춤 → 2.7초 안 누르면 휴식 → 정상에서 점프 */
   var idleTimer = null, restTimer = null;
   function setPose(k) {
     state.pose = k;
@@ -1072,7 +1072,7 @@ button, input { font: inherit; color: inherit; }
     renderClimb();
     var key = foot === 'l' ? $('key-l') : $('key-r');
     key.classList.add('down'); setTimeout(function () { key.classList.remove('down'); }, 90);
-    /* 떠다니는 글자는 화면(띠가 아니라 보이는 장면) 기준으로 슈갤 머리 위에 */
+    /* 떠다니는 글자는 화면(띠가 아니라 보이는 장면) 기준으로 갸루언니 머리 위에 */
     var sc = $('climb-scene').getBoundingClientRect(), cr = $('climber').getBoundingClientRect();
     var cx = ((cr.left + cr.width / 2) - sc.left) / sc.width * 100, cy = (cr.top - sc.top) / sc.height * 100;
     floatWord($('climb-scene'), Math.min(82, Math.max(18, cx + (Math.random() * 24 - 12))), Math.max(8, cy));
@@ -1099,7 +1099,7 @@ button, input { font: inherit; color: inherit; }
     var chars = m.name.split('');
     var stoneText = chars.map(function (ch, i) { return '<text x="61" y="' + (126 + i * 24) + '" text-anchor="middle" fill="#fff" class="marker-text" font-size="19">' + ch + '</text>'; }).join('');
     $('summit-scene').innerHTML =
-      '<svg viewBox="0 -50 268 300" role="img" aria-label="' + m.name + ' 정상석 옆에서 슈갤이 서 있어요"><rect y="-50" width="268" height="300" fill="url(#sky)"/>' + '<use href="#cloud" x="20" y="-34" width="54" height="23"/>' +
+      '<svg viewBox="0 -50 268 300" role="img" aria-label="' + m.name + ' 정상석 옆에서 갸루언니이 서 있어요"><rect y="-50" width="268" height="300" fill="url(#sky)"/>' + '<use href="#cloud" x="20" y="-34" width="54" height="23"/>' +
         '<g stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round">' +
           '<path d="M-6 150 L40 112 L80 140 L130 100 L190 146 L230 118 L274 146 L274 260 L-6 260Z" fill="var(--soft-success)"/>' +
           '<path d="M-6 260 L-6 206 Q40 192 90 200 Q150 186 200 198 Q240 190 274 200 L274 260Z" fill="var(--rock)"/>' +
@@ -1115,7 +1115,7 @@ button, input { font: inherit; color: inherit; }
         '</g>' +
       '</svg>' +
       '<div class="jp-sticker sm" aria-hidden="true" style="top:12px;right:12px;transform:rotate(6deg)"><span class="jp">頂上</span><span class="sub">쵸조 (정상)</span></div>' +
-      '<img class="chibi bob" src="' + IMG.front + '" alt="정상석 옆에 선 회장 슈갤" style="height:70%;right:9%;bottom:3%">';
+      '<img class="chibi bob" src="' + IMG.front + '" alt="정상석 옆에 선 회장 갸루언니" style="height:70%;right:9%;bottom:3%">';
   }
 
   /* ---------- 6. 소리 지르기 ---------- */
@@ -1125,7 +1125,7 @@ button, input { font: inherit; color: inherit; }
     $('shout-title').textContent = summitName(m);
     $('shout-lead').textContent = '아무도 없는 ' + ieyo(summitName(m)) + '. 쌓인 말을 적고 외쳐볼까요?';
     $('shout-scene').innerHTML =
-      '<svg viewBox="0 -50 268 300" role="img" aria-label="탁 트인 하늘 아래 바위 위에 슈갤이 서 있어요"><rect y="-50" width="268" height="300" fill="url(#sky)"/>' + '<circle cx="226" cy="-14" r="16" fill="var(--color-warning)" stroke="var(--color-text)" stroke-width="2.5"/>' +
+      '<svg viewBox="0 -50 268 300" role="img" aria-label="탁 트인 하늘 아래 바위 위에 갸루언니이 서 있어요"><rect y="-50" width="268" height="300" fill="url(#sky)"/>' + '<circle cx="226" cy="-14" r="16" fill="var(--color-warning)" stroke="var(--color-text)" stroke-width="2.5"/>' +
         '<use href="#cloud" x="16" y="24" width="60" height="26"/><use href="#cloud" x="182" y="54" width="62" height="27"/>' +
         '<g stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round">' +
           '<path d="M-6 190 L30 160 L70 180 L110 150 L160 184 L210 156 L274 188 L274 264 L-6 264Z" fill="var(--soft-success)"/>' +
@@ -1133,7 +1133,7 @@ button, input { font: inherit; color: inherit; }
           '<path d="M116 264 L132 214 Q170 198 212 210 L236 264Z" fill="var(--rock)"/>' +
         '</g>' + sparkles([[110, 12, 18], [236, 112, 16], [18, 118, 14]]) +
       '</svg>' +
-      '<img class="chibi" id="shouter" src="' + IMG.cheer + '" alt="두 팔을 번쩍 든 슈갤" style="height:40%;left:64%;bottom:12%;transform:translateX(-50%)">' +
+      '<img class="chibi" id="shouter" src="' + IMG.cheer + '" alt="두 팔을 번쩍 든 갸루언니" style="height:40%;left:64%;bottom:12%;transform:translateX(-50%)">' +
       '<div class="shout-text" id="shout-text" hidden></div>' +
       '<div class="vsign" id="vsign" hidden role="img" aria-label="브이">✌🏻</div>';
   }
