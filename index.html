@@ -171,7 +171,7 @@ button, input { font: inherit; color: inherit; }
 .chip.mt:active { transform: translate(-50%, calc(-100% - 6px)) scale(.96); }
 .map .greeter { position: absolute; right: 4%; bottom: 7%; height: 19%; width: auto; pointer-events: none; }
 .map .jp-sticker { position: absolute; right: 5%; top: 9%; }
-/* 슈갤 말풍선: 지역을 고를 때마다 바뀐다 */
+/* 갸루언니 말풍선: 지역을 고를 때마다 바뀐다 */
 .map.zooming > :not(svg) { opacity: 0; pointer-events: none; }
 .map .say { position: absolute; right: 5%; bottom: 27%; max-width: 40%; margin: 0; background: #fff; border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); border-radius: 16px; padding: 8px 10px; font: 400 var(--fs-xs)/1.4 var(--font-display); word-break: keep-all; }
 .map .say::after { content: ""; position: absolute; right: 22%; bottom: -9px; width: 14px; height: 14px; background: #fff; border-right: 2px solid var(--color-line); border-bottom: 2px solid var(--color-line); transform: rotate(45deg); }
@@ -204,7 +204,7 @@ button, input { font: inherit; color: inherit; }
 .scene .jp-sticker { position: absolute; z-index: 1; }
 .scene .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .scene .chibi { z-index: 1; }
-/* 산 확인(꽉 찬 화면): 산 사진이 배경, 위에 산 이름, 아래 정보 카드. 슈갤 포즈는 카드 위에 걸쳐 선다 */
+/* 산 확인(꽉 찬 화면): 산 사진이 배경, 위에 산 이름, 아래 정보 카드. 갸루언니 포즈는 카드 위에 걸쳐 선다 */
 .mt-bg { position: absolute; inset: 0; background: var(--tint-info); }
 .mt-bg > svg { display: block; width: 100%; height: 100%; }
 .mt-bg .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -267,7 +267,7 @@ button, input { font: inherit; color: inherit; }
 .echo { position: absolute; transform: translate(-50%, -50%); font: 400 var(--fs-md)/1 var(--font-display); color: var(--light-primary); -webkit-text-stroke: 5px var(--color-text); paint-order: stroke fill; pointer-events: none; white-space: nowrap; z-index: 4; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* 소리 지르기(꽉 찬 화면): 산 정상 사진(SHOUT_BG)이 배경, 없거나 못 불러오면 하늘 + 바위 일러스트.
-   사진이 정해지면 슈갤이 바위 위에 서도록 아래 변수 3개만 맞춘다 */
+   사진이 정해지면 갸루언니가 바위 위에 서도록 아래 변수 3개만 맞춘다 */
 .screen[data-screen="shout"] { --shouter-left: 44%; --shouter-bottom: 7%; --shouter-h: 30%; --on-photo: 0 1px 3px color-mix(in srgb, var(--color-text) 70%, transparent); }
 .shout-bg { position: absolute; inset: 0; background: var(--sky-1); }
 .shout-bg > svg { display: block; width: 100%; height: 100%; }
@@ -281,7 +281,7 @@ button, input { font: inherit; color: inherit; }
 .shout-head { position: absolute; left: var(--sp-2); right: var(--sp-2); top: 96px; z-index: 2; display: grid; gap: 4px; justify-items: start; }
 .shout-head p { margin: 0; color: #fff; font-size: var(--fs-sm); font-weight: 600; text-shadow: var(--on-photo); word-break: keep-all; }
 .shout-form { position: absolute; left: var(--sp-2); right: var(--sp-2); top: 42%; z-index: 2; display: grid; gap: var(--sp-1); margin: 0; }
-/* 외침 말풍선: 다른 입력칸·버튼(연한 테두리 + 립)과 달리 슈갤·제목처럼 굵은 검정 외곽선 스티커 모양, 꼬리는 아래 슈갤 쪽 */
+/* 외침 말풍선: 다른 입력칸·버튼(연한 테두리 + 립)과 달리 갸루언니·제목처럼 굵은 검정 외곽선 스티커 모양, 꼬리는 아래 갸루언니 쪽 */
 .shout-bubble { position: relative; display: flex; align-items: center; gap: var(--sp-1); height: 56px; padding: 0 6px 0 var(--sp-2); border-radius: var(--radius); background: #fff; border: 3px solid var(--color-text); }
 .shout-bubble::after { content: ""; position: absolute; left: calc(var(--shouter-left) - 11px); bottom: -11px; width: 16px; height: 16px; background: #fff; border-right: 3px solid var(--color-text); border-bottom: 3px solid var(--color-text); transform: rotate(45deg); }
 .shout-bubble:focus-within { outline: 4px solid color-mix(in srgb, var(--color-primary) 45%, transparent); outline-offset: 2px; }
@@ -420,8 +420,8 @@ button, input { font: inherit; color: inherit; }
       </div>
     </div>
     <div class="cast">
-      <img src="assets/characters/sue-wink.png" alt="윙크하는 회장 슈갤">
-      <span class="bubble">회장 슈갤이랑<br>같이 올라갈까요~?</span>
+      <img src="assets/characters/sue-wink.png" alt="윙크하는 회장 갸루언니">
+      <span class="bubble">회장 갸루언니랑<br>같이 올라갈까요~?</span>
     </div>
     <nav class="nav" aria-label="화면 바로가기">
       <h2>화면 바로가기</h2>
@@ -503,7 +503,7 @@ button, input { font: inherit; color: inherit; }
     </section>
 
     <!-- 3. 산 확인 -->
-    <!-- 산 사진이 화면 전체 배경, 위에 산 이름, 아래 정보 카드(슈갤 한마디 · 정보 4칸 · 올라가기 버튼). 슈갤 포즈는 카드 위에 걸쳐 선다 -->
+    <!-- 산 사진이 화면 전체 배경, 위에 산 이름, 아래 정보 카드(갸루언니 한마디 · 정보 4칸 · 올라가기 버튼). 갸루언니 포즈는 카드 위에 걸쳐 선다 -->
     <section class="screen full" data-screen="mountain" aria-labelledby="h-mountain" hidden>
       <div class="mt-bg" id="mountain-scene"></div>
       <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
@@ -615,7 +615,7 @@ button, input { font: inherit; color: inherit; }
     </section>
 
     <!-- 6. 소리 지르기 -->
-    <!-- 산 정상 사진(SHOUT_BG)이 화면 전체 배경, 위에 제목, 가운데 입력칸(Enter로 외침), 아래 바위 위 슈갤, 오른쪽 아래 작은 하산 버튼 -->
+    <!-- 산 정상 사진(SHOUT_BG)이 화면 전체 배경, 위에 제목, 가운데 입력칸(Enter로 외침), 아래 바위 위 갸루언니, 오른쪽 아래 작은 하산 버튼 -->
     <section class="screen full" data-screen="shout" aria-labelledby="h-shout" hidden>
       <div class="shout-bg" id="shout-scene"></div>
       <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
@@ -664,23 +664,23 @@ button, input { font: inherit; color: inherit; }
   var IMG = { greet: 'assets/characters/sue-greet.png', climb: 'assets/characters/sue-climb.png', cheer: 'assets/characters/sue-cheer.png', front: 'assets/characters/sue-front.png', back: 'assets/characters/sue-back.png', yaho: 'assets/characters/sue-yaho.png' };
   /* 등반 그림: s = 높이 배율 (얼굴 크기가 비슷해 보이게 맞춘 값) */
   var CLIMB_IMG = {
-    'walk-left': { s: 1, alt: '왼발을 내딛는 슈갤' }, 'walk-right': { s: 1, alt: '오른발을 내딛는 슈갤' }, stand: { s: 1, alt: '잠깐 멈춰 선 슈갤' },
-    'rest-selfie': { s: .85, alt: '앉아서 셀카 찍는 슈갤', say: '잠깐 셀카 한 장 찍고 갈까요~✌🏻' },
-    'rest-drink': { s: .9, alt: '앉아서 물 마시는 슈갤', say: '물 한 모금 마시고 갈까요~' },
-    'stretch-1': { s: 1.15, alt: '만세 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-2': { s: 1, alt: '옆구리 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-3': { s: .85, alt: '앉아서 몸 비트는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-4': { s: .85, alt: '땅 짚고 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-5': { s: 1, alt: '한 발로 균형 잡는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-6': { s: .95, alt: '앞굽이 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    jump: { s: 1.6, alt: '등산 스틱 들고 점프하는 슈갤' }
+    'walk-left': { s: 1, alt: '왼발을 내딛는 갸루언니' }, 'walk-right': { s: 1, alt: '오른발을 내딛는 갸루언니' }, stand: { s: 1, alt: '잠깐 멈춰 선 갸루언니' },
+    'rest-selfie': { s: .85, alt: '앉아서 셀카 찍는 갸루언니', say: '잠깐 셀카 한 장 찍고 갈까요~✌🏻' },
+    'rest-drink': { s: .9, alt: '앉아서 물 마시는 갸루언니', say: '물 한 모금 마시고 갈까요~' },
+    'stretch-1': { s: 1.15, alt: '만세 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-2': { s: 1, alt: '옆구리 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-3': { s: .85, alt: '앉아서 몸 비트는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-4': { s: .85, alt: '땅 짚고 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-5': { s: 1, alt: '한 발로 균형 잡는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-6': { s: .95, alt: '앞굽이 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    jump: { s: 1.6, alt: '등산 스틱 들고 점프하는 갸루언니' }
   };
   var RESTS = ['rest-selfie', 'rest-drink', 'stretch-1', 'stretch-2', 'stretch-3', 'stretch-4', 'stretch-5', 'stretch-6'];
   function climbSrc(k) { return 'assets/characters/climb/' + k + '.png'; }
   Object.keys(CLIMB_IMG).forEach(function (k) { new Image().src = climbSrc(k); });   /* 미리 불러 두기 */
   var POSES = [
-    { n: 1, alt: '눈가에 브이하고 윙크하는 슈갤' }, { n: 2, alt: '폴더폰으로 셀카 찍는 슈갤' }, { n: 3, alt: '팔 뻗어 브이하는 슈갤' },
-    { n: 4, alt: '토끼 브이로 셀카 찍는 슈갤' }, { n: 5, alt: '양손으로 하트 만드는 슈갤' }, { n: 6, alt: '폴더폰 셀카에 윙크하는 슈갤' }
+    { n: 1, alt: '눈가에 브이하고 윙크하는 갸루언니' }, { n: 2, alt: '폴더폰으로 셀카 찍는 갸루언니' }, { n: 3, alt: '팔 뻗어 브이하는 갸루언니' },
+    { n: 4, alt: '토끼 브이로 셀카 찍는 갸루언니' }, { n: 5, alt: '양손으로 하트 만드는 갸루언니' }, { n: 6, alt: '폴더폰 셀카에 윙크하는 갸루언니' }
   ];
   var KOREA_D = 'M9.6 55.6 L20.9 52.3 L33.9 43.2 L45.7 33.4 L53.1 24.3 L71.8 22.7 L87.0 23.2 L96.6 20.0 L104.4 9.2 L107.0 7.6 L111.8 18.9 L117.0 30.2 L124.0 41.5 L130.5 52.3 L137.0 61.0 L142.2 70.1 L147.9 82.5 L151.4 95.5 L153.1 109.5 L152.2 124.1 L150.9 134.8 L153.6 142.9 L159.6 144.0 L157.5 151.0 L154.9 163.4 L152.2 176.4 L147.9 185.0 L141.4 193.6 L134.8 198.0 L128.3 196.9 L121.8 201.2 L118.3 210.4 L115.3 217.4 L109.6 210.4 L102.2 208.7 L93.5 210.9 L86.1 214.1 L79.6 218.5 L73.9 222.8 L67.4 228.2 L60.9 230.3 L53.1 226.5 L45.7 233.6 L37.0 238.4 L28.3 240.6 L21.8 234.6 L17.4 224.9 L22.6 213.1 L20.4 202.3 L24.8 194.2 L18.7 183.4 L25.2 174.2 L27.0 164.5 L34.8 152.7 L31.3 145.6 L27.0 134.8 L28.3 124.1 L19.6 118.7 L10.9 110.6 L17.4 101.9 L25.2 98.7 L32.6 95.5 L41.3 94.4 L38.3 86.3 L31.3 78.2 L30.4 68.5 L29.1 61.0 L21.8 59.3 L9.6 55.6Z';
   var SEOUL_D = 'M34.2 93.4 L57.0 68.3 L85.5 57.5 L108.3 35.9 L125.4 10.8 L148.3 14.4 L171.1 18.0 L193.9 18.0 L205.3 39.5 L211.0 68.3 L239.5 89.8 L253.7 107.8 L245.2 129.3 L250.9 154.5 L228.1 176.0 L205.3 183.2 L188.2 197.6 L165.4 201.2 L142.6 204.8 L119.7 197.6 L102.6 186.8 L79.8 176.0 L62.7 161.7 L45.6 147.3 L17.1 132.9 L14.3 115.0 L34.2 93.4Z';
@@ -747,7 +747,7 @@ button, input { font: inherit; color: inherit; }
   function mtPeak(m) { return m.name + ' ' + m.peak; }   /* 관악산 연주대 · 인왕산 정상 */
   function pct(v, o, s) { return ((v - o) / s * 100) + '%'; }
   var PEAK_ICON = '<svg aria-hidden="true"><use href="#peak"/></svg>';
-  /* 홈 슈갤 말풍선 (지역마다 한 줄, 일본어 표기는 한 문장 1개까지) */
+  /* 홈 갸루언니 말풍선 (지역마다 한 줄, 일본어 표기는 한 문장 1개까지) */
   var SAY = {
     seoul: '서울은 산이 세 곳이나 있어요~ 가볍게 슝 다녀올까요?✌🏻',
     gangwon: '설악산은 바위가 쵸 멋져요~ 대청봉까지 같이 가요✨',
@@ -840,7 +840,7 @@ button, input { font: inherit; color: inherit; }
     }).join('');
     $('korea-map').innerHTML = svg + chips +
       '<div class="jp-sticker sm" aria-hidden="true"><span class="jp">ヤッホー！</span><span class="sub">얏호~!</span></div>' +
-      '<img class="greeter bob" src="' + IMG.greet + '" alt="손 흔드는 회장 슈갤">' +
+      '<img class="greeter bob" src="' + IMG.greet + '" alt="손 흔드는 회장 갸루언니">' +
       '<p class="say" aria-live="polite">' + SAY[state.region] + '</p>';
   }
   /* 같은 버튼을 0.4초 안에 두 번 누르면(더블클릭·두 번 탭) 다음 화면으로 넘어간다 */
@@ -983,7 +983,7 @@ button, input { font: inherit; color: inherit; }
     poseFor = state.mountain; poseIdx = i;
     return POSES[i];
   }
-  /* 산 확인 화면 슈갤 한마디 (산마다 한 줄, 금지어 검사함) */
+  /* 산 확인 화면 갸루언니 한마디 (산마다 한 줄, 금지어 검사함) */
   var MT_SAY = {
     seorak: '대청봉 바위 능선, 같이 넘어볼까요~✨',
     songni: '천왕봉 바위 위에서 크게 외쳐볼까요~💖',
@@ -1142,7 +1142,7 @@ button, input { font: inherit; color: inherit; }
     $('climb-scene').innerHTML = '<div class="climb-strip" id="climb-strip" style="height:' + (n * 100) + '%">' + svgs +
       '<img class="chibi" id="climber" src="' + climbSrc(state.pose) + '" alt="' + CLIMB_IMG[state.pose].alt + '"></div>';
   }
-  /* 슈갤 그림: 걷기(키마다 왼발·오른발) → 0.6초 안 누르면 멈춤 → 2.7초 안 누르면 휴식 → 정상에서 점프 */
+  /* 갸루언니 그림: 걷기(키마다 왼발·오른발) → 0.6초 안 누르면 멈춤 → 2.7초 안 누르면 휴식 → 정상에서 점프 */
   var idleTimer = null, restTimer = null;
   function setPose(k) {
     state.pose = k;
@@ -1231,7 +1231,7 @@ button, input { font: inherit; color: inherit; }
     renderClimb();
     var key = foot === 'l' ? $('key-l') : $('key-r');
     key.classList.add('down'); setTimeout(function () { key.classList.remove('down'); }, 90);
-    /* 떠다니는 글자는 화면(띠가 아니라 보이는 장면) 기준으로 슈갤 머리 위에 */
+    /* 떠다니는 글자는 화면(띠가 아니라 보이는 장면) 기준으로 갸루언니 머리 위에 */
     var sc = $('climb-scene').getBoundingClientRect(), cr = $('climber').getBoundingClientRect();
     var cx = ((cr.left + cr.width / 2) - sc.left) / sc.width * 100, cy = (cr.top - sc.top) / sc.height * 100;
     floatWord($('climb-scene'), Math.min(82, Math.max(18, cx + (Math.random() * 24 - 12))), Math.max(8, cy));
@@ -1258,10 +1258,10 @@ button, input { font: inherit; color: inherit; }
     setFx($('h-summit'), m.name + ' 정상 도착~!');
     $('summit-scene').innerHTML = summitSceneHTML(m);
   }
-  /* 정상 장면(정상석 + 슈갤 + 경치) 그림. 정상 도착 화면·인증 카드·완등방 썸네일이 같이 쓴다. 원본·프롬프트는 docs/summit-arrival.md */
+  /* 정상 장면(정상석 + 갸루언니 + 경치) 그림. 정상 도착 화면·인증 카드·완등방 썸네일이 같이 쓴다. 원본·프롬프트는 docs/summit-arrival.md */
   function summitArt(id) { return 'assets/summit/' + id + '.webp'; }
   function summitSceneHTML(m) {
-    return '<img class="summit-art" src="' + summitArt(state.mountain) + '" alt="' + m.name + ' 정상석 옆에서 브이 하는 회장 슈갤">';
+    return '<img class="summit-art" src="' + summitArt(state.mountain) + '" alt="' + m.name + ' 정상석 옆에서 브이 하는 회장 갸루언니">';
   }
 
   /* ---------- 5-1. 정상 인증 카드 (스크린샷) ---------- */
@@ -1384,9 +1384,9 @@ button, input { font: inherit; color: inherit; }
     var m = MTS[state.mountain];
     $('shout-title').textContent = summitName(m);
     $('shout-lead').textContent = '아무도 없는 ' + ieyo(summitName(m)) + '. 쌓인 말을 적고 외쳐볼까요?';
-    /* 대체 일러스트: 휴대폰 비율(세로)로 그리고 아래쪽에 맞춰 채운다. 바위는 슈갤 자리(--shouter-left) 아래 */
+    /* 대체 일러스트: 휴대폰 비율(세로)로 그리고 아래쪽에 맞춰 채운다. 바위는 갸루언니 자리(--shouter-left) 아래 */
     $('shout-scene').innerHTML =
-      '<svg viewBox="0 0 268 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="탁 트인 하늘 아래 바위 위에 슈갤이 서 있어요"><rect x="-200" width="668" height="560" fill="url(#sky)"/>' +
+      '<svg viewBox="0 0 268 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="탁 트인 하늘 아래 바위 위에 갸루언니가 서 있어요"><rect x="-200" width="668" height="560" fill="url(#sky)"/>' +
         '<circle cx="220" cy="300" r="16" fill="var(--color-warning)" stroke="var(--color-text)" stroke-width="2.5"/>' +
         '<use href="#cloud" x="10" y="250" width="60" height="26"/><use href="#cloud" x="176" y="350" width="62" height="27"/>' +
         '<g stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round">' +
@@ -1397,7 +1397,7 @@ button, input { font: inherit; color: inherit; }
       '</svg>' +
       (SHOUT_BG ? '<img class="photo" src="' + SHOUT_BG + '" alt="산 정상 사진" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
       '<span class="shout-scrim" aria-hidden="true"></span>' +
-      '<img class="shouter" id="shouter" src="' + IMG.cheer + '" alt="두 팔을 번쩍 든 슈갤">' +
+      '<img class="shouter" id="shouter" src="' + IMG.cheer + '" alt="두 팔을 번쩍 든 갸루언니">' +
       '<div class="shout-text" id="shout-text" hidden></div>';
   }
   function resetShout() {
