@@ -204,7 +204,7 @@ button, input { font: inherit; color: inherit; }
 .scene .jp-sticker { position: absolute; z-index: 1; }
 .scene .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .scene .chibi { z-index: 1; }
-/* 산 확인(꽉 찬 화면): 산 사진이 배경, 위에 산 이름, 아래 정보 카드. 갸루언니 포즈는 카드 위에 걸쳐 선다 */
+/* 산 확인(꽉 찬 화면): 산별 애니메이션 배경, 위에 산 이름, 아래 정보 카드. 갸루언니 포즈는 카드 위에 걸쳐 선다 */
 .mt-bg { position: absolute; inset: 0; background: var(--tint-info); }
 .mt-bg > svg { display: block; width: 100%; height: 100%; }
 .mt-bg .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -653,7 +653,7 @@ button, input { font: inherit; color: inherit; }
   </div>
 </div>
 
-<p class="photo-credits">산 사진: 위키미디어 공용(Wikimedia Commons) · <a href="https://commons.wikimedia.org/wiki/File:Dinosaur_Ridge_of_Seoraksan.jpg">설악산</a> Taewangkorea, CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Gwaneum_Peak_at_Songnisan.jpg">속리산</a> Yoo Chung, CC BY-SA 2.5 · <a href="https://commons.wikimedia.org/wiki/File:Mount_Gyeryong_from_Jang-gun_peak.jpg">계룡산</a> Yoo Chung, CC BY-SA 2.5 · <a href="https://commons.wikimedia.org/wiki/File:Deogyusan_from_Hyangjeok_Peak.jpg">덕유산</a> Yoo Chung, CC BY-SA 2.5 · <a href="https://commons.wikimedia.org/wiki/File:Korea-Mountain-Jirisan-15.jpg">지리산</a> eimoberg, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Juwangsan_national_park.jpg">주왕산</a> garycycles3, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Hallasan_Above.jpg">한라산</a> LG전자, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Seoul.Mountain-Gwanaksan-01.jpg">관악산</a> hojusaram, CC BY-SA 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Bukhansan_(북한산).jpg">북한산</a> Kellnerp, CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Mount_Inwang.jpg">인왕산</a> MonasteryInwang, CC BY-SA 4.0</p>
+<p class="photo-credits">산 확인 배경: 4번 등반 화면과 같은 산별 애니메이션 그림을 사용해 산의 대표적인 봉우리와 지형 특징을 보여 줍니다.</p>
 <p class="foot-note">입력칸 문장은 예시예요. 캐릭터와 앱 아이콘은 보내 주신 시트와 레퍼런스에서 잘라 쓴 임시 에셋이에요. 지도는 위경도를 바탕으로 단순화한 그림이라 실제 경계와 다를 수 있어요.</p>
 
 <script>
@@ -726,9 +726,15 @@ button, input { font: inherit; color: inherit; }
     inwang:   { name: '인왕산', region: 'seoul',     loc: '서울 종로구·서대문구', h: 338, peak: '정상', pos: [123.7, 93.4], type: 'rocky' }
   };
   var SEOUL_VB = [0, -4.6, 268, 232];
-  /* 산 확인 화면 사진: 위키미디어 공용(Wikimedia Commons)의 CC 라이선스 사진. 출처는 휴대폰 밖 아래 사진 정보에 적는다 */
-  var PHOTOS = { "seorak": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Dinosaur_Ridge_of_Seoraksan.jpg/960px-Dinosaur_Ridge_of_Seoraksan.jpg", "by": "Taewangkorea", "lic": "CC BY-SA 4.0", "file": "Dinosaur_Ridge_of_Seoraksan.jpg" }, "songni": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Gwaneum_Peak_at_Songnisan.jpg/960px-Gwaneum_Peak_at_Songnisan.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Gwaneum_Peak_at_Songnisan.jpg" }, "gyeryong": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Mount_Gyeryong_from_Jang-gun_peak.jpg/960px-Mount_Gyeryong_from_Jang-gun_peak.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Mount_Gyeryong_from_Jang-gun_peak.jpg" }, "deogyu": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Deogyusan_from_Hyangjeok_Peak.jpg/960px-Deogyusan_from_Hyangjeok_Peak.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Deogyusan_from_Hyangjeok_Peak.jpg" }, "jiri": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Korea-Mountain-Jirisan-15.jpg/960px-Korea-Mountain-Jirisan-15.jpg", "by": "eimoberg", "lic": "CC BY 2.0", "file": "Korea-Mountain-Jirisan-15.jpg" }, "juwang": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Juwangsan_national_park.jpg/960px-Juwangsan_national_park.jpg", "by": "garycycles3", "lic": "CC BY 2.0", "file": "Juwangsan_national_park.jpg" }, "halla": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hallasan_Above.jpg/960px-Hallasan_Above.jpg", "by": "LG전자", "lic": "CC BY 2.0", "file": "Hallasan_Above.jpg" }, "gwanak": { "src": "https://upload.wikimedia.org/wikipedia/commons/9/99/Seoul.Mountain-Gwanaksan-01.jpg", "by": "hojusaram", "lic": "CC BY-SA 2.0", "file": "Seoul.Mountain-Gwanaksan-01.jpg" }, "bukhan": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Bukhansan_%28%EB%B6%81%ED%95%9C%EC%82%B0%29.jpg/960px-Bukhansan_%28%EB%B6%81%ED%95%9C%EC%82%B0%29.jpg", "by": "Kellnerp", "lic": "CC BY-SA 4.0", "file": "Bukhansan_(북한산).jpg" }, "inwang": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Inwang.jpg/960px-Mount_Inwang.jpg", "by": "MonasteryInwang", "lic": "CC BY-SA 4.0", "file": "Mount_Inwang.jpg" } };
-
+  /* 산 확인 화면 전용 3D 스타일 그림. 등반 화면의 기존 배경은 그대로 둔다. */
+  var MOUNTAIN_ART_3D = {
+    seorak: 'assets/mountain-bg/seorak-3d.png', songni: 'assets/mountain-bg/songni-3d.png',
+    gyeryong: 'assets/mountain-bg/gyeryong-3d.png', deogyu: 'assets/mountain-bg/deogyu-3d.png',
+    jiri: 'assets/mountain-bg/jiri-3d.png', juwang: 'assets/mountain-bg/juwang-3d.png',
+    halla: 'assets/mountain-bg/halla-3d.png', gwanak: 'assets/mountain-bg/gwanak-3d.png',
+    bukhan: 'assets/mountain-bg/bukhan-3d.png', inwang: 'assets/mountain-bg/inwang-3d.png'
+  };
+  function mountainArt(id) { return MOUNTAIN_ART_3D[id] || 'assets/climb-bg/summit-' + id + '.webp'; }
 
   var state = { screen: 'home', region: 'seoul', mountain: 'gwanak', progress: 0, nextFoot: 'l', pose: 'stand', resting: false, lastRest: null, shouted: false,
     climbStart: 0, climbMs: null, climbFor: null };   /* climbMs: 첫 걸음~정상 도착까지 걸린 시간(ms), climbFor: 그 기록의 산 */
@@ -1020,7 +1026,7 @@ button, input { font: inherit; color: inherit; }
         mountainShape(m) +
         sparkles([[96, 18, 18], [30, 104, 12], [238, 112, 14], [232, 206, 20]]) +
       '</svg>' +
-      '<img class="photo" src="' + PHOTOS[state.mountain].src + '" alt="' + m.name + ' 사진" referrerpolicy="no-referrer" onerror="this.remove()">' +
+      '<img class="photo" src="' + mountainArt(state.mountain) + '" alt="' + m.name + '의 대표 지형을 담은 입체 애니메이션 그림" onerror="this.remove()">' +
       '<span class="mt-scrim" aria-hidden="true"></span>';
   }
 
