@@ -116,8 +116,6 @@ button, input { font: inherit; color: inherit; }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: var(--radius); cursor: pointer; }
 .icon-btn:active { background: var(--tint-primary); }
 .icon-btn[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }
-.down-btn { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding-inline: 8px 10px; border-radius: var(--radius); border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); background: #fff; color: var(--color-muted); font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
-.down-btn svg { width: 14px; height: 14px; }
 .head { display: grid; gap: 4px; margin-block: 4px var(--sp-2); justify-items: start; flex: none; }
 .head p { margin: 0; color: var(--color-muted); font-size: var(--fs-sm); }
 .head .meta-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -153,10 +151,17 @@ button, input { font: inherit; color: inherit; }
 /* 지도 */
 .map { position: relative; width: 100%; flex: none; }
 .map svg { display: block; width: 100%; height: auto; }
-.map.korea { aspect-ratio: 232 / 304; }
-.map.region { aspect-ratio: 268 / 232; border: 2px solid var(--color-line); box-shadow: 0 var(--lip) 0 var(--line-dark); border-radius: 24px; overflow: hidden; }
-.map.korea .frame { position: absolute; inset: 0; border: 2px solid var(--color-line); border-radius: 24px; pointer-events: none; }
-.map.korea { border-radius: 24px; overflow: hidden; box-shadow: 0 var(--lip) 0 var(--line-dark); }
+/* 꽉 찬 화면(.screen.full: 홈·지역 지도·등반): 박스 없이 지도·장면이 휴대폰 화면 전체를 채우고, 상태 줄·위 버튼·안내·홈 바는 그 위에 띄운다.
+   지도 보이는 범위는 homeVB()·regionVB()가 화면 비율에 맞춰 정한다 */
+.screen.full { padding: 0; overflow: hidden; background: var(--sea); }
+.screen.full > .status { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 3; pointer-events: none; }
+.screen.full > .appbar { position: absolute; left: var(--sp-2); right: var(--sp-2); top: 40px; z-index: 3; pointer-events: none; }
+.screen.full > .appbar > * { pointer-events: auto; }
+.screen.full > .home-bar { position: absolute; left: 50%; bottom: 10px; margin: 0; transform: translateX(-50%); z-index: 3; }
+.map.korea, .map.region { position: absolute; inset: 0; }
+.map.korea svg, .map.region svg { height: 100%; }
+.map-title { justify-self: center; display: inline-flex; align-items: center; height: 32px; padding-inline: 14px; border-radius: var(--radius); background: var(--color-text); color: #fff; font: 400 var(--fs-sm)/1 var(--font-display); white-space: nowrap; }
+.map-hint { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); margin: 0; z-index: 2; white-space: nowrap; padding: 6px 12px; border-radius: var(--radius); background: color-mix(in srgb, #fff 85%, transparent); color: var(--color-muted); font-size: var(--fs-xs); font-weight: 700; pointer-events: none; }
 .chip { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px; height: 28px; padding-inline: 10px; border-radius: var(--radius); background: #fff; border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); font-size: var(--fs-xs); font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; }
 .chip.mt { transform: translate(-50%, calc(-100% - 6px)); }
 .chip.on { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); box-shadow: 0 3px 0 var(--primary-dark); }
@@ -164,17 +169,13 @@ button, input { font: inherit; color: inherit; }
 .chip svg { width: 12px; height: 12px; }
 .chip:active { transform: translate(-50%, -50%) scale(.96); }
 .chip.mt:active { transform: translate(-50%, calc(-100% - 6px)) scale(.96); }
-.map-tag { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; height: 28px; padding-inline: 12px; border-radius: var(--radius); background: var(--color-text); color: #fff; font: 400 var(--fs-sm)/1 var(--font-display); }
-.map .greeter { position: absolute; right: 2%; bottom: 1%; height: 30%; width: auto; pointer-events: none; }
-.map .jp-sticker { position: absolute; right: 5%; top: 4%; }
-/* 슈갤 말풍선: 지역을 고를 때마다 바뀐다 */
+.map .greeter { position: absolute; right: 4%; bottom: 7%; height: 19%; width: auto; pointer-events: none; }
+.map .jp-sticker { position: absolute; right: 5%; top: 9%; }
+/* 갸루언니 말풍선: 지역을 고를 때마다 바뀐다 */
 .map.zooming > :not(svg) { opacity: 0; pointer-events: none; }
-.map .say { position: absolute; right: 3%; bottom: 31%; max-width: 38%; margin: 0; background: #fff; border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); border-radius: 16px; padding: 8px 10px; font: 400 var(--fs-xs)/1.4 var(--font-display); word-break: keep-all; }
+.map .say { position: absolute; right: 5%; bottom: 27%; max-width: 40%; margin: 0; background: #fff; border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); border-radius: 16px; padding: 8px 10px; font: 400 var(--fs-xs)/1.4 var(--font-display); word-break: keep-all; }
 .map .say::after { content: ""; position: absolute; right: 22%; bottom: -9px; width: 14px; height: 14px; background: #fff; border-right: 2px solid var(--color-line); border-bottom: 2px solid var(--color-line); transform: rotate(45deg); }
 
-/* 홈 산 정보 카드: 고른 지역의 산을 미리 보여 준다 */
-.home-info { display: grid; gap: var(--sp-1); margin-top: var(--sp-2); flex: none; }
-.home-info .info-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--color-muted); }
 .lv { display: inline-flex; align-items: center; gap: 1px; height: 24px; padding-inline: 8px; border-radius: var(--radius); font-size: var(--fs-xs); font-weight: 700; flex: none; }
 .lv svg { width: 10px; height: 10px; }
 .lv[data-lv="1"] { background: var(--tint-success); color: var(--color-success); }
@@ -182,7 +183,6 @@ button, input { font: inherit; color: inherit; }
 .lv[data-lv="3"] { background: var(--tint-warning); color: color-mix(in srgb, var(--color-warning) 60%, black); }
 
 /* 산 카드 */
-.mt-list { display: grid; gap: var(--sp-1); margin-top: var(--sp-2); }
 .mt-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 2px solid var(--color-line); box-shadow: 0 var(--lip) 0 var(--line-dark); border-radius: 20px; padding: 10px 14px; cursor: pointer; }
 .mt-card:active { transform: translateY(var(--lip)); box-shadow: none; }
 .mt-card[aria-pressed="true"] { border-color: var(--color-primary); background: var(--tint-primary); box-shadow: 0 var(--lip) 0 var(--color-primary); }
@@ -204,6 +204,24 @@ button, input { font: inherit; color: inherit; }
 .scene .jp-sticker { position: absolute; z-index: 1; }
 .scene .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .scene .chibi { z-index: 1; }
+/* 산 확인(꽉 찬 화면): 산별 애니메이션 배경, 위에 산 이름, 아래 정보 카드. 갸루언니 포즈는 카드 위에 걸쳐 선다 */
+.mt-bg { position: absolute; inset: 0; background: var(--tint-info); }
+.mt-bg > svg { display: block; width: 100%; height: 100%; }
+.mt-bg .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mt-scrim { position: absolute; inset: 0; background: linear-gradient(var(--scrim), transparent 34%); pointer-events: none; }
+.mt-hero { position: absolute; left: var(--sp-2); right: var(--sp-2); top: 96px; z-index: 2; display: grid; justify-items: start; gap: 6px; }
+.mt-hero .jp-sticker { margin-left: 4px; }
+.mt-loc { margin: 0; padding: 4px 12px; border-radius: var(--radius); background: color-mix(in srgb, #fff 88%, transparent); font-size: var(--fs-xs); font-weight: 700; color: var(--color-text); }
+.mt-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-2) 32px; background: var(--color-bg); border-radius: 28px 28px 0 0; box-shadow: 0 -4px 0 color-mix(in srgb, var(--color-text) 10%, transparent); }
+.mt-pose { position: absolute; right: 10px; bottom: calc(100% - 36px); height: 200px; width: auto; pointer-events: none; }
+.mt-say { margin: 0; max-width: calc(100% - 116px); font: 400 var(--fs-sm)/1.45 var(--font-display); word-break: keep-all; }
+.mt-stats { margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-1); }
+.mt-stats > div { display: grid; gap: 2px; justify-items: center; padding: 10px 4px; border-radius: 16px; background: #fff; border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); }
+.mt-stats dt { font-size: var(--fs-xs); font-weight: 600; color: var(--color-muted); white-space: nowrap; }
+.mt-stats dd { margin: 0; font: 400 var(--fs-md)/1.2 var(--font-display); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mt-stats > div[data-lv="1"] dd { color: var(--color-success); }
+.mt-stats > div[data-lv="2"] dd { color: color-mix(in srgb, var(--color-info) 70%, black); }
+.mt-stats > div[data-lv="3"] dd { color: color-mix(in srgb, var(--color-warning) 60%, black); }
 .photo-credits { max-width: 1080px; margin: var(--sp-1) auto 0; color: var(--color-muted); font-size: 11px; line-height: 1.6; }
 .photo-credits a { color: inherit; }
 
@@ -247,8 +265,85 @@ button, input { font: inherit; color: inherit; }
 .err svg { flex: none; width: 16px; height: 16px; margin-top: 1px; }
 .shout-text { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); width: 72%; text-align: center; font: 400 var(--fs-lg)/1.3 var(--font-display); color: #fff; -webkit-text-stroke: 6px var(--color-text); paint-order: stroke fill; pointer-events: none; overflow-wrap: anywhere; z-index: 4; }
 .echo { position: absolute; transform: translate(-50%, -50%); font: 400 var(--fs-md)/1 var(--font-display); color: var(--light-primary); -webkit-text-stroke: 5px var(--color-text); paint-order: stroke fill; pointer-events: none; white-space: nowrap; z-index: 4; }
-.vsign { position: absolute; inset: 0; display: grid; place-items: center; font-size: 120px; line-height: 1; pointer-events: none; z-index: 4; }
-.quiet { flex: 1; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* 소리 지르기(꽉 찬 화면): 산 정상 사진(SHOUT_BG)이 배경, 없거나 못 불러오면 하늘 + 바위 일러스트.
+   사진이 정해지면 갸루언니가 바위 위에 서도록 아래 변수 3개만 맞춘다 */
+.screen[data-screen="shout"] { --shouter-left: 44%; --shouter-bottom: 7%; --shouter-h: 30%; --on-photo: 0 1px 3px color-mix(in srgb, var(--color-text) 70%, transparent); }
+.shout-bg { position: absolute; inset: 0; background: var(--sky-1); }
+.shout-bg > svg { display: block; width: 100%; height: 100%; }
+.shout-bg .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.shout-scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--color-text) 55%, transparent), transparent 34%, transparent 70%, color-mix(in srgb, var(--color-text) 45%, transparent)); }
+.shouter { position: absolute; left: var(--shouter-left); bottom: var(--shouter-bottom); height: var(--shouter-h); width: auto; max-width: none; transform: translateX(-50%); pointer-events: none; z-index: 1; }
+.screen[data-screen="shout"] .appbar > .title { color: #fff; text-shadow: var(--on-photo); }
+.screen[data-screen="shout"] > .status { color: #fff; }
+.screen[data-screen="shout"] > .status i { border-color: #fff; }
+.screen[data-screen="shout"] > .status i::after { background: #fff; }
+.shout-head { position: absolute; left: var(--sp-2); right: var(--sp-2); top: 96px; z-index: 2; display: grid; gap: 4px; justify-items: start; }
+.shout-head p { margin: 0; color: #fff; font-size: var(--fs-sm); font-weight: 600; text-shadow: var(--on-photo); word-break: keep-all; }
+.shout-form { position: absolute; left: var(--sp-2); right: var(--sp-2); top: 42%; z-index: 2; display: grid; gap: var(--sp-1); margin: 0; }
+/* 외침 말풍선: 다른 입력칸·버튼(연한 테두리 + 립)과 달리 갸루언니·제목처럼 굵은 검정 외곽선 스티커 모양, 꼬리는 아래 갸루언니 쪽 */
+.shout-bubble { position: relative; display: flex; align-items: center; gap: var(--sp-1); height: 56px; padding: 0 6px 0 var(--sp-2); border-radius: var(--radius); background: #fff; border: 3px solid var(--color-text); }
+.shout-bubble::after { content: ""; position: absolute; left: calc(var(--shouter-left) - 11px); bottom: -11px; width: 16px; height: 16px; background: #fff; border-right: 3px solid var(--color-text); border-bottom: 3px solid var(--color-text); transform: rotate(45deg); }
+.shout-bubble:focus-within { outline: 4px solid color-mix(in srgb, var(--color-primary) 45%, transparent); outline-offset: 2px; }
+.shout-bubble input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font: 600 var(--fs-sm)/1 var(--font-body, inherit); color: var(--color-text); }
+.shout-bubble input:focus { outline: none; }
+.shout-bubble:has(input[aria-invalid="true"]) { border-color: var(--color-danger); }
+.shout-send { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--radius); background: var(--color-primary); color: #fff; border: 2.5px solid var(--color-text); box-shadow: 0 3px 0 var(--color-text); cursor: pointer; }
+.shout-send:active { transform: translateY(3px); box-shadow: none; }
+.screen[data-screen="shout"] .shout-text { top: 46%; }
+/* 하산: 오른쪽 아래 작은 버튼(secondary 톤) + 확인 시트 한 번. 홈 인디케이터 위로 띄운다 */
+.down-btn { position: absolute; right: var(--sp-2); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); z-index: 3; display: inline-flex; align-items: center; gap: 2px; height: 36px; padding-inline: 14px 8px; border-radius: var(--radius); border: 2px solid var(--color-line); box-shadow: 0 3px 0 var(--line-dark); background: #fff; color: var(--color-primary); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.down-btn svg { width: 16px; height: 16px; }
+.down-btn:active { transform: translateY(3px); box-shadow: none; }
+
+/* 정상 인증 카드(snap): 커뮤니티 게시글 카드 안에 정상 화면 캡처가 들어간 모양 */
+.post { display: grid; gap: 10px; padding: 12px; background: #fff; border: 2px solid var(--color-line); box-shadow: 0 var(--lip) 0 var(--line-dark); border-radius: 24px; flex: none; }
+.post-who { display: flex; align-items: center; gap: var(--sp-1); min-width: 0; }
+.post-who b { font-size: var(--fs-sm); }
+.post-who span { color: var(--color-muted); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.post-who .when { margin-inline-start: auto; flex: none; }
+.avatar { width: 32px; height: 32px; border-radius: var(--radius); display: grid; place-items: center; flex: none; background: var(--tint-primary); color: var(--primary-dark); font: 400 var(--fs-xs)/1 var(--font-display); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--color-line); }
+.avatar[data-c="1"] { background: var(--tint-info); color: color-mix(in srgb, var(--color-info) 70%, black); }
+.avatar[data-c="2"] { background: var(--tint-success); color: var(--color-success); }
+.avatar[data-c="3"] { background: var(--tint-warning); color: color-mix(in srgb, var(--color-warning) 60%, black); }
+.avatar.me { background: var(--color-primary); color: var(--color-on-primary); }
+.snap-shot { aspect-ratio: 268 / 260; border-radius: 16px; box-shadow: none; }
+.summit-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 75%; }
+.post .mt-stats { grid-template-columns: repeat(3, 1fr); }
+.post .mt-stats > div { box-shadow: none; padding: 8px 4px; }
+
+/* 완등 기록 공유방(log): 채팅방. 채팅 영역만 세로 스크롤 */
+.screen[data-screen="log"] { overflow: hidden; padding-bottom: 10px; }
+.screen[data-screen="log"] .appbar { grid-template-columns: 76px minmax(0, 1fr) 76px; }
+.room-title { display: grid; justify-items: center; line-height: 1.25; min-width: 0; }
+.room-title b { font: 400 var(--fs-md)/1.25 var(--font-display); white-space: nowrap; }
+.room-title small { font-size: var(--fs-xs); color: var(--color-muted); }
+.chat { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(var(--sp-2) * -1); padding: var(--sp-1) var(--sp-2) var(--sp-2); display: flex; flex-direction: column; gap: 12px; background: color-mix(in srgb, var(--color-bg) 50%, var(--tint-primary)); border-block: 2px solid var(--color-line); }
+.chat-day { align-self: center; margin: 4px 0; padding: 2px 12px; border-radius: var(--radius); background: color-mix(in srgb, var(--color-text) 8%, transparent); color: var(--color-muted); font-size: var(--fs-xs); font-weight: 600; }
+.msg { display: flex; gap: var(--sp-1); align-items: flex-start; max-width: 88%; }
+.msg.mine { align-self: flex-end; flex-direction: row-reverse; }
+.msg .body { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.msg.mine .body { justify-items: end; }
+.msg .nick { font-size: var(--fs-xs); font-weight: 600; color: var(--color-muted); }
+.msg .bubble { display: grid; gap: var(--sp-1); padding: 8px; background: #fff; border: 2px solid var(--color-line); border-radius: 18px 18px 18px 6px; box-shadow: 0 3px 0 var(--line-dark); width: 224px; max-width: 100%; }
+.msg.mine .bubble { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); border-radius: 18px 18px 6px 18px; box-shadow: 0 3px 0 var(--primary-dark); }
+.msg .bubble p { margin: 0 4px 2px; font-size: var(--fs-sm); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.msg .meta { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--color-muted); }
+.msg.mine .meta { flex-direction: row-reverse; }
+.thumb { position: relative; aspect-ratio: 268 / 180; border-radius: 12px; overflow: hidden; background: var(--sky-1); }
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.thumb .tag { position: absolute; left: 6px; bottom: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+.thumb .tag span { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding-inline: 8px; border-radius: var(--radius); background: #fff; color: var(--color-text); font-size: var(--fs-xs); font-weight: 700; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.thumb .tag span:first-child { font: 400 var(--fs-xs)/1 var(--font-display); }
+.thumb .tag svg { width: 10px; height: 10px; color: var(--color-primary); }
+.heart { display: inline-flex; align-items: center; gap: 3px; height: 32px; padding-inline: 8px; border-radius: var(--radius); border: 2px solid var(--color-line); background: #fff; color: var(--color-muted); font-size: var(--fs-xs); font-weight: 700; line-height: 1; cursor: pointer; font-variant-numeric: tabular-nums; }
+.heart[aria-pressed="true"] { border-color: var(--light-primary); background: var(--tint-primary); color: var(--primary-dark); }
+.msg.new .bubble { outline: 3px solid var(--light-primary); outline-offset: 2px; }
+.composer { display: flex; align-items: center; gap: var(--sp-1); padding-top: var(--sp-1); flex: none; }
+.composer .icon-btn { width: 40px; height: 40px; flex: none; color: var(--color-muted); }
+.composer .icon-btn:disabled { cursor: not-allowed; opacity: .6; }
+.composer .input { height: 40px; flex: 1; min-width: 0; }
+.composer .input:disabled { background: color-mix(in srgb, var(--color-line) 40%, white); color: var(--color-muted); cursor: not-allowed; }
 
 /* 하산 확인 시트 */
 .sheet-wrap { position: absolute; inset: 0; z-index: 20; background: var(--scrim); display: grid; align-items: end; }
@@ -269,12 +364,13 @@ button, input { font: inherit; color: inherit; }
   .float-word { animation: floatUp 1.1s ease-out forwards; }
   .echo { animation: echo 1.6s ease-out forwards; }
   .shout-text.go { animation: shout 1.4s cubic-bezier(.2,.8,.3,1) forwards; }
-  .vsign { animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
   .bob { animation: bob 2.4s ease-in-out infinite; }
   .keycap.next::before { animation: twinkle 1.2s ease-in-out infinite; }
   .screen.enter { animation: enter .22s ease-out; }
   .sheet { animation: rise .2s ease-out; }
+  .msg.in { animation: msgIn .3s ease-out; }
 }
+@keyframes msgIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.7); } 20% { opacity: 1; transform: translate(-50%, -60%) scale(1.05); } 100% { opacity: 0; transform: translate(-50%, -260%) scale(1); } }
 @keyframes echo { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -150%) scale(1.15); } }
 @keyframes shout { 0% { transform: translate(-50%, 40%) scale(.6); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(-50%, -170%) scale(1.15); opacity: 0; } }
@@ -324,8 +420,8 @@ button, input { font: inherit; color: inherit; }
       </div>
     </div>
     <div class="cast">
-      <img src="assets/characters/sue-wink.png" alt="윙크하는 회장 슈갤">
-      <span class="bubble">회장 슈갤이랑<br>같이 올라갈까요~?</span>
+      <img src="assets/characters/sue-wink.png" alt="윙크하는 회장 갸루언니">
+      <span class="bubble">회장 갸루언니랑<br>같이 올라갈까요~?</span>
     </div>
     <nav class="nav" aria-label="화면 바로가기">
       <h2>화면 바로가기</h2>
@@ -336,7 +432,9 @@ button, input { font: inherit; color: inherit; }
         <li><button type="button" data-go="mountain"><b>3</b>산 확인<small id="nav-mountain">관악산</small></button></li>
         <li><button type="button" data-go="climb"><b>4</b>등반<small>키캡 누르기</small></button></li>
         <li><button type="button" data-go="summit"><b>5</b>정상 도착<small>정상석</small></button></li>
-        <li><button type="button" data-go="shout"><b>6</b>소리 지르기<small>외치고 하산</small></button></li>
+        <li><button type="button" data-go="snap"><b>6</b>정상 인증 카드<small>스크린샷</small></button></li>
+        <li><button type="button" data-go="log"><b>7</b>완등방<small>기록 공유</small></button></li>
+        <li><button type="button" data-go="shout"><b>8</b>소리 지르기<small>외치고 하산</small></button></li>
       </ol>
     </nav>
     <p class="mountains-note">산 10곳 · 설악산, 속리산, 계룡산, 덕유산, 지리산, 주왕산, 한라산, 관악산, 북한산, 인왕산. 높이는 최고봉 기준이에요.</p>
@@ -385,55 +483,49 @@ button, input { font: inherit; color: inherit; }
     </section>
 
     <!-- 1. 전국 지도 -->
-    <section class="screen" data-screen="home" aria-labelledby="h-home" hidden>
-      <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
-      <div class="appbar"><span></span><span class="title">산 고르기</span><span></span></div>
-      <div class="head">
-        <p>오늘 완전 소리 지르고 싶은 날이죠~?</p>
-        <h2 class="fx" id="h-home" data-text="어느 산 갈까요?"><span>어느 산 갈까요?</span></h2>
-      </div>
+    <section class="screen full" data-screen="home" aria-label="산 고르기: 전국 지도" hidden>
       <div class="map korea" id="korea-map"></div>
-      <div class="home-info" id="home-info"></div>
-      <div class="cta"><button class="btn btn-primary" type="button" id="cta-home">서울로 갈까요~</button></div>
+      <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
+      <p class="map-hint">지역을 두 번 누르면 들어가요~</p>
       <div class="home-bar" aria-hidden="true"></div>
     </section>
 
     <!-- 2. 지역 지도 -->
-    <section class="screen" data-screen="region" aria-labelledby="h-region" hidden>
+    <section class="screen full" data-screen="region" aria-label="산 고르기: 지역 지도" hidden>
+      <div class="map region" id="region-map"></div>
       <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
       <div class="appbar">
         <button class="back-btn" type="button" data-go="home" aria-label="전국 지도로 돌아가기"><svg aria-hidden="true"><use href="#back"/></svg>전국 지도</button>
-        <span class="title" id="region-title">서울의 산</span><span></span>
+        <span class="map-title" id="region-title">서울의 산</span><span></span>
       </div>
-      <div class="head">
-        <p id="region-lead">서울 골랐어요~</p>
-        <h2 class="fx" id="h-region" data-text="서울 산, 골라볼까요?"><span>서울 산, 골라볼까요?</span></h2>
-      </div>
-      <div class="map region" id="region-map"></div>
-      <div class="mt-list" id="mt-list"></div>
-      <div class="cta"><button class="btn btn-primary" type="button" id="cta-region">관악산 보러 갈까요~</button></div>
+      <p class="map-hint">산을 두 번 누르면 들어가요~</p>
       <div class="home-bar" aria-hidden="true"></div>
     </section>
 
     <!-- 3. 산 확인 -->
-    <section class="screen" data-screen="mountain" aria-labelledby="h-mountain" hidden>
+    <!-- 산 사진이 화면 전체 배경, 위에 산 이름, 아래 정보 카드(갸루언니 한마디 · 정보 4칸 · 올라가기 버튼). 갸루언니 포즈는 카드 위에 걸쳐 선다 -->
+    <section class="screen full" data-screen="mountain" aria-labelledby="h-mountain" hidden>
+      <div class="mt-bg" id="mountain-scene"></div>
       <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
       <div class="appbar">
-        <button class="icon-btn" type="button" data-go="region" aria-label="지역 지도로 돌아가기"><svg width="22" height="22"><use href="#back"/></svg></button>
-        <span class="title">오늘의 산</span><span></span>
+        <button class="back-btn" type="button" data-go="region" aria-label="지역 지도로 돌아가기"><svg aria-hidden="true"><use href="#back"/></svg><span id="mountain-back">서울</span></button>
+        <span></span><span></span>
       </div>
-      <div class="head">
-        <h2 class="fx" id="h-mountain" data-text="관악산 올라갈까요~?"><span>관악산 올라갈까요~?</span></h2>
-        <p id="mountain-loc">서울 관악구</p>
-        <div class="meta-row">
-          <span class="pill"><svg aria-hidden="true"><use href="#peak"/></svg><span id="mountain-peak">연주대 632m</span></span>
-          <span class="pill" id="mountain-steps">키캡 약 7번</span>
-        </div>
+      <div class="mt-hero">
+        <div class="jp-sticker sm" aria-hidden="true"><span class="jp">登山</span><span class="sub">토잔 (등산)</span></div>
+        <h2 class="fx xl" id="h-mountain" data-text="관악산"><span>관악산</span></h2>
+        <p class="mt-loc" id="mountain-loc">서울 관악구</p>
       </div>
-      <div class="scene mid" id="mountain-scene"></div>
-      <div class="cta">
+      <div class="mt-sheet">
+        <img class="mt-pose" id="mountain-pose" src="assets/characters/poses/pose-1.png" alt="">
+        <p class="mt-say" id="mountain-say">연주대 절벽 위에서 크게 외쳐볼까요~✨</p>
+        <dl class="mt-stats">
+          <div><dt id="mountain-peak">연주대</dt><dd id="mountain-h">632m</dd></div>
+          <div><dt>키캡</dt><dd id="mountain-steps">190번</dd></div>
+          <div><dt>예상 시간</dt><dd id="mountain-time">40초</dd></div>
+          <div><dt>난이도</dt><dd id="mountain-lv">산책</dd></div>
+        </dl>
         <button class="btn btn-primary" type="button" data-go="climb"><svg width="18" height="18" aria-hidden="true"><use href="#peak"/></svg>올라가볼까요~</button>
-        <button class="btn btn-secondary" type="button" data-go="region">다른 산 볼까요?</button>
       </div>
       <div class="home-bar" aria-hidden="true"></div>
     </section>
@@ -471,34 +563,80 @@ button, input { font: inherit; color: inherit; }
         <p>스고이~ 쌓인 말 다 외쳐볼까요?</p>
       </div>
       <div class="scene tall2" id="summit-scene"></div>
-      <div class="cta"><button class="btn btn-primary" type="button" data-go="shout">외치러 갈까요~</button></div>
+      <div class="cta">
+        <button class="btn btn-secondary" type="button" data-go="snap">스크린샷으로 남기기</button>
+        <button class="btn btn-primary" type="button" data-go="shout">외치러 갈까요~</button>
+      </div>
+      <div class="home-bar" aria-hidden="true"></div>
+    </section>
+
+    <!-- 5-1. 정상 인증 카드: 게시글 카드 안에 정상 화면 캡처(정상 장면을 다시 그린 것) + 산 이름·높이·걸린 시간 -->
+    <section class="screen" data-screen="snap" aria-labelledby="h-snap" hidden>
+      <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
+      <div class="appbar">
+        <button class="back-btn" type="button" data-go="summit" aria-label="정상 도착 화면으로 돌아가기"><svg aria-hidden="true"><use href="#back"/></svg>정상</button>
+        <span class="title">정상 인증 카드</span><span></span>
+      </div>
+      <div class="head">
+        <h2 class="fx" id="h-snap" data-text="정상 인증 카드 완성~!"><span>정상 인증 카드 완성~!</span></h2>
+        <p>완등방에 자랑하러 갈까요?✌🏻</p>
+      </div>
+      <article class="post" aria-label="내 정상 인증 카드">
+        <div class="post-who"><span class="avatar me" aria-hidden="true">나</span><b>나</b><span id="snap-where">관악산 연주대</span><span class="when">방금</span></div>
+        <div class="scene snap-shot" id="snap-shot"></div>
+        <dl class="mt-stats">
+          <div><dt>산</dt><dd id="snap-name">관악산</dd></div>
+          <div><dt id="snap-peak">연주대</dt><dd id="snap-h">632m</dd></div>
+          <div><dt id="snap-time-label">걸린 시간</dt><dd id="snap-time">00분 40초</dd></div>
+        </dl>
+      </article>
+      <div class="cta">
+        <button class="btn btn-secondary" type="button" data-go="log">공유 없이 완등 기록 보러 가기</button>
+        <button class="btn btn-primary" type="button" id="snap-share">내 완등 공유하러 가기</button>
+      </div>
+      <div class="home-bar" aria-hidden="true"></div>
+    </section>
+
+    <!-- 5-2. 완등 기록 공유방: 채팅방 모양. 남의 완등 카드는 왼쪽, 내 카드는 오른쪽 -->
+    <section class="screen" data-screen="log" aria-labelledby="h-log" hidden>
+      <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
+      <div class="appbar">
+        <button class="back-btn" type="button" data-go="summit" aria-label="정상 도착 화면으로 돌아가기"><svg aria-hidden="true"><use href="#back"/></svg>정상</button>
+        <div class="room-title"><b id="h-log">야호산악회 완등방</b><small id="log-count">회원 128명</small></div><span></span>
+      </div>
+      <div class="chat" id="chat" role="log" aria-live="polite" aria-label="완등 기록 메시지" tabindex="0"></div>
+      <div class="composer">
+        <button class="icon-btn" type="button" disabled aria-label="사진 보내기 (준비 중)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M21 16l-5-5-8 8"/></svg>
+        </button>
+        <input class="input" type="text" placeholder="메시지" disabled aria-label="메시지 입력 (준비 중)">
+      </div>
       <div class="home-bar" aria-hidden="true"></div>
     </section>
 
     <!-- 6. 소리 지르기 -->
-    <section class="screen" data-screen="shout" aria-labelledby="h-shout" hidden>
+    <!-- 산 정상 사진(SHOUT_BG)이 화면 전체 배경, 위에 제목, 가운데 입력칸(Enter로 외침), 아래 바위 위 갸루언니, 오른쪽 아래 작은 하산 버튼 -->
+    <section class="screen full" data-screen="shout" aria-labelledby="h-shout" hidden>
+      <div class="shout-bg" id="shout-scene"></div>
       <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
       <div class="appbar">
-        <button class="down-btn" type="button" id="down-open"><svg aria-hidden="true"><use href="#downhill"/></svg>하산</button>
+        <button class="back-btn" type="button" data-go="summit" aria-label="정상 도착 화면으로 돌아가기"><svg aria-hidden="true"><use href="#back"/></svg>정상</button>
         <span class="title" id="shout-title">관악산 정상</span>
-        <button class="icon-btn r" type="button" id="sound" aria-pressed="false" aria-label="바람 소리와 메아리 켜기">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>
-        </button>
+        <span></span>
       </div>
-      <div class="head" id="shout-head">
+      <div class="shout-head" id="shout-head">
         <h2 class="fx" id="h-shout" data-text="여기선 마음껏 외쳐요~"><span>여기선 마음껏 외쳐요~</span></h2>
         <p id="shout-lead">아무도 없는 연주대예요. 쌓인 말을 적고 외쳐볼까요?</p>
       </div>
-      <div class="scene tall2" id="shout-scene"></div>
-      <form class="cta" id="shout-form" novalidate>
-        <div class="field">
-          <label for="shout-input">오늘 쌓인 말 (예시가 들어 있어요)</label>
-          <input class="input" id="shout-input" type="text" maxlength="60" autocomplete="off" value="과제 마감 세 개가 한 주에 몰렸어!" aria-describedby="shout-err">
-          <p class="err" id="shout-err" hidden><svg aria-hidden="true"><use href="#warn"/></svg><span>아직 쌓인 말이 없어요~ 오늘 쌓인 말을 먼저 적어볼까요?</span></p>
+      <form class="shout-form" id="shout-form" novalidate>
+        <label class="sr-only" for="shout-input">오늘 쌓인 말 (예시가 들어 있어요)</label>
+        <div class="shout-bubble">
+          <input id="shout-input" type="text" maxlength="60" autocomplete="off" enterkeyhint="send" value="과제 마감 세 개가 한 주에 몰렸어!" aria-describedby="shout-err">
+          <button class="shout-send" type="submit" aria-label="외치기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </div>
-        <button class="btn btn-primary" type="submit" id="shout-btn">소리 지르기✌🏻</button>
+        <p class="err" id="shout-err" hidden><svg aria-hidden="true"><use href="#warn"/></svg><span>아직 쌓인 말이 없어요~ 오늘 쌓인 말을 먼저 적어볼까요?</span></p>
       </form>
-      <div class="quiet" id="shout-quiet" hidden></div>
+      <button class="down-btn" type="button" id="down-open">하산하기<svg aria-hidden="true"><use href="#next"/></svg></button>
       <div class="home-bar" aria-hidden="true"></div>
 
       <div class="sheet-wrap" id="down-sheet" hidden>
@@ -515,39 +653,49 @@ button, input { font: inherit; color: inherit; }
   </div>
 </div>
 
-<p class="photo-credits">산 사진: 위키미디어 공용(Wikimedia Commons) · <a href="https://commons.wikimedia.org/wiki/File:Dinosaur_Ridge_of_Seoraksan.jpg">설악산</a> Taewangkorea, CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Gwaneum_Peak_at_Songnisan.jpg">속리산</a> Yoo Chung, CC BY-SA 2.5 · <a href="https://commons.wikimedia.org/wiki/File:Mount_Gyeryong_from_Jang-gun_peak.jpg">계룡산</a> Yoo Chung, CC BY-SA 2.5 · <a href="https://commons.wikimedia.org/wiki/File:Deogyusan_from_Hyangjeok_Peak.jpg">덕유산</a> Yoo Chung, CC BY-SA 2.5 · <a href="https://commons.wikimedia.org/wiki/File:Korea-Mountain-Jirisan-15.jpg">지리산</a> eimoberg, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Juwangsan_national_park.jpg">주왕산</a> garycycles3, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Hallasan_Above.jpg">한라산</a> LG전자, CC BY 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Seoul.Mountain-Gwanaksan-01.jpg">관악산</a> hojusaram, CC BY-SA 2.0 · <a href="https://commons.wikimedia.org/wiki/File:Bukhansan_(북한산).jpg">북한산</a> Kellnerp, CC BY-SA 4.0 · <a href="https://commons.wikimedia.org/wiki/File:Mount_Inwang.jpg">인왕산</a> MonasteryInwang, CC BY-SA 4.0</p>
+<p class="photo-credits">산 확인 배경: 4번 등반 화면과 같은 산별 애니메이션 그림을 사용해 산의 대표적인 봉우리와 지형 특징을 보여 줍니다.</p>
 <p class="foot-note">입력칸 문장은 예시예요. 캐릭터와 앱 아이콘은 보내 주신 시트와 레퍼런스에서 잘라 쓴 임시 에셋이에요. 지도는 위경도를 바탕으로 단순화한 그림이라 실제 경계와 다를 수 있어요.</p>
 
 <script>
 (function () {
   'use strict';
+  /* 소리 지르기 화면 배경 사진(모든 산 공통 1장): 경로나 URL을 넣는다. 비어 있거나 못 불러오면 하늘 + 바위 일러스트 */
+  var SHOUT_BG = 'assets/shout-bg.webp';   /* Pexels · John Cronin(미국 모내드녹산, Pexels 라이선스). 원본 assets/reference/shout-bg-src.jpg */
   var IMG = { greet: 'assets/characters/sue-greet.png', climb: 'assets/characters/sue-climb.png', cheer: 'assets/characters/sue-cheer.png', front: 'assets/characters/sue-front.png', back: 'assets/characters/sue-back.png', yaho: 'assets/characters/sue-yaho.png' };
   /* 등반 그림: s = 높이 배율 (얼굴 크기가 비슷해 보이게 맞춘 값) */
   var CLIMB_IMG = {
-    'walk-left': { s: 1, alt: '왼발을 내딛는 슈갤' }, 'walk-right': { s: 1, alt: '오른발을 내딛는 슈갤' }, stand: { s: 1, alt: '잠깐 멈춰 선 슈갤' },
-    'rest-selfie': { s: .85, alt: '앉아서 셀카 찍는 슈갤', say: '잠깐 셀카 한 장 찍고 갈까요~✌🏻' },
-    'rest-drink': { s: .9, alt: '앉아서 물 마시는 슈갤', say: '물 한 모금 마시고 갈까요~' },
-    'stretch-1': { s: 1.15, alt: '만세 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-2': { s: 1, alt: '옆구리 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-3': { s: .85, alt: '앉아서 몸 비트는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-4': { s: .85, alt: '땅 짚고 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-5': { s: 1, alt: '한 발로 균형 잡는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    'stretch-6': { s: .95, alt: '앞굽이 스트레칭하는 슈갤', say: '쭉쭉 스트레칭하고 갈까요~✨' },
-    jump: { s: 1.6, alt: '등산 스틱 들고 점프하는 슈갤' }
+    'walk-left': { s: 1, alt: '왼발을 내딛는 갸루언니' }, 'walk-right': { s: 1, alt: '오른발을 내딛는 갸루언니' }, stand: { s: 1, alt: '잠깐 멈춰 선 갸루언니' },
+    'rest-selfie': { s: .85, alt: '앉아서 셀카 찍는 갸루언니', say: '잠깐 셀카 한 장 찍고 갈까요~✌🏻' },
+    'rest-drink': { s: .9, alt: '앉아서 물 마시는 갸루언니', say: '물 한 모금 마시고 갈까요~' },
+    'stretch-1': { s: 1.15, alt: '만세 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-2': { s: 1, alt: '옆구리 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-3': { s: .85, alt: '앉아서 몸 비트는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-4': { s: .85, alt: '땅 짚고 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-5': { s: 1, alt: '한 발로 균형 잡는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    'stretch-6': { s: .95, alt: '앞굽이 스트레칭하는 갸루언니', say: '쭉쭉 스트레칭하고 갈까요~✨' },
+    jump: { s: 1.6, alt: '등산 스틱 들고 점프하는 갸루언니' }
   };
   var RESTS = ['rest-selfie', 'rest-drink', 'stretch-1', 'stretch-2', 'stretch-3', 'stretch-4', 'stretch-5', 'stretch-6'];
   function climbSrc(k) { return 'assets/characters/climb/' + k + '.png'; }
   Object.keys(CLIMB_IMG).forEach(function (k) { new Image().src = climbSrc(k); });   /* 미리 불러 두기 */
   var POSES = [
-    { n: 1, alt: '눈가에 브이하고 윙크하는 슈갤' }, { n: 2, alt: '폴더폰으로 셀카 찍는 슈갤' }, { n: 3, alt: '팔 뻗어 브이하는 슈갤' },
-    { n: 4, alt: '토끼 브이로 셀카 찍는 슈갤' }, { n: 5, alt: '양손으로 하트 만드는 슈갤' }, { n: 6, alt: '폴더폰 셀카에 윙크하는 슈갤' }
+    { n: 1, alt: '눈가에 브이하고 윙크하는 갸루언니' }, { n: 2, alt: '폴더폰으로 셀카 찍는 갸루언니' }, { n: 3, alt: '팔 뻗어 브이하는 갸루언니' },
+    { n: 4, alt: '토끼 브이로 셀카 찍는 갸루언니' }, { n: 5, alt: '양손으로 하트 만드는 갸루언니' }, { n: 6, alt: '폴더폰 셀카에 윙크하는 갸루언니' }
   ];
   var KOREA_D = 'M9.6 55.6 L20.9 52.3 L33.9 43.2 L45.7 33.4 L53.1 24.3 L71.8 22.7 L87.0 23.2 L96.6 20.0 L104.4 9.2 L107.0 7.6 L111.8 18.9 L117.0 30.2 L124.0 41.5 L130.5 52.3 L137.0 61.0 L142.2 70.1 L147.9 82.5 L151.4 95.5 L153.1 109.5 L152.2 124.1 L150.9 134.8 L153.6 142.9 L159.6 144.0 L157.5 151.0 L154.9 163.4 L152.2 176.4 L147.9 185.0 L141.4 193.6 L134.8 198.0 L128.3 196.9 L121.8 201.2 L118.3 210.4 L115.3 217.4 L109.6 210.4 L102.2 208.7 L93.5 210.9 L86.1 214.1 L79.6 218.5 L73.9 222.8 L67.4 228.2 L60.9 230.3 L53.1 226.5 L45.7 233.6 L37.0 238.4 L28.3 240.6 L21.8 234.6 L17.4 224.9 L22.6 213.1 L20.4 202.3 L24.8 194.2 L18.7 183.4 L25.2 174.2 L27.0 164.5 L34.8 152.7 L31.3 145.6 L27.0 134.8 L28.3 124.1 L19.6 118.7 L10.9 110.6 L17.4 101.9 L25.2 98.7 L32.6 95.5 L41.3 94.4 L38.3 86.3 L31.3 78.2 L30.4 68.5 L29.1 61.0 L21.8 59.3 L9.6 55.6Z';
   var SEOUL_D = 'M34.2 93.4 L57.0 68.3 L85.5 57.5 L108.3 35.9 L125.4 10.8 L148.3 14.4 L171.1 18.0 L193.9 18.0 L205.3 39.5 L211.0 68.3 L239.5 89.8 L253.7 107.8 L245.2 129.3 L250.9 154.5 L228.1 176.0 L205.3 183.2 L188.2 197.6 L165.4 201.2 L142.6 204.8 L119.7 197.6 L102.6 186.8 L79.8 176.0 L62.7 161.7 L45.6 147.3 L17.1 132.9 L14.3 115.0 L34.2 93.4Z';
   var HAN_D = 'M2.9 82.6 C8.1 85.2 23.8 93.6 34.2 98.4 C44.7 103.2 56.1 107.5 65.6 111.4 C75.1 115.4 83.6 117.9 91.2 122.1 C98.8 126.3 104.6 132.9 111.2 136.5 C117.8 140.1 124.0 142.5 131.1 143.7 C138.2 144.9 146.4 144.9 154.0 143.7 C161.6 142.5 169.2 138.9 176.8 136.5 C184.4 134.1 192.0 131.7 199.6 129.3 C207.2 126.9 214.8 125.1 222.4 122.1 C230.0 119.1 238.1 115.0 245.2 111.4 C252.3 107.8 261.8 102.4 265.1 100.6';
-  var MAP_VB = [0, 0, 232, 304];  /* 전국 지도 보이는 범위 (울릉도·독도는 약식 위치) */
   var JEJU = { cx: 28.3, cy: 289.7, rx: 17.4, ry: 9.2 };
-  var ULLEUNG = [196, 60], DOKDO = [220, 74];
+  var ULLEUNG = [180, 62], DOKDO = [195, 75];  /* 약식 위치: 꽉 찬 홈 지도 폭(HOME_W) 안에 들어오게 실제보다 조금 서쪽 */
+  /* 홈 지도 보이는 범위: 폭은 서해안~독도 라벨까지(HOME_X, HOME_W), 높이는 지도 칸 비율에 맞추고 남한 가운데(y 152)를 중심에 둔다 */
+  var HOME_X = -4, HOME_W = 212;
+  /* 꽉 찬 화면의 크기 = 휴대폰 안쪽 크기 (화면이 숨겨져 있어도 잴 수 있게 휴대폰 틀에서 잰다) */
+  function screenSize() { var p = document.querySelector('.phone'); return [p.clientWidth || 384, p.clientHeight || 814]; }
+  /* 폭은 그대로 두고 높이만 화면 비율에 맞춰, 가운데(cy)를 중심으로 보이는 범위를 만든다 */
+  function fitVB(x, w, cy) { var s = screenSize(), h = w * s[1] / s[0]; return [x, +(cy - h / 2).toFixed(2), w, +h.toFixed(2)]; }
+  function homeVB() { return fitVB(HOME_X, HOME_W, 152); }
+  /* 지역 지도: 홈에서 줌인이 끝나는 범위와 같게 한다(이어져 보이게) */
+  function regionVB(r) { var vb = r.seoul ? SEOUL_VB : r.vb; return fitVB(vb[0], vb[2], vb[1] + vb[3] / 2); }
   /* 도 경계: 위경도로 그린 대략적인 경계를 남한 윤곽으로 잘라 쓴다. 경기는 산이 없어 고를 수 없음. 전북·전남은 '전라' 하나로 묶음 */
   var PROV = [{"id": "gyeonggi", "d": "M-69.6 -24.3 L54.4 -24.3 L54.4 23.2 L58.7 37.8 L65.2 43.2 L73.9 51.3 L74.8 62.1 L77.4 70.2 L80.5 78.3 L82.6 83.7 L74.8 89.1 L67.4 91.8 L61.8 98.3 L52.2 97.2 L43.5 95.6 L39.1 96.1 L-69.6 96.1Z", "fill": "color-mix(in srgb, var(--color-muted) 12%, white)"}, {"id": "gangwon", "d": "M54.4 -24.3 L243.6 -24.3 L243.6 89.1 L153.1 89.1 L139.2 88.0 L128.3 91.8 L115.3 91.8 L104.4 89.1 L93.5 86.4 L82.6 83.7 L80.5 78.3 L77.4 70.2 L74.8 62.1 L73.9 51.3 L65.2 43.2 L58.7 37.8 L54.4 23.2Z", "fill": "color-mix(in srgb, var(--color-success) 30%, white)"}, {"id": "chungbuk", "d": "M82.6 83.7 L93.5 86.4 L104.4 89.1 L115.3 91.8 L106.6 102.6 L93.5 113.4 L89.2 124.2 L87.0 135.0 L87.0 143.1 L76.1 143.1 L71.8 137.7 L68.7 126.9 L63.1 118.8 L60.9 108.0 L61.8 98.3 L67.4 91.8 L74.8 89.1Z", "fill": "color-mix(in srgb, var(--color-info) 22%, white)"}, {"id": "chungnam", "d": "M-69.6 96.1 L39.1 96.1 L43.5 95.6 L52.2 97.2 L61.8 98.3 L60.9 108.0 L63.1 118.8 L68.7 126.9 L71.8 137.7 L76.1 143.1 L71.8 149.6 L63.1 148.5 L54.4 143.1 L45.7 145.8 L34.8 147.4 L-69.6 147.4Z", "fill": "color-mix(in srgb, var(--color-info) 36%, white)"}, {"id": "gyeongbuk", "d": "M153.1 89.1 L243.6 89.1 L243.6 164.7 L154.4 164.7 L150.1 165.8 L143.5 167.4 L132.7 170.1 L121.8 169.0 L108.8 167.4 L97.9 159.3 L86.1 151.2 L87.0 143.1 L87.0 135.0 L89.2 124.2 L93.5 113.4 L106.6 102.6 L115.3 91.8 L128.3 91.8 L139.2 88.0Z", "fill": "color-mix(in srgb, var(--color-success) 18%, white)"}, {"id": "gyeongnam", "d": "M243.6 164.7 L243.6 256.5 L80.5 256.5 L80.5 205.2 L78.3 194.4 L74.8 185.2 L73.9 180.9 L76.1 170.1 L82.6 156.6 L86.1 151.2 L97.9 159.3 L108.8 167.4 L121.8 169.0 L132.7 170.1 L143.5 167.4 L150.1 165.8 L154.4 164.7Z", "fill": "color-mix(in srgb, var(--color-primary) 22%, white)"}, {"id": "jeolla", "d": "M-69.6 147.4 L34.8 147.4 L45.7 145.8 L54.4 143.1 L63.1 148.5 L71.8 149.6 L76.1 143.1 L87.0 143.1 L86.1 151.2 L82.6 156.6 L76.1 170.1 L73.9 180.9 L74.8 185.2 L78.3 194.4 L80.5 205.2 L80.5 256.5 L-69.6 256.5Z", "fill": "color-mix(in srgb, var(--color-warning) 34%, white)"}];
   var SEOUL_NAT_D = 'M39.1 63.2 L45.7 56.7 L52.2 57.8 L55.7 64.8 L52.2 70.7 L45.7 70.2 L40.0 68.6Z';
@@ -578,27 +726,34 @@ button, input { font: inherit; color: inherit; }
     inwang:   { name: '인왕산', region: 'seoul',     loc: '서울 종로구·서대문구', h: 338, peak: '정상', pos: [123.7, 93.4], type: 'rocky' }
   };
   var SEOUL_VB = [0, -4.6, 268, 232];
-  /* 산 확인 화면 사진: 위키미디어 공용(Wikimedia Commons)의 CC 라이선스 사진. 출처는 휴대폰 밖 아래 사진 정보에 적는다 */
-  var PHOTOS = { "seorak": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Dinosaur_Ridge_of_Seoraksan.jpg/960px-Dinosaur_Ridge_of_Seoraksan.jpg", "by": "Taewangkorea", "lic": "CC BY-SA 4.0", "file": "Dinosaur_Ridge_of_Seoraksan.jpg" }, "songni": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Gwaneum_Peak_at_Songnisan.jpg/960px-Gwaneum_Peak_at_Songnisan.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Gwaneum_Peak_at_Songnisan.jpg" }, "gyeryong": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Mount_Gyeryong_from_Jang-gun_peak.jpg/960px-Mount_Gyeryong_from_Jang-gun_peak.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Mount_Gyeryong_from_Jang-gun_peak.jpg" }, "deogyu": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Deogyusan_from_Hyangjeok_Peak.jpg/960px-Deogyusan_from_Hyangjeok_Peak.jpg", "by": "Yoo Chung", "lic": "CC BY-SA 2.5", "file": "Deogyusan_from_Hyangjeok_Peak.jpg" }, "jiri": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Korea-Mountain-Jirisan-15.jpg/960px-Korea-Mountain-Jirisan-15.jpg", "by": "eimoberg", "lic": "CC BY 2.0", "file": "Korea-Mountain-Jirisan-15.jpg" }, "juwang": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Juwangsan_national_park.jpg/960px-Juwangsan_national_park.jpg", "by": "garycycles3", "lic": "CC BY 2.0", "file": "Juwangsan_national_park.jpg" }, "halla": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Hallasan_Above.jpg/960px-Hallasan_Above.jpg", "by": "LG전자", "lic": "CC BY 2.0", "file": "Hallasan_Above.jpg" }, "gwanak": { "src": "https://upload.wikimedia.org/wikipedia/commons/9/99/Seoul.Mountain-Gwanaksan-01.jpg", "by": "hojusaram", "lic": "CC BY-SA 2.0", "file": "Seoul.Mountain-Gwanaksan-01.jpg" }, "bukhan": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Bukhansan_%28%EB%B6%81%ED%95%9C%EC%82%B0%29.jpg/960px-Bukhansan_%28%EB%B6%81%ED%95%9C%EC%82%B0%29.jpg", "by": "Kellnerp", "lic": "CC BY-SA 4.0", "file": "Bukhansan_(북한산).jpg" }, "inwang": { "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Mount_Inwang.jpg/960px-Mount_Inwang.jpg", "by": "MonasteryInwang", "lic": "CC BY-SA 4.0", "file": "Mount_Inwang.jpg" } };
+  /* 산 확인 화면 전용 3D 스타일 그림. 등반 화면의 기존 배경은 그대로 둔다. */
+  var MOUNTAIN_ART_3D = {
+    seorak: 'assets/mountain-bg/seorak-3d.png', songni: 'assets/mountain-bg/songni-3d.png',
+    gyeryong: 'assets/mountain-bg/gyeryong-3d.png', deogyu: 'assets/mountain-bg/deogyu-3d.png',
+    jiri: 'assets/mountain-bg/jiri-3d.png', juwang: 'assets/mountain-bg/juwang-3d.png',
+    halla: 'assets/mountain-bg/halla-3d.png', gwanak: 'assets/mountain-bg/gwanak-3d.png',
+    bukhan: 'assets/mountain-bg/bukhan-3d.png', inwang: 'assets/mountain-bg/inwang-3d.png'
+  };
+  function mountainArt(id) { return MOUNTAIN_ART_3D[id] || 'assets/climb-bg/summit-' + id + '.webp'; }
 
-
-  var state = { screen: 'home', region: 'seoul', mountain: 'gwanak', progress: 0, nextFoot: 'l', pose: 'stand', resting: false, lastRest: null, shouted: false };
+  var state = { screen: 'home', region: 'seoul', mountain: 'gwanak', progress: 0, nextFoot: 'l', pose: 'stand', resting: false, lastRest: null, shouted: false,
+    climbStart: 0, climbMs: null, climbFor: null };   /* climbMs: 첫 걸음~정상 도착까지 걸린 시간(ms), climbFor: 그 기록의 산 */
 
   /* ---------- 공통 도우미 ---------- */
   function $(id) { return document.getElementById(id); }
   function regionById(id) { for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].id === id) return REGIONS[i]; return REGIONS[0]; }
   function hasBatchim(word) { var c = word.charCodeAt(word.length - 1); if (c < 0xAC00 || c > 0xD7A3) return false; return (c - 0xAC00) % 28 !== 0; }
   function lastIsRieul(word) { var c = word.charCodeAt(word.length - 1); return c >= 0xAC00 && (c - 0xAC00) % 28 === 8; }
-  function ro(word) { return word + (hasBatchim(word) && !lastIsRieul(word) ? '으로' : '로'); }
   function ieyo(word) { return word + (hasBatchim(word) ? '이에요' : '예요'); }
   function fmt(n) { return n.toLocaleString('ko-KR'); }
   function setFx(el, text) { el.setAttribute('data-text', text); el.querySelector('span').textContent = text; }
   function peakLabel(m) { return (m.peak === '정상' ? '정상' : m.peak) + ' ' + fmt(m.h) + 'm'; }
   function stepsFor(m) { return Math.round(m.h / 100 * 30); }   /* 100m당 30번 */
   function summitName(m) { return m.peak === '정상' ? m.name + ' 정상' : m.peak; }
+  function mtPeak(m) { return m.name + ' ' + m.peak; }   /* 관악산 연주대 · 인왕산 정상 */
   function pct(v, o, s) { return ((v - o) / s * 100) + '%'; }
   var PEAK_ICON = '<svg aria-hidden="true"><use href="#peak"/></svg>';
-  /* 홈 슈갤 말풍선 (지역마다 한 줄, 일본어 표기는 한 문장 1개까지) */
+  /* 홈 갸루언니 말풍선 (지역마다 한 줄, 일본어 표기는 한 문장 1개까지) */
   var SAY = {
     seoul: '서울은 산이 세 곳이나 있어요~ 가볍게 슝 다녀올까요?✌🏻',
     gangwon: '설악산은 바위가 쵸 멋져요~ 대청봉까지 같이 가요✨',
@@ -621,6 +776,7 @@ button, input { font: inherit; color: inherit; }
   function go(name) {
     if (name === 'climb' && state.screen !== 'climb') resetClimb();
     if (name === 'shout' && state.screen !== 'shout') resetShout();
+    if (state.screen === 'log' && name !== 'log') stopLive();
     state.screen = name;
     screens.forEach(function (s) {
       var on = s.getAttribute('data-screen') === name;
@@ -630,7 +786,11 @@ button, input { font: inherit; color: inherit; }
     document.querySelectorAll('.nav button').forEach(function (b) {
       if (b.getAttribute('data-go') === name) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
-    if (name !== 'shout') stopSound();
+    if (name === 'home') renderKorea(); else if (name === 'region') renderRegion();  /* 보일 때 화면 크기에 맞춰 지도 범위를 다시 맞춘다 */
+    if (name === 'summit') renderSummit();
+    else if (name === 'snap') renderSnap();
+    else if (name === 'log') enterLog();
+    if (name === 'shout') startSound(); else stopSound();
     clearTimeout(splashTimer);
     if (name === 'splash') splashTimer = setTimeout(function () { if (state.screen === 'splash') go('home'); }, 2400);
   }
@@ -664,9 +824,10 @@ button, input { font: inherit; color: inherit; }
       var m = MTS[k]; if (m.region === 'seoul') return;
       tri += '<use href="#mtn-ico" x="' + (m.pos[0] - 8) + '" y="' + (m.pos[1] - 10) + '" width="16" height="12.3" style="color:var(--color-success)"/>';
     });
+    var VB = homeVB();
     var svg =
-      '<svg id="korea-svg" viewBox="' + MAP_VB.join(' ') + '" role="img" aria-label="대한민국 지도. 도마다 경계선이 있고, 산이 있는 지역 8곳을 고를 수 있어요. 동쪽 바다에 울릉도와 독도가 있어요">' +
-        '<rect x="-40" y="-40" width="320" height="400" fill="var(--sea)"/>' +
+      '<svg id="korea-svg" viewBox="' + VB.join(' ') + '" role="img" aria-label="대한민국 지도. 도마다 경계선이 있고, 산이 있는 지역 8곳을 고를 수 있어요. 동쪽 바다에 울릉도와 독도가 있어요">' +
+        '<rect x="-200" y="-400" width="640" height="1100" fill="var(--sea)"/>' +
         '<g fill="#fff" opacity=".9"><use href="#spark" x="176" y="150" width="18" height="18"/><use href="#spark" x="200" y="200" width="12" height="12"/><use href="#spark" x="12" y="14" width="14" height="14"/></g>' +
         landSVG('home', state.region) +
         '<g stroke="var(--color-text)" stroke-linejoin="round" fill="color-mix(in srgb, var(--color-muted) 12%, white)">' +
@@ -676,19 +837,17 @@ button, input { font: inherit; color: inherit; }
         '</g>' +
         tri +
         '<g font-family="Pretendard, Noto Sans KR, sans-serif" font-size="10" font-weight="700" fill="var(--color-text)" text-anchor="middle">' +
-          '<text x="' + ULLEUNG[0] + '" y="' + (ULLEUNG[1] + 15) + '">울릉도</text>' +
+          '<text x="' + ULLEUNG[0] + '" y="' + (ULLEUNG[1] - 8) + '">울릉도</text>' +
           '<text x="' + DOKDO[0] + '" y="' + (DOKDO[1] + 15) + '">독도</text>' +
         '</g>' +
       '</svg>';
     var chips = REGIONS.map(function (r) {
-      return '<button class="chip' + (r.id === state.region ? ' on' : '') + '" type="button" data-region="' + r.id + '" aria-pressed="' + (r.id === state.region) + '" style="left:' + pct(r.chip[0], MAP_VB[0], MAP_VB[2]) + ';top:' + pct(r.chip[1], MAP_VB[1], MAP_VB[3]) + '">' + r.name + '</button>';
+      return '<button class="chip' + (r.id === state.region ? ' on' : '') + '" type="button" data-region="' + r.id + '" aria-pressed="' + (r.id === state.region) + '" style="left:' + pct(r.chip[0], VB[0], VB[2]) + ';top:' + pct(r.chip[1], VB[1], VB[3]) + '">' + r.name + '</button>';
     }).join('');
     $('korea-map').innerHTML = svg + chips +
       '<div class="jp-sticker sm" aria-hidden="true"><span class="jp">ヤッホー！</span><span class="sub">얏호~!</span></div>' +
-      '<img class="greeter bob" src="' + IMG.greet + '" alt="손 흔드는 회장 슈갤">' +
-      '<p class="say" aria-live="polite">' + SAY[state.region] + '</p>' +
-      '<span class="frame" aria-hidden="true"></span>';
-    $('cta-home').textContent = ro(regionById(state.region).name) + ' 갈까요~';
+      '<img class="greeter bob" src="' + IMG.greet + '" alt="손 흔드는 회장 갸루언니">' +
+      '<p class="say" aria-live="polite">' + SAY[state.region] + '</p>';
   }
   /* 같은 버튼을 0.4초 안에 두 번 누르면(더블클릭·두 번 탭) 다음 화면으로 넘어간다 */
   var lastTap = { id: null, t: 0 };
@@ -710,10 +869,11 @@ button, input { font: inherit; color: inherit; }
     var r = regionById(state.region), svgEl = $('korea-svg');
     var vb = r.seoul ? r.zoom : r.vb;
     /* 지도 칸 비율에 맞춰 위아래를 넓혀서 빈 곳 없이 확대한다 */
-    var th = vb[2] * MAP_VB[3] / MAP_VB[2];
+    var from = homeVB();
+    var th = vb[2] * from[3] / from[2];
     var to = [vb[0], vb[1] + vb[3] / 2 - th / 2, vb[2], th];
     if (reduce || !svgEl) { go('region'); return; }
-    zoomSvg(svgEl, $('korea-map'), MAP_VB, to, 'region');
+    zoomSvg(svgEl, $('korea-map'), from, to, 'region');
   }
   /* 지도 보이는 범위(viewBox)를 from → to로 0.75초 동안 바꾼 뒤 next 화면으로 */
   function zoomSvg(svgEl, box, from, to, next) {
@@ -732,7 +892,6 @@ button, input { font: inherit; color: inherit; }
     }
     requestAnimationFrame(frame);
   }
-  $('cta-home').addEventListener('click', zoomToRegion);
   function selectRegion(id) {
     state.region = id;
     var r = regionById(id);
@@ -743,11 +902,11 @@ button, input { font: inherit; color: inherit; }
   /* ---------- 2. 지역 지도 ---------- */
   function renderRegion() {
     var r = regionById(state.region);
-    var vb = r.seoul ? SEOUL_VB : r.vb;
+    var vb = regionVB(r);
+    var sea = '<rect x="' + (vb[0] - vb[2]) + '" y="' + (vb[1] - vb[3]) + '" width="' + vb[2] * 3 + '" height="' + vb[3] * 3 + '" fill="var(--sea)"/>';
     var svg;
     if (r.seoul) {
-      svg = '<svg id="region-svg" viewBox="' + vb.join(' ') + '" role="img" aria-label="서울 지도. 한강이 가운데를 가로지르고 북한산, 인왕산, 관악산이 표시되어 있어요">' +
-        '<rect x="' + vb[0] + '" y="' + vb[1] + '" width="' + vb[2] + '" height="' + vb[3] + '" fill="var(--sea)"/>' +
+      svg = '<svg id="region-svg" viewBox="' + vb.join(' ') + '" role="img" aria-label="서울 지도. 한강이 가운데를 가로지르고 북한산, 인왕산, 관악산이 표시되어 있어요">' + sea +
         '<path d="' + SEOUL_D + '" fill="var(--tint-primary)" stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round"/>' +
         '<path d="' + HAN_D + '" fill="none" stroke="var(--color-text)" stroke-width="15" stroke-linecap="round"/>' +
         '<path d="' + HAN_D + '" fill="none" stroke="var(--tint-info)" stroke-width="10" stroke-linecap="round"/>' +
@@ -756,8 +915,7 @@ button, input { font: inherit; color: inherit; }
         '<g fill="#fff"><use href="#spark" x="16" y="20" width="16" height="16"/><use href="#spark" x="236" y="190" width="14" height="14"/></g>' +
         markers(r) + '</svg>';
     } else {
-      svg = '<svg id="region-svg" viewBox="' + vb.join(' ') + '" role="img" aria-label="' + r.name + ' 지역을 확대한 지도. ' + r.mts.map(function (k) { return MTS[k].name; }).join(', ') + '이 표시되어 있어요">' +
-        '<rect x="' + vb[0] + '" y="' + vb[1] + '" width="' + vb[2] + '" height="' + vb[3] + '" fill="var(--sea)"/>' +
+      svg = '<svg id="region-svg" viewBox="' + vb.join(' ') + '" role="img" aria-label="' + r.name + ' 지역을 확대한 지도. ' + r.mts.map(function (k) { return MTS[k].name; }).join(', ') + '이 표시되어 있어요">' + sea +
         landSVG('region', r.id) +
         markers(r) + '</svg>';
     }
@@ -765,21 +923,8 @@ button, input { font: inherit; color: inherit; }
       var m = MTS[k];
       return '<button class="chip mt' + (k === state.mountain ? ' on' : '') + '" type="button" data-mt="' + k + '" aria-pressed="' + (k === state.mountain) + '" style="left:' + pct(m.pos[0], vb[0], vb[2]) + ';top:' + pct(m.pos[1], vb[1], vb[3]) + '">' + PEAK_ICON + m.name + '</button>';
     }).join('');
-    $('region-map').innerHTML = svg + chips + '<span class="map-tag">' + r.name + '</span>';
-
-    $('mt-list').innerHTML = r.mts.map(function (k) {
-      var m = MTS[k];
-      return '<button class="mt-card" type="button" data-mt="' + k + '" aria-pressed="' + (k === state.mountain) + '">' +
-        '<span class="ic">' + PEAK_ICON + '</span>' +
-        '<span class="grow"><span class="name">' + m.name + '</span><span class="meta">' + m.loc + ' · ' + summitName(m) + '</span></span>' +
-        '<span class="h">' + fmt(m.h) + 'm</span></button>';
-    }).join('');
-
-    var m = MTS[state.mountain];
+    $('region-map').innerHTML = svg + chips;
     $('region-title').textContent = r.name + '의 산';
-    $('region-lead').textContent = r.name + ' 골랐어요~';
-    setFx($('h-region'), r.mts.length > 1 ? r.name + ' 산, 골라볼까요?' : m.name + ' 어때요~?');
-    $('cta-region').textContent = m.name + ' 보러 갈까요~';
   }
   function markers(r) {
     var vb = r.seoul ? SEOUL_VB : r.vb;
@@ -796,17 +941,15 @@ button, input { font: inherit; color: inherit; }
     if (e.currentTarget.id === 'region-map' && isDoubleTap('mt:' + state.mountain)) zoomToMountain();
   }
   $('region-map').addEventListener('click', onPickMountain);
-  $('mt-list').addEventListener('click', onPickMountain);
   /* 줌인: 지역 지도에서 고른 산 쪽으로 확대한 뒤 산 확인 화면으로 */
   function zoomToMountain() {
     if (zooming) return;
     var r = regionById(state.region), m = MTS[state.mountain], svgEl = $('region-svg');
-    var vb = r.seoul ? SEOUL_VB : r.vb;
+    var vb = regionVB(r);
     if (reduce || !svgEl) { go('mountain'); return; }
     var w = vb[2] * .22, h = vb[3] * .22;
     zoomSvg(svgEl, $('region-map'), vb, [m.pos[0] - w / 2, m.pos[1] - h / 2, w, h], 'mountain');
   }
-  $('cta-region').addEventListener('click', zoomToMountain);
 
   /* ---------- 산 일러스트 ---------- */
   function mountainShape(m) {
@@ -846,12 +989,34 @@ button, input { font: inherit; color: inherit; }
     poseFor = state.mountain; poseIdx = i;
     return POSES[i];
   }
+  /* 산 확인 화면 갸루언니 한마디 (산마다 한 줄, 금지어 검사함) */
+  var MT_SAY = {
+    seorak: '대청봉 바위 능선, 같이 넘어볼까요~✨',
+    songni: '천왕봉 바위 위에서 크게 외쳐볼까요~💖',
+    gyeryong: '천황봉까지 쭉쭉 가요~ 정상각이에요✌🏻',
+    deogyu: '향적봉 능선은 완전 부드러워요~ 같이 걸어요✨',
+    jiri: '천왕봉 구름바다 보러 갈까요~ 쌓인 말도 같이요💖',
+    juwang: '바위 절벽이 진짜 멋있어요~ 주봉까지 슝 가요✨',
+    halla: '남한에서 제일 높은 백록담이에요~ 야호각이죠✌🏻',
+    gwanak: '연주대 절벽 위에서 크게 외쳐볼까요~✨',
+    bukhan: '백운대 바위에 올라 시원하게 외쳐요~💖',
+    inwang: '가볍게 슝 다녀오기 딱 좋아요~ 같이 가요✌🏻'
+  };
   function renderMountain() {
-    var m = MTS[state.mountain], pose = pickPose();
-    setFx($('h-mountain'), m.name + ' 올라갈까요~?');
+    var m = MTS[state.mountain], pose = pickPose(), lv = levelFor(m);
+    setFx($('h-mountain'), m.name);
     $('mountain-loc').textContent = m.loc;
-    $('mountain-peak').textContent = peakLabel(m);
-    $('mountain-steps').textContent = '키캡 약 ' + fmt(stepsFor(m)) + '번';
+    $('mountain-back').textContent = regionById(m.region).name;
+    $('mountain-say').textContent = MT_SAY[state.mountain];
+    $('mountain-peak').textContent = m.peak === '정상' ? '정상' : m.peak;
+    $('mountain-h').textContent = fmt(m.h) + 'm';
+    $('mountain-steps').textContent = fmt(stepsFor(m)) + '번';
+    $('mountain-time').textContent = climbTime(m).replace('약 ', '');
+    $('mountain-lv').textContent = LV_NAME[lv];
+    $('mountain-lv').parentNode.setAttribute('data-lv', lv);
+    var poseImg = $('mountain-pose');
+    poseImg.src = 'assets/characters/poses/pose-' + pose.n + '.png';
+    poseImg.alt = m.name + ' 앞에서 ' + pose.alt;
     $('mountain-scene').innerHTML =
       '<svg viewBox="0 0 268 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + m.name + ' 일러스트">' +
         sceneSky(250) +
@@ -861,9 +1026,8 @@ button, input { font: inherit; color: inherit; }
         mountainShape(m) +
         sparkles([[96, 18, 18], [30, 104, 12], [238, 112, 14], [232, 206, 20]]) +
       '</svg>' +
-      '<img class="photo" src="' + PHOTOS[state.mountain].src + '" alt="' + m.name + ' 사진" referrerpolicy="no-referrer" onerror="this.remove()">' +
-      '<div class="jp-sticker sm" aria-hidden="true" style="top:12px;left:12px"><span class="jp">登山</span><span class="sub">토잔 (등산)</span></div>' +
-      '<img class="chibi" src="assets/characters/poses/pose-' + pose.n + '.png" alt="' + m.name + ' 앞에서 ' + pose.alt + '" style="height:62%;right:6%;bottom:-2px">';
+      '<img class="photo" src="' + mountainArt(state.mountain) + '" alt="' + m.name + '의 대표 지형을 담은 입체 애니메이션 그림" onerror="this.remove()">' +
+      '<span class="mt-scrim" aria-hidden="true"></span>';
   }
 
   /* ---------- 4. 등반 ----------
@@ -984,7 +1148,7 @@ button, input { font: inherit; color: inherit; }
     $('climb-scene').innerHTML = '<div class="climb-strip" id="climb-strip" style="height:' + (n * 100) + '%">' + svgs +
       '<img class="chibi" id="climber" src="' + climbSrc(state.pose) + '" alt="' + CLIMB_IMG[state.pose].alt + '"></div>';
   }
-  /* 슈갤 그림: 걷기(키마다 왼발·오른발) → 0.6초 안 누르면 멈춤 → 2.7초 안 누르면 휴식 → 정상에서 점프 */
+  /* 갸루언니 그림: 걷기(키마다 왼발·오른발) → 0.6초 안 누르면 멈춤 → 2.7초 안 누르면 휴식 → 정상에서 점프 */
   var idleTimer = null, restTimer = null;
   function setPose(k) {
     state.pose = k;
@@ -998,7 +1162,7 @@ button, input { font: inherit; color: inherit; }
   }
   function resetClimb() {
     clearTimeout(idleTimer); clearTimeout(restTimer); clearTimeout(arriving);
-    state.progress = 0; state.nextFoot = 'l'; state.pose = 'stand'; state.resting = false;
+    state.progress = 0; state.nextFoot = 'l'; state.pose = 'stand'; state.resting = false; state.climbStart = 0; state.climbMs = null;
     sceneFor = null; renderClimb();
   }
   function startRest() {
@@ -1064,6 +1228,7 @@ button, input { font: inherit; color: inherit; }
   function step(foot) {
     if (state.screen !== 'climb' || state.progress >= 100) return;
     var m = MTS[state.mountain], unit = 100 / stepsFor(m);
+    if (!state.climbStart) state.climbStart = Date.now();   /* 첫 걸음부터 잰다 */
     state.progress = Math.min(100, state.progress + (foot === state.nextFoot ? unit : unit / 2));
     state.nextFoot = foot === 'l' ? 'r' : 'l';
     state.resting = false;
@@ -1072,12 +1237,13 @@ button, input { font: inherit; color: inherit; }
     renderClimb();
     var key = foot === 'l' ? $('key-l') : $('key-r');
     key.classList.add('down'); setTimeout(function () { key.classList.remove('down'); }, 90);
-    /* 떠다니는 글자는 화면(띠가 아니라 보이는 장면) 기준으로 슈갤 머리 위에 */
+    /* 떠다니는 글자는 화면(띠가 아니라 보이는 장면) 기준으로 갸루언니 머리 위에 */
     var sc = $('climb-scene').getBoundingClientRect(), cr = $('climber').getBoundingClientRect();
     var cx = ((cr.left + cr.width / 2) - sc.left) / sc.width * 100, cy = (cr.top - sc.top) / sc.height * 100;
     floatWord($('climb-scene'), Math.min(82, Math.max(18, cx + (Math.random() * 24 - 12))), Math.max(8, cy));
     floatWord($('keys'), foot === 'l' ? 30 : 70, 10);
     if (state.progress >= 100) {
+      state.climbMs = Date.now() - state.climbStart; state.climbFor = state.mountain;
       clearTimeout(arriving);
       arriving = setTimeout(function () { if (state.screen === 'climb') go('summit'); }, 1200);
     }
@@ -1096,27 +1262,127 @@ button, input { font: inherit; color: inherit; }
     var m = MTS[state.mountain];
     $('summit-title').textContent = summitName(m);
     setFx($('h-summit'), m.name + ' 정상 도착~!');
-    var chars = m.name.split('');
-    var stoneText = chars.map(function (ch, i) { return '<text x="61" y="' + (126 + i * 24) + '" text-anchor="middle" fill="#fff" class="marker-text" font-size="19">' + ch + '</text>'; }).join('');
-    $('summit-scene').innerHTML =
-      '<svg viewBox="0 -50 268 300" role="img" aria-label="' + m.name + ' 정상석 옆에서 슈갤이 서 있어요"><rect y="-50" width="268" height="300" fill="url(#sky)"/>' + '<use href="#cloud" x="20" y="-34" width="54" height="23"/>' +
-        '<g stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round">' +
-          '<path d="M-6 150 L40 112 L80 140 L130 100 L190 146 L230 118 L274 146 L274 260 L-6 260Z" fill="var(--soft-success)"/>' +
-          '<path d="M-6 260 L-6 206 Q40 192 90 200 Q150 186 200 198 Q240 190 274 200 L274 260Z" fill="var(--rock)"/>' +
-          '<rect x="28" y="96" width="66" height="122" rx="12" fill="var(--color-text)"/>' +
-        '</g>' + stoneText +
-        '<text x="61" y="206" text-anchor="middle" fill="var(--light-primary)" font-family="Pretendard, Noto Sans KR, sans-serif" font-weight="700" font-size="11">' + fmt(m.h) + 'm</text>' +
-        sparkles([[104, 22, 20], [208, 36, 16], [12, 38, 14]]) +
-        '<g stroke="var(--color-text)" stroke-width="1.5">' +
-          '<rect x="120" y="58" width="7" height="11" rx="1.5" transform="rotate(20 123 63)" fill="var(--color-primary)"/>' +
-          '<rect x="160" y="28" width="7" height="11" rx="1.5" transform="rotate(-25 163 33)" fill="var(--color-warning)"/>' +
-          '<rect x="238" y="82" width="7" height="11" rx="1.5" transform="rotate(35 241 87)" fill="var(--color-info)"/>' +
-          '<rect x="98" y="74" width="6" height="10" rx="1.5" transform="rotate(-15 101 79)" fill="var(--color-warning)"/>' +
-        '</g>' +
-      '</svg>' +
-      '<div class="jp-sticker sm" aria-hidden="true" style="top:12px;right:12px;transform:rotate(6deg)"><span class="jp">頂上</span><span class="sub">쵸조 (정상)</span></div>' +
-      '<img class="chibi bob" src="' + IMG.front + '" alt="정상석 옆에 선 회장 슈갤" style="height:70%;right:9%;bottom:3%">';
+    $('summit-scene').innerHTML = summitSceneHTML(m);
   }
+  /* 정상 장면(정상석 + 갸루언니 + 경치) 그림. 정상 도착 화면·인증 카드·완등방 썸네일이 같이 쓴다. 원본·프롬프트는 docs/summit-arrival.md */
+  function summitArt(id) { return 'assets/summit/' + id + '.webp'; }
+  function summitSceneHTML(m) {
+    return '<img class="summit-art" src="' + summitArt(state.mountain) + '" alt="' + m.name + ' 정상석 옆에서 브이 하는 회장 갸루언니">';
+  }
+
+  /* ---------- 5-1. 정상 인증 카드 (스크린샷) ---------- */
+  /* 걸린 시간: 등반을 거쳐 왔으면 실제로 잰 시간, 왼쪽 패널로 바로 왔으면 예상 시간 */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDur(ms) { var t = Math.max(1, Math.round(ms / 1000)); return pad2(Math.floor(t / 60)) + '분 ' + pad2(t % 60) + '초'; }
+  function myTime(m) {
+    return state.climbFor === state.mountain && state.climbMs ? { label: '걸린 시간', value: fmtDur(state.climbMs) } : { label: '예상 시간', value: climbTime(m) };
+  }
+  function renderSnap() {
+    var m = MTS[state.mountain], t = myTime(m);
+    $('snap-shot').innerHTML = summitSceneHTML(m);
+    $('snap-where').textContent = mtPeak(m);
+    $('snap-name').textContent = m.name;
+    $('snap-peak').textContent = m.peak === '정상' ? '높이' : m.peak;
+    $('snap-h').textContent = fmt(m.h) + 'm';
+    $('snap-time-label').textContent = t.label;
+    $('snap-time').textContent = t.value;
+  }
+  $('snap-share').addEventListener('click', function () { go('log'); shareMine(); });
+
+  /* ---------- 5-2. 완등 기록 공유방 (채팅방) ---------- */
+  /* 지금은 더미 데이터. 서버를 붙일 때는 받은 메시지를 addLogMessage(msg)로만 넣으면 된다
+     msg = { who: 닉네임, c: 프로필 색(0~3), mt: 산 id, time: 걸린 시간 글자, text: 한마디, hearts: 하트 수, when: '오후 9:12', mine: 내 글인지 } · 날짜 구분선은 { day: '오늘' } */
+  var LOG_SEED = [
+    { day: '어제' },
+    { who: '퇴근길산책러', c: 1, mt: 'inwang', time: '00분 31초', text: '퇴근하고 인왕산 찍고 왔어요~ 야경 완전 예뻤어요✨', hearts: 4, when: '오후 9:12' },
+    { who: '알바끝야호', c: 0, mt: 'gwanak', time: '01분 02초', text: '마감 알바 끝나고 연주대까지 쭉쭉 올랐어요✌🏻', hearts: 7, when: '오후 11:40' },
+    { who: '도서관출석왕', c: 2, mt: 'bukhan', time: '01분 20초', text: '시험 끝! 백운대에서 크게 외치고 왔어요', hearts: 3, when: '오후 11:58' },
+    { day: '오늘' },
+    { who: '원룸탈출러', c: 3, mt: 'gyeryong', time: '01분 31초', text: '원룸에선 못 외치던 말 다 두고 왔어요~ 홀가분해요💖', hearts: 5, when: '오전 7:20' },
+    { who: '과제탈출각', c: 1, mt: 'seorak', time: '02분 58초', text: '대청봉 도착! 스고이~ 과제 세 개 다 외치고 왔어요', hearts: 9, when: '오전 10:05' },
+    { who: '지하철출근러', c: 2, mt: 'halla', time: '03분 25초', text: '백록담까지 왔어요~ 출근길에 쌓인 말 여기 두고 가요✨', hearts: 6, when: '오후 12:31' },
+    { who: '새벽세시러너', c: 0, mt: 'jiri', time: '03분 12초', text: '천왕봉 하늘 진짜 예뻐요~ 다들 오늘도 같이 올라가요', hearts: 2, when: '오후 1:47' }
+  ];
+  /* '실시간'으로 들어오는 더미 메시지: 화면에 있는 동안 6~10초마다 하나씩, 이 목록 개수까지만 */
+  var LOG_LIVE = [
+    { who: '집순이등산부', c: 3, mt: 'songni', time: '01분 54초', text: '집에서 못 외친 말 천왕봉에 두고 왔어요~✨', hearts: 0 },
+    { who: '주말알바러', c: 1, mt: 'juwang', time: '01분 08초', text: '주봉 찍었어요! 한 주 동안 쌓인 말 싹 외쳤어요', hearts: 0 },
+    { who: '기숙사룸메', c: 2, mt: 'deogyu', time: '02분 49초', text: '향적봉 바람 완전 시원해요~ 다음엔 같이 가요💖', hearts: 0 }
+  ];
+  var chatBuilt = false, liveTimer = null, liveNext = 0;
+  function nowLabel() { var d = new Date(), h = d.getHours(); return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + pad2(d.getMinutes()); }
+  function thumbHTML(msg) {
+    var m = MTS[msg.mt];
+    return '<div class="thumb"><img src="' + summitArt(msg.mt) + '" alt="' + m.name + ' 정상 그림" loading="lazy">' +
+      '<div class="tag"><span>' + PEAK_ICON + m.name + ' ' + fmt(m.h) + 'm</span><span>' + msg.time + '</span></div></div>';
+  }
+  function msgEl(msg) {
+    var el = document.createElement('div');
+    if (msg.day) { el.className = 'chat-day'; el.textContent = msg.day; return el; }
+    el.className = 'msg' + (msg.mine ? ' mine' : '');
+    if (msg.mine) el.setAttribute('data-mine', msg.key || msg.mt);
+    el.innerHTML = (msg.mine ? '' : '<span class="avatar" aria-hidden="true"></span>') +
+      '<div class="body">' + (msg.mine ? '' : '<span class="nick"></span>') +
+        '<div class="bubble">' + thumbHTML(msg) + '<p></p></div>' +
+        '<div class="meta"><button class="heart" type="button" aria-pressed="false"></button><span></span></div>' +
+      '</div>';
+    /* 닉네임·글·시간은 글자로만 넣는다 (서버 글이 들어와도 안전하게) */
+    if (!msg.mine) {
+      var av = el.querySelector('.avatar'); av.setAttribute('data-c', String(msg.c || 0)); av.textContent = msg.who.charAt(0);
+      el.querySelector('.nick').textContent = msg.who;
+    }
+    el.querySelector('.bubble p').textContent = msg.text;
+    el.querySelector('.meta span').textContent = msg.when || nowLabel();
+    var heart = el.querySelector('.heart'), n = msg.hearts || 0;
+    function paint() {
+      var on = heart.getAttribute('aria-pressed') === 'true', k = n + (on ? 1 : 0);
+      heart.textContent = '💖 ' + k; heart.setAttribute('aria-label', '하트 ' + k + '개');
+    }
+    heart.addEventListener('click', function () { heart.setAttribute('aria-pressed', String(heart.getAttribute('aria-pressed') !== 'true')); paint(); });
+    paint();
+    return el;
+  }
+  function chatAtBottom() { var c = $('chat'); return c.scrollHeight - c.scrollTop - c.clientHeight < 80; }
+  function scrollChat(smooth) { var c = $('chat'); c.scrollTo({ top: c.scrollHeight, behavior: smooth && !reduce ? 'smooth' : 'auto' }); }
+  /* 메시지 넣기는 이 함수 하나로 모은다 (나중에 서버에서 받은 메시지도 여기로 넣는다) */
+  function addLogMessage(msg, opts) {
+    opts = opts || {};
+    var stick = chatAtBottom(), el = msgEl(msg);
+    if (opts.animate) el.classList.add('in');
+    $('chat').appendChild(el);
+    if (opts.scroll || (opts.animate && stick)) scrollChat(true);   /* 맨 아래를 보고 있을 때만 새 글 따라 내려감 */
+    return el;
+  }
+  function enterLog() {
+    if (!chatBuilt) {   /* 처음 채울 때는 화면 읽기 프로그램이 한꺼번에 읽지 않게 잠깐 끈다 */
+      chatBuilt = true; $('chat').setAttribute('aria-live', 'off');
+      LOG_SEED.forEach(function (msg) { addLogMessage(msg); });
+      setTimeout(function () { $('chat').setAttribute('aria-live', 'polite'); }, 0);
+    }
+    scrollChat(false);   /* 채팅방은 맨 아래(최신)부터 보여 준다 */
+    startLive();
+  }
+  /* 내 완등 공유: 등반 한 번(산 + 시작 시각)당 한 번만 올라가고, 이미 올렸으면 그 메시지로 스크롤 */
+  function shareMine() {
+    var m = MTS[state.mountain], key = state.mountain + '-' + (state.climbFor === state.mountain && state.climbMs ? state.climbStart : 0);
+    var old = $('chat').querySelector('[data-mine="' + key + '"]');
+    if (old) { old.scrollIntoView({ block: 'end', behavior: reduce ? 'auto' : 'smooth' }); return; }
+    var el = addLogMessage({ mine: true, mt: state.mountain, key: key, time: (state.climbFor === state.mountain && state.climbMs ? '' : '예상 ') + myTime(m).value, text: ieyo(mtPeak(m)) + '~ 이제 쌓인 말 외치러 가요✌🏻', hearts: 0 }, { animate: true, scroll: true });
+    el.classList.add('new');
+    setTimeout(function () { el.classList.remove('new'); }, 2400);
+  }
+  function startLive() {
+    stopLive();
+    if (liveNext >= LOG_LIVE.length) return;
+    liveTimer = setTimeout(function () {
+      if (state.screen !== 'log') return;
+      var msg = Object.assign({}, LOG_LIVE[liveNext++]);
+      msg.when = nowLabel();
+      addLogMessage(msg, { animate: true });
+      startLive();
+    }, 6000 + Math.random() * 4000);
+  }
+  function stopLive() { clearTimeout(liveTimer); liveTimer = null; }
 
   /* ---------- 6. 소리 지르기 ---------- */
   var EXAMPLE = '과제 마감 세 개가 한 주에 몰렸어!';
@@ -1124,25 +1390,28 @@ button, input { font: inherit; color: inherit; }
     var m = MTS[state.mountain];
     $('shout-title').textContent = summitName(m);
     $('shout-lead').textContent = '아무도 없는 ' + ieyo(summitName(m)) + '. 쌓인 말을 적고 외쳐볼까요?';
+    /* 대체 일러스트: 휴대폰 비율(세로)로 그리고 아래쪽에 맞춰 채운다. 바위는 갸루언니 자리(--shouter-left) 아래 */
     $('shout-scene').innerHTML =
-      '<svg viewBox="0 -50 268 300" role="img" aria-label="탁 트인 하늘 아래 바위 위에 슈갤이 서 있어요"><rect y="-50" width="268" height="300" fill="url(#sky)"/>' + '<circle cx="226" cy="-14" r="16" fill="var(--color-warning)" stroke="var(--color-text)" stroke-width="2.5"/>' +
-        '<use href="#cloud" x="16" y="24" width="60" height="26"/><use href="#cloud" x="182" y="54" width="62" height="27"/>' +
+      '<svg viewBox="0 0 268 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="탁 트인 하늘 아래 바위 위에 갸루언니가 서 있어요"><rect x="-200" width="668" height="560" fill="url(#sky)"/>' +
+        '<circle cx="220" cy="300" r="16" fill="var(--color-warning)" stroke="var(--color-text)" stroke-width="2.5"/>' +
+        '<use href="#cloud" x="10" y="250" width="60" height="26"/><use href="#cloud" x="176" y="350" width="62" height="27"/>' +
         '<g stroke="var(--color-text)" stroke-width="2.5" stroke-linejoin="round">' +
-          '<path d="M-6 190 L30 160 L70 180 L110 150 L160 184 L210 156 L274 188 L274 264 L-6 264Z" fill="var(--soft-success)"/>' +
-          '<path d="M-6 222 Q60 204 120 214 Q200 200 274 222 L274 264 L-6 264Z" fill="var(--color-success)"/>' +
-          '<path d="M116 264 L132 214 Q170 198 212 210 L236 264Z" fill="var(--rock)"/>' +
-        '</g>' + sparkles([[110, 12, 18], [236, 112, 16], [18, 118, 14]]) +
+          '<path d="M-206 490 L-60 470 L30 460 L70 480 L110 450 L160 484 L210 456 L330 476 L474 490 L474 570 L-206 570Z" fill="var(--soft-success)"/>' +
+          '<path d="M-206 522 Q60 504 120 514 Q200 500 474 522 L474 570 L-206 570Z" fill="var(--color-success)"/>' +
+          '<path d="M60 570 L78 516 Q118 498 164 512 L190 570Z" fill="var(--rock)"/>' +
+        '</g>' + sparkles([[40, 210, 16], [236, 410, 16], [24, 400, 14]]) +
       '</svg>' +
-      '<img class="chibi" id="shouter" src="' + IMG.cheer + '" alt="두 팔을 번쩍 든 슈갤" style="height:40%;left:64%;bottom:12%;transform:translateX(-50%)">' +
-      '<div class="shout-text" id="shout-text" hidden></div>' +
-      '<div class="vsign" id="vsign" hidden role="img" aria-label="브이">✌🏻</div>';
+      (SHOUT_BG ? '<img class="photo" src="' + SHOUT_BG + '" alt="산 정상 사진" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+      '<span class="shout-scrim" aria-hidden="true"></span>' +
+      '<img class="shouter" id="shouter" src="' + IMG.cheer + '" alt="두 팔을 번쩍 든 갸루언니">' +
+      '<div class="shout-text" id="shout-text" hidden></div>';
   }
   function resetShout() {
+    clearTimeout(shoutBack); shoutGen++;
     state.shouted = false;
     renderShoutScene();
     $('shout-head').style.visibility = '';
     $('shout-form').hidden = false;
-    $('shout-quiet').hidden = true;
     $('shout-err').hidden = true;
     $('shout-input').removeAttribute('aria-invalid');
     $('shout-input').value = EXAMPLE;
@@ -1151,48 +1420,52 @@ button, input { font: inherit; color: inherit; }
   function echo(i) {
     var e = document.createElement('span');
     e.className = 'echo'; e.textContent = '야호~';
-    var spots = [[22, 38], [78, 30], [50, 20]];
+    var spots = [[22, 42], [78, 34], [50, 27]];
     e.style.left = spots[i][0] + '%'; e.style.top = spots[i][1] + '%';
     $('shout-scene').appendChild(e);
     e.addEventListener('animationend', function () { e.remove(); });
     if (reduce) setTimeout(function () { e.remove(); }, 900);
   }
+  /* 버튼 없이 입력칸에서 Enter(모바일은 키보드의 보내기)를 누르면 폼이 제출돼 외친다.
+     몇 번이든 외칠 수 있다: 날아가는 동안만 입력칸을 숨겼다가 빈 칸으로 다시 띄운다 */
+  var shoutBack = null, shoutGen = 0;   /* shoutGen: 화면을 다시 열면 늘려서 이전 외침의 메아리가 새 화면에 뜨지 않게 */
   $('shout-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
-    if (state.shouted) return;
+    if (state.shouted) return;   /* 지금 날아가는 중이면 끝날 때까지 기다린다 */
     var input = $('shout-input'), v = input.value.trim();
     if (!v) { $('shout-err').hidden = false; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
     $('shout-err').hidden = true; input.removeAttribute('aria-invalid');
     state.shouted = true;
-    input.blur();
+    $('shout-form').hidden = true; /* 적은 말이 입력칸 자리에서 그대로 날아오른다 */
     var t = $('shout-text');
     t.textContent = v; t.hidden = false;
     t.classList.remove('go'); void t.offsetWidth; t.classList.add('go');
-    [0, 1, 2].forEach(function (i) { setTimeout(function () { if (state.screen === 'shout') echo(i); }, 500 + i * 300); });
+    [0, 1, 2].forEach(function (i) { var gen = shoutGen; setTimeout(function () { if (state.screen === 'shout' && gen === shoutGen) echo(i); }, 500 + i * 300); });
     speakShout(v);
-    setTimeout(function () {
-      if (state.screen !== 'shout' || !state.shouted) return;
+    clearTimeout(shoutBack);
+    shoutBack = setTimeout(function () {
+      if (state.screen !== 'shout') return;
+      state.shouted = false;
       t.hidden = true;
-      $('shouter').hidden = true;
-      $('vsign').hidden = false;
-      $('shout-head').style.visibility = 'hidden';
-      $('shout-form').hidden = true;
-      $('shout-quiet').hidden = false;
-    }, reduce ? 900 : 1900);
+      input.value = '';
+      $('shout-form').hidden = false;
+      input.focus();
+    }, reduce ? 900 : 1500);
   });
   $('shout-input').addEventListener('input', function () {
     if (this.value.trim()) { $('shout-err').hidden = true; this.removeAttribute('aria-invalid'); }
   });
 
-  /* 하산: 왼쪽 위 작게 + 확인 한 번 */
+  /* 하산: 오른쪽 아래 작게 + 확인 한 번 (외친 뒤에도 보인다) */
   $('down-open').addEventListener('click', function () { $('down-sheet').hidden = false; $('down-no').focus(); });
   $('down-no').addEventListener('click', function () { $('down-sheet').hidden = true; $('down-open').focus(); });
   $('down-sheet').addEventListener('click', function (e) { if (e.target === this) { this.hidden = true; } });
   $('down-yes').addEventListener('click', function () { $('down-sheet').hidden = true; go('home'); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('down-sheet').hidden) $('down-sheet').hidden = true; });
 
-  /* ---------- 소리: 바람 + 메아리(읽어 주기) — 누른 뒤에만 ---------- */
-  var ctx = null, src = null, gain = null, soundOn = false;
+  /* ---------- 소리: 바람 + 메아리(읽어 주기) — 소리 지르기 화면에 들어가면 항상 켜진다 ----------
+     화면 이동은 늘 누르기(클릭)로 일어나서, 브라우저의 "누른 뒤에만 소리" 규칙에 걸리지 않는다 */
+  var ctx = null, src = null, gain = null, lfo = null, soundOn = false;
   function startWind() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
@@ -1202,7 +1475,7 @@ button, input { font: inherit; color: inherit; }
     for (var i = 0; i < n; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
     src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
-    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.15;
+    lfo = ctx.createOscillator(); lfo.frequency.value = 0.15;
     var lg = ctx.createGain(); lg.gain.value = 300; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
     gain = ctx.createGain(); gain.gain.value = 0.0001;
     src.connect(lp); lp.connect(gain); gain.connect(ctx.destination); src.start();
@@ -1210,18 +1483,17 @@ button, input { font: inherit; color: inherit; }
     return true;
   }
   function stopSound() {
+    if (lfo) { try { lfo.stop(); } catch (e) {} lfo = null; }
     if (src) { try { gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.3); var s = src; setTimeout(function () { try { s.stop(); } catch (e) {} }, 350); } catch (e) {} src = null; }
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
     soundOn = false;
-    var b = $('sound'); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', '바람 소리와 메아리 켜기');
   }
-  $('sound').addEventListener('click', function () {
-    if (soundOn) { stopSound(); return; }
-    var ok = false; try { ok = startWind(); } catch (e) { ok = false; }
-    if (ok) { soundOn = true; this.setAttribute('aria-pressed', 'true'); this.setAttribute('aria-label', '바람 소리와 메아리 끄기'); }
-  });
+  function startSound() {
+    if (soundOn) return;
+    try { soundOn = startWind(); } catch (e) { soundOn = false; }
+  }
   function speakShout(text) {
-    if (!soundOn || !('speechSynthesis' in window)) return;
+    if (!('speechSynthesis' in window)) return;
     try {
       speechSynthesis.cancel();
       [1, 0.45, 0.18].forEach(function (vol, i) {
@@ -1233,28 +1505,8 @@ button, input { font: inherit; color: inherit; }
   }
 
   /* ---------- 전체 갱신 ---------- */
-  /* 홈 산 정보 카드 */
-  function renderHomeInfo() {
-    var r = regionById(state.region);
-    $('home-info').innerHTML =
-      '<p class="info-head"><span>' + r.name + '의 산 ' + r.mts.length + '곳</span><span>눌러서 바로 볼 수 있어요</span></p>' +
-      r.mts.map(function (k) {
-        var m = MTS[k];
-        return '<button class="mt-card" type="button" data-mt="' + k + '" aria-pressed="' + (k === state.mountain) + '">' +
-          '<span class="ic">' + PEAK_ICON + '</span>' +
-          '<span class="grow"><span class="name">' + m.name + '</span><span class="meta">' + peakLabel(m) + ' · 키캡 ' + fmt(stepsFor(m)) + '번 · ' + climbTime(m) + '</span></span>' +
-          lvBadge(m) + '</button>';
-      }).join('');
-  }
-  $('home-info').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-mt]'); if (!b) return;
-    state.mountain = b.getAttribute('data-mt');
-    renderAll();
-    go('mountain');
-  });
-
   function renderAll() {
-    renderKorea(); renderHomeInfo(); renderRegion(); renderMountain(); renderSummit();
+    renderKorea(); renderRegion(); renderMountain(); renderSummit();
     if (state.screen === 'climb') renderClimb(); else { sceneFor = null; renderClimb(); }
     if (state.screen !== 'shout') renderShoutScene();
     $('nav-region').textContent = regionById(state.region).name;
