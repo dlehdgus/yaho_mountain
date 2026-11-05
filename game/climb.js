@@ -471,8 +471,8 @@
     '@media (prefers-reduced-motion: reduce) { .keycap.next::before { animation: none; } }'
   ].join('\n');
 
-  var KEYCAPS = '<button class="keycap next" type="button" data-foot="l" aria-label="왼발로 한 걸음 (키보드 F)"><img class="base" src="assets/keycap/base-l.png" alt=""><img class="cap" src="assets/keycap/cap-l.png" alt=""></button>' +
-    '<button class="keycap" type="button" data-foot="r" aria-label="오른발로 한 걸음 (키보드 J)"><img class="base" src="assets/keycap/base-r.png" alt=""><img class="cap" src="assets/keycap/cap-r.png" alt=""></button>';
+  var KEYCAPS = '<button class="keycap next" type="button" data-foot="l" aria-label="왼발로 한 걸음 (키보드 F)"><img class="base" src="assets/keycap/base-l.webp" alt=""><img class="cap" src="assets/keycap/cap-l.webp" alt=""></button>' +
+    '<button class="keycap" type="button" data-foot="r" aria-label="오른발로 한 걸음 (키보드 J)"><img class="base" src="assets/keycap/base-r.webp" alt=""><img class="cap" src="assets/keycap/cap-r.webp" alt=""></button>';
 
   /* ---------- 상태 ---------- */
   var st, crowd;

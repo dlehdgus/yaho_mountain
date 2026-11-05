@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700&family=Dela+Gothic+One&display=swap">
 <!-- 본문 글꼴 Pretendard (design.md body). 화면에 나오는 글자만 나눠 받는 dynamic-subset 판 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="icon" href="assets/icon.png">
 <style>
 /* 레이아웃: 화면 가운데에 실제로 눌러 보는 휴대폰 한 대만 둔다(game.html과 같은 크기·같은 자리라 넘어가도 휴대폰이 움직이지 않는다).
    넓은 화면에서는 휴대폰 둘레(.backdrop)가 지금 화면 배경을 흐리게 늘린 색으로 이어지고, 휴대폰 폭(520px 이하)에서는 화면을 꽉 채운다.
@@ -283,7 +284,7 @@ a.btn { text-decoration: none; }
         <p class="mt-loc" id="mountain-loc">서울 관악구</p>
       </div>
       <div class="mt-sheet">
-        <img class="mt-pose" id="mountain-pose" src="assets/characters/poses/pose-1.png" alt="">
+        <img class="mt-pose" id="mountain-pose" src="assets/characters/poses/pose-1.webp" alt="">
         <p class="mt-say" id="mountain-say">연주대 절벽 위에서 크게 외쳐볼까요~✨</p>
         <dl class="mt-stats">
           <div><dt id="mountain-peak">연주대</dt><dd id="mountain-h">632m</dd></div>
@@ -351,15 +352,15 @@ a.btn { text-decoration: none; }
     inwang:   { name: '인왕산', region: 'seoul',     loc: '서울 종로구·서대문구', h: 338, peak: '정상', pos: [123.7, 93.4], type: 'rocky' }
   };
   var SEOUL_VB = [0, -4.6, 268, 232];
-  /* 산 확인 화면 배경(산별 입체 그림). 없으면 assets/climb-bg/summit-<id>.webp, 그것도 못 불러오면 일러스트 */
+  /* 산 확인 화면 배경(산별 입체 그림). 못 불러오면 일러스트 */
   var MOUNTAIN_ART_3D = {
-    seorak: 'assets/mountain-bg/seorak-3d.png', songni: 'assets/mountain-bg/songni-3d.png',
-    gyeryong: 'assets/mountain-bg/gyeryong-3d.png', deogyu: 'assets/mountain-bg/deogyu-3d.png',
-    jiri: 'assets/mountain-bg/jiri-3d.png', juwang: 'assets/mountain-bg/juwang-3d.png',
-    halla: 'assets/mountain-bg/halla-3d.png', gwanak: 'assets/mountain-bg/gwanak-3d.png',
-    bukhan: 'assets/mountain-bg/bukhan-3d.png', inwang: 'assets/mountain-bg/inwang-3d.png'
+    seorak: 'assets/mountain-bg/seorak-3d.webp', songni: 'assets/mountain-bg/songni-3d.webp',
+    gyeryong: 'assets/mountain-bg/gyeryong-3d.webp', deogyu: 'assets/mountain-bg/deogyu-3d.webp',
+    jiri: 'assets/mountain-bg/jiri-3d.webp', juwang: 'assets/mountain-bg/juwang-3d.webp',
+    halla: 'assets/mountain-bg/halla-3d.webp', gwanak: 'assets/mountain-bg/gwanak-3d.webp',
+    bukhan: 'assets/mountain-bg/bukhan-3d.webp', inwang: 'assets/mountain-bg/inwang-3d.webp'
   };
-  function mountainArt(id) { return MOUNTAIN_ART_3D[id] || 'assets/climb-bg/summit-' + id + '.webp'; }
+  function mountainArt(id) { return MOUNTAIN_ART_3D[id]; }
 
   var state = { screen: 'home', region: 'seoul', mountain: 'gwanak' };
 
@@ -624,7 +625,7 @@ a.btn { text-decoration: none; }
     $('mountain-lv').textContent = LV_NAME[lv];
     $('mountain-lv').parentNode.setAttribute('data-lv', lv);
     var poseImg = $('mountain-pose');
-    poseImg.src = 'assets/characters/poses/pose-' + pose.n + '.png';
+    poseImg.src = 'assets/characters/poses/pose-' + pose.n + '.webp';
     poseImg.alt = m.name + ' 앞에서 ' + pose.alt;
     $('mountain-scene').innerHTML =
       '<svg viewBox="0 0 268 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + m.name + ' 일러스트">' +

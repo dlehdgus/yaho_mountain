@@ -18,15 +18,15 @@ brand.md·design.md와 코드가 다르면 문서를 따른다. 두 문서는 �
 |---|---|
 | `index.html` | 지도 페이지(2D). 한 파일 안에 HTML·CSS·JS. 화면 가운데 휴대폰 한 대만(왼쪽 패널은 2026-11-04에 뺌). 시작 → 전국 지도 → 지역 지도 → 산 확인 |
 | `game.html` · `game/` | 3D 게임(three.js): 등반 → 정상 전망데크에서 소리 지르기. `game.html?mt=<산 id>`로 연다. 구조·파일 나누기는 `docs/3d-game-plan.md` |
-| `climb3d.html` | 3D 등반 시연품(`game.html`의 바탕) |
 | `assets/vendor/three.min.js` | three.js (서버 없이 열림) |
 | `landing.html` | 소개(랜딩) 페이지. **나중에 새로 만들 예정이라 지금은 손대지 않는다** (`assets/shots/`도 옛 화면 그대로 둠) |
 | `assets/icon.png` · `assets/splash/hand.png` | 앱 아이콘(거꾸로 든 브이 손) · 시작 화면 손 그림 |
-| `assets/characters/` | 슈갤 기본 포즈(greet·climb·cheer·front·back·wink·yaho). 지금 `index.html`은 greet(홈)만 씀 |
-| `assets/characters/poses/` | 갸루 포즈 6종. 산 확인 화면에서 산마다 랜덤(`pickPose()`) |
-| `assets/mountain-bg/` | 산 확인 화면 배경(산별 입체 그림 10장, `MOUNTAIN_ART_3D`). 없으면 `assets/climb-bg/summit-<산 id>.webp` |
-| `assets/characters/climb/` · `assets/climb-bg/` · `assets/summit/` · `assets/shout-bg.webp` · `assets/keycap/` | 옛 2D 등반·정상·소리 지르기 화면 그림(2026-11-04에 화면은 지움). 다른 곳에서 쓸 수 있어 **지우지 않는다**. `climb-bg/summit-<산 id>`는 산 확인 배경 대체로 아직 씀 |
-| `assets/reference/` | 원본 그림 보관(캐릭터 시트·장면, 손, 키캡, 배경 원본 `climb-bg/`, 슈갤 원본 `sue-src/`). 지우지 않는다 |
+| `assets/characters/` | 슈갤 기본 포즈(greet·cheer·front·wink·yaho). `index.html`은 greet(홈)만, 나머지는 `landing.html`이 씀 |
+| `assets/characters/poses/` | 갸루 포즈 6종(`pose-1~6.webp`). 산 확인 화면에서 산마다 랜덤(`pickPose()`) |
+| `assets/mountain-bg/` | 산 확인 화면 배경(산별 입체 그림 10장 `<산 id>-3d.webp`, `MOUNTAIN_ART_3D`). 못 불러오면 일러스트 |
+| `assets/keycap/` | 3D 등반의 F·J 키캡(`cap-l/r`·`base-l/r.webp`, `game/climb.js`) |
+| `assets/terrain/` | 산 10곳 실제 지형 자료(`<산 id>.png·json·js`, `docs/terrain-data.md`) |
+| (지움) | 옛 2D 그림(`assets/characters/climb/`·`climb-bg/`·`summit/`·`shout-bg.webp`, 슈갤 back·climb), 원본 보관 `assets/reference/`, 시연품 `climb3d.html`은 2026-11-05에 지웠다(사용자 결정). 필요하면 git 기록 커밋 `ac3d394`에서 꺼낸다(예: `git checkout ac3d394 -- assets/reference`). 큰 PNG(산 확인 배경·키캡·포즈)도 이때 webp로 바꿨고 PNG 원본도 `ac3d394`에 있다 |
 | `docs/` | brand.md · design.md · HANDOFF.md · 3d-game-plan.md(3D 기획서) · 그림 프롬프트 기록(sue-poses.md, climb-backgrounds.md, summit-arrival.md) |
 | `tools/` | 그림 배경 지우기 파이썬 도구. 사용법은 HANDOFF.md |
 

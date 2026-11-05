@@ -19,7 +19,7 @@
 - 2D 프로토타입에서 3D 게임으로 다시 기획했다. 기획서는 `docs/3d-game-plan.md`("정한 것"·"일 나누기 (최종)"가 우선)
 - `index.html`은 지도 페이지만 남았다: 시작 → 전국 지도 → 지역 지도 → 산 확인. "올라가볼까요~" → `game.html?mt=<산 id>`
 - `game.html`(3D)은 등반 → 구름 전환 → 정상 전망데크에서 소리 지르기. 게임의 뒤로가기는 `index.html#mt=<산 id>`로 오면 그 산의 산 확인 화면이 바로 열린다
-- 2D 등반·정상 도착·정상 인증 카드(`snap`)·완등방(`log`)·소리 지르기 화면과 코드는 `index.html`에서 지웠다. 옛 코드가 필요하면 git 기록의 커밋 `23ed897`(`git show 23ed897:index.html`)에서 본다. 그림 파일(`assets/characters/climb/`·`climb-bg/`·`summit/`·`keycap/`·`shout-bg.webp`)은 지우지 않았다
+- 2D 등반·정상 도착·정상 인증 카드(`snap`)·완등방(`log`)·소리 지르기 화면과 코드는 `index.html`에서 지웠다. 옛 코드가 필요하면 git 기록의 커밋 `23ed897`(`git show 23ed897:index.html`)에서 본다. `keycap/`은 3D 등반이 쓴다. 안 쓰는 옛 그림(`assets/characters/climb/`·`climb-bg/`·`summit/`·`shout-bg.webp`)과 원본 보관 `assets/reference/`, 시연품 `climb3d.html`은 팀원에게 보낼 압축본을 만들며 지웠다(2026-11-05, 사용자 결정). 필요하면 커밋 `ac3d394`에서 꺼낸다(`git checkout ac3d394 -- <경로>`)
 - 키캡 횟수 규칙(100m당 30번)은 없앴다. 산 확인의 예상 시간은 높이 100m당 18초(`SEC_PER_100M`, 3D 등반에서 걷기만 했을 때) 기준
 
 ## 다음 작업 후보 (사용자가 아직 고르지 않음)
@@ -33,7 +33,7 @@
 
 ## 그림 다루기 (`tools/`, ffmpeg)
 - `tools/cut_bg.py <원본> <w:h:x:y> <출력.png> <미리보기.png> [시작점 'x,y;x,y']`: 잘라 낸 뒤 가장자리부터 흰 바탕을 지우고, 가장 큰 덩어리만 남기고, 여백 4px로 다듬는다(끝에 `bbox` 출력). `cut_all.py`·`contact.py`는 슈갤 그림 일괄 자르기·확인용 모음
-- 배경 그림 넣기: `ffmpeg -i 원본 -vf "format=rgb24,crop=<w*268/284>:<h>:<x>:0,scale=804:852" -quality 85 assets/climb-bg/<이름>.webp` (2000px 원본은 `crop=1888:2000:56:0`). 원본은 `assets/reference/climb-bg/<이름>-src.webp`로 보관
+- 배경 그림 넣기: `ffmpeg -i 원본 -vf "format=rgb24,crop=<w*268/284>:<h>:<x>:0,scale=804:852" -quality 85 assets/climb-bg/<이름>.webp` (2000px 원본은 `crop=1888:2000:56:0`). 원본 보관 폴더 `assets/reference/`는 지웠다(2026-11-05, 커밋 `ac3d394`에 있음). 새 원본은 저장소 밖에 보관
 - 그림 크기 확인: `ffprobe -v error -show_entries stream=width,height -of csv=p=0 <파일>`
 - 이름표 모음: ffmpeg `drawtext`(`fontfile='C\:/Windows/Fonts/malgun.ttf'`) + `hstack`/`vstack`. 따옴표 문제가 잦으니 필터를 파일로 써서 `-filter_complex_script`로 넘기면 편하다
 - PIL·numpy 없음. 파이썬은 `python -I`. bash에서 `python -I -`(표준입력)는 멈추니 쓰지 않는다. 긴 스크립트는 스크래치 폴더에 `.py`로 써서 `python -I 파일.py < /dev/null`
@@ -48,5 +48,6 @@
 
 ## 다른 컴퓨터에서 이어서 하기
 - 압축 파일(최신: `야호산악회_git2.zip`)을 풀면 `.git`(커밋 기록)까지 들어 있다. 그 폴더에서 Claude Code를 열면 CLAUDE.md와 이 문서를 읽고 이어서 할 수 있다
+- 팀원에게 보낸 압축본 `야호산악회3d_v1.zip`(2026-11-05)에는 `.git`·`.claude/`·`tools/terrain/raw/`가 없다. 파일만 있는 판이라 `index.html`을 브라우저로 바로 열면 된다
 - 압축할 때 `.claude/worktrees/`(작업용 복사본)는 뺀다
 - 필요한 것: 브라우저, 미리보기용 `python`, 그림 작업용 `ffmpeg`(Windows: `winget install Gyan.FFmpeg`)
