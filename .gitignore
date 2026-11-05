@@ -1,1 +1,5 @@
 .DS_Store
+
+# 지형 원본(다시 받을 수 있음, docs/terrain-data.md)
+tools/terrain/raw/
+__pycache__/

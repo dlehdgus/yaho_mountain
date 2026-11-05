@@ -9,38 +9,49 @@
 - 인수인계(사용자와 일하는 법·지금 상태·다음 작업·도구): @docs/HANDOFF.md
 - 브랜드(스토리·말투·금지어·일본어 규칙·산 목록·캐릭터·이미지 스타일): @docs/brand.md
 - 화면 규칙(색·글자·간격·버튼·키캡·하산·지도·기본 문구·CSS 변수 이름): @docs/design.md
+- 3D 게임 기획서(등반·정상 전망데크·파일끼리 약속): `docs/3d-game-plan.md` — "정한 것"과 "일 나누기 (최종)"가 우선
 
 brand.md·design.md와 코드가 다르면 문서를 따른다. 두 문서는 팀 과제 문서라 바꿔야 할 것 같으면 먼저 물어본다.
 
 ## 파일 지도
 | 파일 | 내용 |
 |---|---|
-| `index.html` | 눌러 보는 프로토타입. 한 파일 안에 HTML·CSS·JS. 왼쪽 패널(브랜드·화면 바로가기) + 가운데 휴대폰 한 대 |
+| `index.html` | 지도 페이지(2D). 한 파일 안에 HTML·CSS·JS. 화면 가운데 휴대폰 한 대만(왼쪽 패널은 2026-11-04에 뺌). 시작 → 전국 지도 → 지역 지도 → 산 확인 |
+| `game.html` · `game/` | 3D 게임(three.js): 등반 → 정상 전망데크에서 소리 지르기. `game.html?mt=<산 id>`로 연다. 구조·파일 나누기는 `docs/3d-game-plan.md` |
+| `climb3d.html` | 3D 등반 시연품(`game.html`의 바탕) |
+| `assets/vendor/three.min.js` | three.js (서버 없이 열림) |
 | `landing.html` | 소개(랜딩) 페이지. **나중에 새로 만들 예정이라 지금은 손대지 않는다** (`assets/shots/`도 옛 화면 그대로 둠) |
 | `assets/icon.png` · `assets/splash/hand.png` | 앱 아이콘(거꾸로 든 브이 손) · 시작 화면 손 그림 |
-| `assets/characters/` | 슈갤 기본 포즈(greet·climb·cheer·front·back·wink·yaho) |
+| `assets/characters/` | 슈갤 기본 포즈(greet·climb·cheer·front·back·wink·yaho). 지금 `index.html`은 greet(홈)만 씀 |
 | `assets/characters/poses/` | 갸루 포즈 6종. 산 확인 화면에서 산마다 랜덤(`pickPose()`) |
-| `assets/characters/climb/` | 등반 화면용: walk-left·walk-right · stand · rest-selfie·rest-drink · stretch-1~6 · jump |
-| `assets/climb-bg/` | 등반 배경 12장(webp): base(0~500m) · mid(500~1000m) · summit-<산 id> |
-| `assets/summit/` | 정상 도착 그림 10장(webp, 정상석+슈갤+경치). 정상 도착·인증 카드·완등방 썸네일이 같이 씀. 원본 `assets/reference/summit-arrival/` |
-| `assets/shout-bg.webp` | 소리 지르기 배경 사진(모든 산 공통, Pexels). 원본 `assets/reference/shout-bg-src.jpg` |
-| `assets/keycap/` | 키캡 cap-l·cap-r + 받침 base-l·base-r (받침은 원본 가운데 70px을 잘라 줄임) |
+| `assets/mountain-bg/` | 산 확인 화면 배경(산별 입체 그림 10장, `MOUNTAIN_ART_3D`). 없으면 `assets/climb-bg/summit-<산 id>.webp` |
+| `assets/characters/climb/` · `assets/climb-bg/` · `assets/summit/` · `assets/shout-bg.webp` · `assets/keycap/` | 옛 2D 등반·정상·소리 지르기 화면 그림(2026-11-04에 화면은 지움). 다른 곳에서 쓸 수 있어 **지우지 않는다**. `climb-bg/summit-<산 id>`는 산 확인 배경 대체로 아직 씀 |
 | `assets/reference/` | 원본 그림 보관(캐릭터 시트·장면, 손, 키캡, 배경 원본 `climb-bg/`, 슈갤 원본 `sue-src/`). 지우지 않는다 |
-| `docs/` | brand.md · design.md · HANDOFF.md · 그림 프롬프트 기록(sue-poses.md, climb-backgrounds.md, summit-arrival.md) |
+| `docs/` | brand.md · design.md · HANDOFF.md · 3d-game-plan.md(3D 기획서) · 그림 프롬프트 기록(sue-poses.md, climb-backgrounds.md, summit-arrival.md) |
 | `tools/` | 그림 배경 지우기 파이썬 도구. 사용법은 HANDOFF.md |
 
-## 프로토타입 구조 (`index.html`)
-화면이 `<section class="screen" data-screen="...">`로 겹쳐 있고 `go(name)`으로 전환한다.
-`splash` 시작 → `home` 전국 지도 → `region` 지역 지도 → `mountain` 산 확인 → `climb` 등반(키캡) → `summit` 정상 도착 → (`snap` 정상 인증 카드 → `log` 완등방 → 뒤로) → `shout` 소리 지르기
+## 전체 흐름
+```
+index.html (2D 지도)                                    game.html (3D, docs/3d-game-plan.md)
+splash 시작 → home 전국 지도 → region 지역 지도 → mountain 산 확인 ──"올라가볼까요~"──▶ 등반 ──구름 전환──▶ 정상 전망데크(소리 지르기)
+                                                  ◀── index.html#mt=<산 id> (게임의 뒤로가기)
+```
+- 등반·정상 도착·정상 인증 카드(`snap`)·완등방(`log`)·소리 지르기 화면은 `index.html`에서 지웠다(2026-11-04). 3D로 다시 만든다
+
+## 지도 페이지 구조 (`index.html`)
+- **휴대폰 틀**: `index.html`의 `.phone`과 `game.html`의 `.stage`는 같은 크기(`--phone-w`, 비율 9:19.5)·같은 자리(화면 가운데)·같은 틀(검정 8px)이라 넘어갈 때 휴대폰이 움직이지 않는다. 크기 식을 바꾸면 두 파일을 같이 바꾼다. 폭 520px 이하에서는 화면을 꽉 채운다
+- **휴대폰 둘레 배경**(넓은 화면): `index.html`은 `.backdrop`의 겹(`data-bd` splash·map·mountain) 중 지금 화면 것만 0.3초 동안 나타난다(`go()`가 바꿈). 산 확인은 산 그림을 크게 흐리게 늘린 것(`#bd-mountain-art`, `renderMountain()`이 바꿈). `game.html`은 3D 하늘과 같은 색 그라데이션(`--sky-*`)
+화면이 `<section class="screen" data-screen="...">`로 겹쳐 있고 `go(name)`으로 전환한다. 화면은 `splash` · `home` · `region` · `mountain` 네 개
+- 산 확인의 "올라가볼까요~"는 `<a id="mountain-go">` 링크. `renderMountain()`이 주소를 `game.html?mt=<산 id>`로 바꾼다
+- `index.html#mt=<산 id>`로 들어오면 `openFromHash()`가 시작 화면 없이 그 산의 산 확인 화면을 바로 열고, 주소의 `#mt=`는 지운다
 
 - 데이터: 스크립트 위쪽 `REGIONS`(지역 칩 위치·확대 범위), `MTS`(산 10곳: 이름·지역·위치·높이·최고봉·지형 타입)
 - 지도 좌표: `x = (경도 − 125.9) × 43.5`, `y = (38.75 − 위도) × 54`. 남한 윤곽 `KOREA_D`, 도 경계 `PROV`, 서울 `SEOUL_D`·`SEOUL_NAT_D`, 한강 `HAN_D`. `landSVG()`가 전국·지역 지도를 같이 그린다
 - **꽉 찬 화면**(`.screen.full`: 홈·지역 지도·산 확인): 박스 없이 지도·장면이 휴대폰 화면 전체를 채우고, 상태 줄·버튼·안내를 그 위에 띄운다. 지도 보이는 범위는 `homeVB()`·`regionVB()`가 화면 비율(`screenSize()`)에 맞춰 정한다
 - 홈·지역 지도에는 제목·카드·아래 버튼이 없다. 칩을 한 번 누르면 고르기(홈은 슈갤 말풍선 `SAY`가 바뀜), **두 번 누르면**(`isDoubleTap()`, 0.4초) `zoomToRegion()`·`zoomToMountain()` → `zoomSvg()`가 0.75초 동안 확대 후 다음 화면
-- 산 확인: 산 사진(`PHOTOS`, 위키미디어 CC 핫링크)이 화면 전체 배경(못 불러오면 일러스트), 위에 산 이름(28px 제목 효과)·登山 스티커·위치, 아래 정보 카드(슈갤 한마디 `MT_SAY` · 정보 4칸 높이·키캡·예상 시간·난이도 · "올라가볼까요~" 버튼 하나). 갸루 포즈(`pickPose()`)는 카드 위에 걸쳐 선다. 라이선스 표시는 휴대폰 밖 `.photo-credits`
-- 키캡 횟수 `stepsFor()` = 높이 ÷ 100 × 30. 예상 시간 `climbTime()`은 1초에 5번 기준
-- 등반 화면 자세한 구조는 HANDOFF.md "등반 화면 구조"
-- 소리: 버튼 없이 소리 지르기 화면에 들어가면 항상 켜짐(`startSound()`), 나가면 꺼짐. Web Audio 바람 소리 + speechSynthesis 읽기·"야호~" 메아리
+- 산 확인: 산별 입체 그림(`MOUNTAIN_ART_3D`, `assets/mountain-bg/`)이 화면 전체 배경(못 불러오면 일러스트), 위에 산 이름(28px 제목 효과)·登山 스티커·위치, 아래 정보 카드(슈갤 한마디 `MT_SAY` · 정보 3칸 높이·예상 시간·난이도 · "올라가볼까요~" 버튼 하나). 갸루 포즈(`pickPose()`)는 카드 위에 걸쳐 선다
+- 예상 시간 `climbTime()` = 높이 ÷ 100 × 18초(`SEC_PER_100M`, 3D 등반에서 걷기만 했을 때), 30초 단위. 키캡 횟수 규칙(100m당 30번)은 없앴다(2026-11-04)
+- 등반·정상·소리는 `game.html` 쪽. 구조는 `docs/3d-game-plan.md`
 - 글꼴: Jua(제목) · Pretendard(본문, jsDelivr) · Dela Gothic One(일본어 스티커) · Noto Sans KR(대체)
 
 ## 꼭 지킬 것
@@ -48,7 +59,7 @@ brand.md·design.md와 코드가 다르면 문서를 따른다. 두 문서는 �
 - 제목 효과(`.fx`)는 22·28px 제목과 로고에만 쓴다
 - 한 화면에 primary 버튼은 1개, 아래에 둔다. 모서리는 전부 999(알약형)
 - 호피 패턴은 키캡 옆면·스티커 같은 장식에만. 화면 배경이나 글자 뒤에는 깔지 않는다
-- 하산은 오른쪽 아래 작은 버튼 + 확인 한 번 (primary 아님, 작은 알약형)
+- 하산은 오른쪽 위 작은 버튼(왼쪽 위 뒤로가기와 같은 줄) + 확인 한 번 (primary 아님, 작은 알약형. 오른쪽 위는 2026-11-04 사용자 결정)
 - 정상에서 외칠 때 캐릭터는 말하지 않는다. 외치기는 몇 번이든 이어서 할 수 있고, 끝에 ✌🏻를 띄우지 않는다(2026-11-03 사용자 결정, brand.md도 고침)
 - 문구는 brand.md 말투(내 편인 · 텐션 높은 · 비꼬지 않는, 해요체 제안형)와 금지어 10개를 지킨다. 새 문구를 쓰면 금지어를 검사한다
 - 일본어 표기 단어는 한 문장 1개, 한 화면 2개까지. 일본어 원문 스티커에는 한글 독음 자막을 단다
@@ -57,11 +68,10 @@ brand.md·design.md와 코드가 다르면 문서를 따른다. 두 문서는 �
 - 휴대폰 폭(약 400px)에서 가로 스크롤 금지. `prefers-reduced-motion`을 존중한다
 
 ## 확인하는 법
-- 브라우저로 `index.html`을 열면 된다(서버 필요 없음). 미리보기 도구 사용법은 HANDOFF.md
+- 브라우저로 `index.html`을 열면 된다(서버 필요 없음). 산 확인 → "올라가볼까요~"를 누르면 `game.html`로 넘어간다. 미리보기 도구 사용법은 HANDOFF.md
 
 ## 보류 (지금은 손대지 않음)
-- **소리 전체**: 키캡 효과음, 정상 "야호" TTS, 진동 (소리 지르기 화면의 바람·읽어 주기는 2026-11-03부터 항상 켜짐) → 나중에 한 번에 처리
-- **정상 인증샷 화면**: (일러스트 카드 `snap`까지는 만듦, 2026-11-03) 남은 것: 사진 찍기/올리기 → 산 이름·높이·걸린 시간이 들어간 기념 카드 → 저장. 메모: 사진이 없으면 산 일러스트 배경 선택 · 걸린 시간은 산 높이에 따라 다르게 · 사진은 서버에 올리지 않고 기기 안에서만 처리
+- **소리 전체**: 키캡 효과음, 진동 → 나중에 한 번에 처리 (정상 TTS·바람 소리는 3D 전망데크에서 만든다, `docs/3d-game-plan.md` 3-4)
 - **랜딩**: 나중에 처음부터 다시 만든다(만든 사람·이메일 빈칸, 스크린샷 포함)
 - 등반을 더 재미있게 만드는 요소 (아이디어가 나오면 여기에 적는다)
 - 하지 않기로 함: 도 경계를 실제 행정구역 데이터로 다듬기
@@ -73,8 +83,9 @@ brand.md·design.md와 코드가 다르면 문서를 따른다. 두 문서는 �
 - 시작 화면: 움직임 없는 정지 화면(손 그림 + 로고 배경 + 제목). 누르거나 2.4초 뒤 홈. 예외: 로고 색(`--logo-*`)과 제목 44px은 규칙 밖
 - 지역: 전북·전남은 '전라도'(`jeolla`) 하나. 경기는 산이 없어 회색
 - 난이도: 700m 미만 산책, 1,300m 미만 보통, 그 이상 도전
-- 산 확인 화면은 실제 산 사진 + 갸루 포즈. 등반·정상 화면은 스티커 일러스트
+- 산 확인 화면은 산별 입체 그림(`assets/mountain-bg/`, 처음엔 실제 산 사진이었음) + 갸루 포즈. 옛 2D 등반·정상 화면은 스티커 일러스트
 - 화면을 박스에서 꺼낸다(2026-10-19): 홈·지역 지도·산 확인은 지도·사진이 화면 전체를 채운다. 홈의 제목·산 카드·"○○로 갈까요" 버튼, 지역 지도의 제목·산 목록·버튼은 뺐다(들어가기는 두 번 누르기). 산 확인은 사진 배경 + 아래 정보 카드("다른 산 볼까요?" 버튼은 빼고 왼쪽 위 뒤로가 대신함). 탭바는 여전히 넣지 않는다
 - 등반 화면: 높이 500m마다 1장(최대 3장), 구간이 바뀌면 위로 미끄러져 넘어감. 박스에서 꺼내 화면을 꽉 채우는 것을 두 번 시도했다가 되돌렸다(2026-10-19, HANDOFF.md). 배경은 슈갤과 같은 스티커 그림체(반실사는 캐릭터가 따로 놀아서 뺌)
 - 키캡: 사용자가 준 그림(호피 키캡 + 큐빅 테두리 + 스프링 받침)을 키캡·받침으로 나눠 씀. 누르면 키캡만 5px 내려감. 받침이 너무 커 보여서 가운데를 잘라 줄였다(2026-10-18)
 - 소리 지르기 화면을 박스에서 꺼낸다(2026-11-03): 산 정상 사진(`SHOUT_BG`, 모든 산 공통 1장, 비면 하늘·바위 일러스트)이 화면 전체 배경, 가운데 입력칸에서 Enter로 외침("소리 지르기✌🏻" 버튼 뺌), 하산은 오른쪽 아래 작은 버튼 + 확인 한 번
+- **3D 게임으로 다시 기획(2026-11-04, `docs/3d-game-plan.md`)**: 지도까지는 `index.html`, 등반·정상 전망데크·소리 지르기는 `game.html`(3D). `index.html`의 등반·정상 도착·정상 인증 카드(`snap`)·완등방(`log`)·소리 지르기 화면과 그 코드는 지웠다(위의 2D 등반·키캡·소리 지르기 결정은 옛 기록). 키캡 횟수 규칙(100m당 30번)도 없앴다 — 실제 산 모양대로 만든 길을 걷거나 달려서 오른다. 산 확인 정보는 높이·예상 시간·난이도 3칸
