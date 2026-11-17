@@ -60,6 +60,23 @@
     dummy: mix(C.muted, C.white, .5),       /* 마네킹 회색 */
     dummyDark: mix(C.muted, C.white, .2)
   };
+  /* 셀 애니풍 (2026-11-17, forest-test.html에서 고른 그림체): 밝은 파스텔, 그늘은 보라빛, 외곽선은 자두색 */
+  function H(h, s, l) { return new THREE.Color().setHSL(h, s, l); }
+  var ANIME = true;
+  if (ANIME) {
+    PAL.skyTop = H(.57, .75, .68); PAL.skyMid = H(.75, .55, .86); PAL.skyLow = H(.9, .7, .92);
+    PAL.grass = H(.25, .6, .58); PAL.grassDark = H(.3, .5, .44); PAL.grassLight = H(.2, .75, .7);
+    PAL.pine = H(.42, .45, .5); PAL.pine2 = H(.45, .45, .4);
+    PAL.leaf = H(.27, .62, .55); PAL.leafDeep = H(.33, .5, .42); PAL.lime = H(.2, .8, .66);
+    PAL.trunk = H(.06, .48, .46); PAL.dirt = H(.07, .7, .8);
+    PAL.rock = H(.75, .2, .76); PAL.rockDark = H(.75, .18, .6); PAL.far = H(.68, .4, .82);
+  }
+  var INK = ANIME ? mix(mix(C.primary, C.text, .72), C.info, .08) : C.text;
+  /* 애니 빛: 하늘빛·바닥빛을 라벤더로 해서 그늘이 보라빛으로 진다 */
+  function lights() {
+    return ANIME ? [new THREE.HemisphereLight(H(.7, .55, .82), H(.8, .35, .72), 1.45), new THREE.DirectionalLight(mix(C.white, C.warning, .12), 1.6)]
+      : [new THREE.HemisphereLight(mix(C.white, C.info, .25), mix(C.success, C.white, .3), 1.15), new THREE.DirectionalLight(mix(C.white, C.warning, .12), 2.1)];
+  }
 
   /* ---------- 기기 성능 ---------- */
   var q = new URLSearchParams(location.search);
@@ -72,9 +89,9 @@
   function smooth(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
   function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
 
-  /* 툰 재질: 3단 명암 */
+  /* 툰 재질: 애니는 2단(밝은 면 · 그늘), 아니면 3단 명암 */
   var toonRamp = (function () {
-    var t = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat);
+    var t = ANIME ? new THREE.DataTexture(new Uint8Array([120, 255]), 2, 1, THREE.RedFormat) : new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat);
     t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; t.userData.shared = true; return t;
   })();
   function toon(color, extra) { var o = { color: color, gradientMap: toonRamp }; if (extra) for (var k in extra) o[k] = extra[k]; return new THREE.MeshToonMaterial(o); }
@@ -86,7 +103,7 @@
     if (outlineCache[key]) return outlineCache[key];
     var m = new THREE.ShaderMaterial({
       side: THREE.BackSide, fog: true,
-      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { thick: { value: thick }, ink: { value: C.text } }]),
+      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { thick: { value: thick }, ink: { value: INK } }]),
       vertexShader: [
         'uniform float thick;',
         '#include <common>', '#include <fog_pars_vertex>',
@@ -196,6 +213,8 @@
    *   - 외곽선: object.traverse로 Mesh마다 outline(mesh) (뼈대 메시는 외곽선 재질에 skinning 필요)
    */
   function createPlayer(opt) {
+    /* 내 캐릭터 = 슈갤 3D (game/sue.js). 가짜 등산객(opt 있음)은 마네킹 그대로 */
+    if (!opt && window.YAHO_SUE) return window.YAHO_SUE.create(THREE, { style: ANIME ? 'anime' : 'toon', poles: true });
     opt = opt || {};
     var bodyC = opt.body || PAL.dummy, accC = opt.accent || C.primary;
     var root = new THREE.Group();
@@ -413,7 +432,7 @@
   }
 
   window.YAHO = {
-    MTS: MTS, C: C, PAL: PAL, mix: mix, toon: toon, outline: outline, outlineMaterial: outlineMaterial, toonRamp: toonRamp,
+    MTS: MTS, C: C, PAL: PAL, mix: mix, toon: toon, lights: lights, ANIME: ANIME, H: H, outline: outline, outlineMaterial: outlineMaterial, toonRamp: toonRamp,
     createPlayer: createPlayer, register: register, goScene: goScene, start: start,
     makeSky: makeSky, roundBox: roundBox, textTexture: textTexture, disposeObject: disposeObject,
     mulberry: mulberry, smooth: smooth, fmt: fmt,

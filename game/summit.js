@@ -61,8 +61,8 @@
     scene = new THREE.Scene();
     scene.fog = new THREE.Fog(PAL.skyLow, 70, 520);
     sky = Y.makeSky(); scene.add(sky);
-    scene.add(new THREE.HemisphereLight(mix(C.white, C.info, .25), mix(C.success, C.white, .3), 1.15));
-    sun = new THREE.DirectionalLight(mix(C.white, C.warning, .12), 2.1);
+    var L = Y.lights ? Y.lights() : [new THREE.HemisphereLight(mix(C.white, C.info, .25), mix(C.success, C.white, .3), 1.15), new THREE.DirectionalLight(mix(C.white, C.warning, .12), 2.1)];
+    scene.add(L[0]); sun = L[1];
     sun.position.set(-30, 50, 22); sun.castShadow = true;
     var sm = low ? 512 : 1024;
     sun.shadow.mapSize.set(sm, sm);
@@ -201,8 +201,8 @@
       list.push({ x: x, z: z, y: h, s: .8 + rnd() * .7, a: rnd() * 6 });
     }
     var trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.12, .17, 1, 6), toon(PAL.trunk), list.length);
-    var c1 = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1.9, 7), toon(PAL.pine), list.length);
-    var c2 = new THREE.InstancedMesh(new THREE.ConeGeometry(.74, 1.5, 7), toon(PAL.pine2), list.length);
+    var c1 = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1.9, Y.ANIME ? 16 : 7), toon(PAL.pine), list.length);
+    var c2 = new THREE.InstancedMesh(new THREE.ConeGeometry(.74, 1.5, Y.ANIME ? 16 : 7), toon(PAL.pine2), list.length);
     placeInstances(trunk, list, function (o, t) { o.position.set(t.x, t.y + .5 * t.s, t.z); o.rotation.set(0, t.a, 0); o.scale.setScalar(t.s); });
     placeInstances(c1, list, function (o, t) { o.position.set(t.x, t.y + 1.75 * t.s, t.z); o.rotation.set(0, t.a, 0); o.scale.setScalar(t.s); });
     placeInstances(c2, list, function (o, t) { o.position.set(t.x, t.y + 2.75 * t.s, t.z); o.rotation.set(0, t.a, 0); o.scale.setScalar(t.s); });
@@ -219,7 +219,7 @@
       var px = rr * Math.cos(f), pz = -rr * Math.sin(f);
       list.push({ x: px, z: pz, y: groundH(px, pz) - .2, s: .4 + rnd() * .5 });
     }
-    var rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), toon(PAL.rock), list.length);
+    var rocks = new THREE.InstancedMesh(Y.ANIME ? new THREE.IcosahedronGeometry(1, 2) : new THREE.DodecahedronGeometry(1, 0), toon(PAL.rock), list.length);
     placeInstances(rocks, list, function (o, t) { o.position.set(t.x, t.y + t.s * .3, t.z); o.rotation.set(t.s * 3, t.x, t.z); o.scale.set(t.s * 1.2, t.s * .8, t.s); });
     rocks.castShadow = true; rocks.receiveShadow = true; scene.add(rocks); Y.outline(rocks, .035);
   }

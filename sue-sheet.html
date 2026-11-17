@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>야호산악회 — 슈갤 3D 시트</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<!-- 슈갤 3D 모델(game/sue.js)을 스티커 시트처럼 한 장으로 찍는 페이지 (2026-11-17). 각도 3 · 표정 6 · 포즈 5 -->
+<style>
+html, body { margin: 0; background: #FFF4F9; }
+canvas#sheet { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<canvas id="sheet" width="1600" height="1560"></canvas>
+<p style="text-align:center;margin:16px"><a id="save" download="sue-3d-sheet.png" style="font:20px Jua,sans-serif;color:#fff;background:#D6247F;padding:10px 24px;border-radius:999px;text-decoration:none">이미지로 저장</a></p>
+<script src="assets/vendor/three.min.js"></script>
+<script src="game/sue.js"></script>
+<script>
+(async function () {
+  'use strict';
+  try { await document.fonts.load('40px Jua'); } catch (e) {}
+  var W = 1600, H = 1560, out = document.getElementById('sheet'), g = out.getContext('2d');
+  var P = '#D6247F', INK = '#1A1A1A';
+
+  /* 바탕: 연한 핑크 + 모눈 + 테두리 */
+  g.fillStyle = '#FFF4F9'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(214,36,127,.08)'; g.lineWidth = 1;
+  for (var x = 0; x < W; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (var y = 0; y < H; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.strokeStyle = INK; g.lineWidth = 6; g.strokeRect(20, 20, W - 40, H - 40);
+
+  function title(text, x, y, size) {
+    g.font = size + 'px Jua, sans-serif'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = size * .22; g.strokeStyle = INK; g.strokeText(text, x, y);
+    g.lineWidth = size * .1; g.strokeStyle = '#fff'; g.strokeText(text, x, y);
+    var gr = g.createLinearGradient(0, y - size / 2, 0, y + size / 2); gr.addColorStop(0, '#E67CB2'); gr.addColorStop(1, P);
+    g.fillStyle = gr; g.fillText(text, x, y);
+  }
+  function label(text, cx, y) { g.font = '30px Jua, sans-serif'; g.textAlign = 'center'; g.fillStyle = INK; g.fillText(text, cx, y); g.textAlign = 'left'; }
+  function card(x, y, w, h) {
+    g.fillStyle = '#fff'; g.strokeStyle = 'rgba(26,26,26,.15)'; g.lineWidth = 2;
+    g.beginPath(); g.roundRect(x, y, w, h, 24); g.fill(); g.stroke();
+  }
+
+  g.textAlign = 'center'; title('슈갤 3D 시트', W / 2, 78, 64); g.textAlign = 'left';
+
+  /* 3D 찍기 */
+  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(2); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  var scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xffe0ee, 1.6));
+  var sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(2, 4, 3); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024); sun.shadow.camera.left = sun.shadow.camera.bottom = -2; sun.shadow.camera.right = sun.shadow.camera.top = 2;
+  scene.add(sun);
+  var shadowFloor = new THREE.Mesh(new THREE.CircleGeometry(.9, 40), new THREE.ShadowMaterial({ opacity: .18 }));
+  shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.receiveShadow = true; scene.add(shadowFloor);
+  var camera = new THREE.PerspectiveCamera(30, 1, .05, 50);
+
+  function shoot(o) {
+    var sue = YAHO_SUE.create(THREE, { poles: o.poles !== false });
+    sue.object.traverse(function (m) { if (m.isMesh && !m.userData.isOutline) m.castShadow = true; });
+    sue.object.rotation.y = o.yaw || 0;
+    scene.add(sue.object);
+    sue.play(o.anim || 'idle'); sue.setSpeed(o.speed || 0); sue.setFace(o.face || null);
+    for (var i = 0; i < (o.steps || 40); i++) sue.update(1 / 30);
+    shadowFloor.visible = !o.close;
+    renderer.setSize(o.w, o.h, false);
+    camera.aspect = o.w / o.h; camera.fov = o.fov || 30; camera.updateProjectionMatrix();
+    camera.position.set(o.cam[0], o.cam[1], o.cam[2]); camera.lookAt(o.look[0], o.look[1], o.look[2]);
+    renderer.render(scene, camera);
+    g.drawImage(renderer.domElement, o.x, o.y, o.w, o.h);
+    scene.remove(sue.object);
+  }
+
+  /* 1. 다양한 각도 */
+  title('1. 다양한 각도', 60, 160, 40);
+  var A = [['앞', 0], ['옆', -Math.PI / 2], ['뒤', Math.PI]];
+  A.forEach(function (a, i) {
+    var x = 60 + i * 250; card(x, 195, 230, 470);
+    shoot({ x: x + 5, y: 200, w: 220, h: 420, yaw: a[1], face: 'basic', cam: [0, .95, 4.6], look: [0, .88, 0], fov: 26 });
+    label(a[0], x + 115, 640);
+  });
+
+  /* 2. 표정 예시 */
+  title('2. 표정 예시', 830, 160, 40);
+  var F = [['basic', '기본'], ['happy', '행복'], ['surprise', '놀람'], ['tired', '지침'], ['yaho', '야호!'], ['wink', '윙크']];
+  F.forEach(function (f, i) {
+    var col = i % 3, row = Math.floor(i / 3), x = 830 + col * 240, y = 195 + row * 240;
+    card(x, y, 220, 225);
+    shoot({ x: x + 10, y: y + 5, w: 200, h: 180, face: f[0], cam: [0, 1.42, 2.25], look: [0, 1.4, 0], fov: 26, close: true });
+    label(f[1], x + 110, y + 202);
+  });
+
+  /* 3. 다양한 포즈 */
+  title('3. 다양한 포즈', 60, 730, 40);
+  var S = [
+    ['서 있기', { anim: 'idle', face: 'happy', yaw: .35 }],
+    ['열심히 등산', { anim: 'walk', speed: 1.2, yaw: .9, steps: 37 }],
+    ['달리기', { anim: 'run', speed: 2.6, yaw: .9, steps: 34 }],
+    ['대시', { anim: 'dash', speed: 4, yaw: .7, steps: 33, cam: [0, .95, 7.6], look: [-.15, .78, 0] }],
+    ['외치기', { anim: 'shout', yaw: .45, steps: 20 }],
+    ['정상 환호', { anim: 'cheer', yaw: .3, steps: 33 }]
+  ];
+  S.forEach(function (s, i) {
+    var x = 60 + i * 250, y = 765;
+    card(x, y, 230, 520);
+    var o = s[1]; o.x = x + 5; o.y = y + 5; o.w = 220; o.h = 460; o.cam = o.cam || [0, 1.05, 6.6]; o.look = o.look || [0, .85, 0]; o.fov = 28;
+    shoot(o);
+    label(s[0], x + 115, y + 492);
+  });
+
+  /* 4. 색 */
+  title('4. 색 (design.md 5색에서 섞음)', 60, 1345, 40);
+  var KC = YAHO_SUE.create(THREE).colors;
+  var SW = [['머리', KC.hair], ['금발', KC.blonde], ['피부', KC.skin], ['아노락', KC.pink], ['보라', KC.purple], ['스커트', KC.navy], ['레그워머', KC.warmer]].map(function (s) { return [s[0], '#' + s[1].getHexString()]; });
+  SW.forEach(function (s, i) {
+    var x = 60 + i * 210, y = 1385;
+    g.fillStyle = s[1]; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.roundRect(x, y, 70, 70, 35); g.fill(); g.stroke();
+    g.font = '26px Jua, sans-serif'; g.fillStyle = INK; g.textBaseline = 'middle'; g.fillText(s[0], x + 84, y + 35);
+  });
+  g.font = '22px Jua, sans-serif'; g.fillStyle = '#6B7280'; g.fillText('game/sue.js · 코드로 만든 1차 모델 (그림 파일 없음)', 60, 1500);
+
+  document.getElementById('save').href = out.toDataURL('image/png');
+  window.sheetDone = true;
+})();
+</script>
+</body>
+</html>
