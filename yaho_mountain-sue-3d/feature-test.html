@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>야호산악회 — 오늘 산 추천</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+/* 핵심 기능 하나(오늘 기분 → 산 3곳 추천)만 검증하는 단일 화면 세트.
+   index.html(지도 기반 전체 프로토타입)과는 별개 파일. 색·글꼴 토큰은 design.md 그대로 가져온다. */
+:root {
+  --color-primary: #D6247F;
+  --color-text: #1A1A1A;
+  --color-muted: #6B7280;
+  --color-line: #E5E7EB;
+  --color-bg: #FFF4F9;
+  --color-on-primary: #FFFFFF;
+
+  --fs-xs: 13px; --fs-sm: 15px; --fs-md: 17px; --fs-lg: 22px; --fs-xl: 28px;
+  --sp-1: 8px; --sp-2: 16px; --sp-3: 24px; --sp-4: 32px;
+  --radius: 999px;
+  --btn-h: 48px;
+
+  --light-primary: color-mix(in srgb, var(--color-primary) 60%, white);
+  --tint-primary: color-mix(in srgb, var(--color-primary) 14%, white);
+  --primary-dark: color-mix(in srgb, var(--color-primary) 72%, black);
+  --line-dark: color-mix(in srgb, var(--color-line) 72%, var(--color-muted));
+  --lip: 4px;
+
+  --font-display: 'Jua', 'Noto Sans KR', sans-serif;
+  --font-body: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font: 400 var(--fs-sm)/1.5 var(--font-body); }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+.app { max-width: 390px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; padding: var(--sp-4) var(--sp-2); }
+.screen { display: flex; flex-direction: column; flex: 1; gap: var(--sp-3); }
+
+/* 뒤로가기: 왼쪽 위 작게 (design.md 패턴) */
+.back { align-self: flex-start; height: 36px; padding-inline: 10px; display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; color: var(--color-muted); font-size: var(--fs-xs); font-weight: 700; cursor: pointer; margin: 0; }
+
+/* 제목 효과: 22·28 제목과 로고에만 (design.md) */
+.fx { position: relative; display: inline-block; isolation: isolate; margin: 0; font: 400 var(--fs-lg)/1.25 var(--font-display); letter-spacing: .03em; --si: 3px; --so: 8px; }
+.fx.xl { font-size: var(--fs-xl); --si: 4px; --so: 10px; }
+.fx::before, .fx::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; }
+.fx::before { z-index: 0; color: var(--color-text); -webkit-text-stroke: var(--so) var(--color-text); }
+.fx::after { z-index: 1; color: #fff; -webkit-text-stroke: var(--si) #fff; }
+.fx > span { position: relative; z-index: 2; background: linear-gradient(180deg, var(--light-primary), var(--color-primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.logo { width: 56px; height: 56px; border-radius: 22%; border: 3px solid var(--color-text); object-fit: cover; background: #fff; }
+.promise { margin: 0; font-size: var(--fs-md); font-weight: 600; line-height: 1.45; }
+.sub { margin: 0; color: var(--color-muted); }
+
+/* 버튼: primary 1개 아래 고정, secondary 선택지 */
+.btn { height: var(--btn-h); width: 100%; display: flex; align-items: center; justify-content: center; border-radius: var(--radius); font-size: var(--fs-md); font-weight: 700; cursor: pointer; border: 0; margin-bottom: var(--lip); }
+.btn-primary { background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 var(--lip) 0 var(--primary-dark); }
+.btn-primary:active { transform: translateY(var(--lip)); box-shadow: none; }
+.cta { margin-top: auto; padding-top: var(--sp-2); }
+
+.q { margin: 0; }
+.options { display: grid; gap: var(--sp-1); list-style: none; margin: 0; padding: 0; }
+.option { width: 100%; text-align: left; background: #fff; border: 2px solid var(--color-line); border-radius: 18px; box-shadow: 0 var(--lip) 0 var(--line-dark); padding: 14px 16px; margin-bottom: var(--lip); cursor: pointer; display: grid; gap: 2px; }
+.option b { font-size: var(--fs-md); }
+.option span { color: var(--color-muted); font-size: var(--fs-xs); }
+.option:active { transform: translateY(var(--lip)); box-shadow: none; }
+
+.result-lead { margin: 0; }
+.cards { display: grid; gap: var(--sp-1); list-style: none; margin: 0; padding: 0; }
+.card { background: #fff; border: 2px solid var(--color-line); border-radius: 18px; box-shadow: 0 var(--lip) 0 var(--line-dark); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); }
+.card .name { font-size: var(--fs-md); font-weight: 700; }
+.card .peak { margin: 2px 0 0; color: var(--color-muted); font-size: var(--fs-xs); }
+.card .h { font-size: var(--fs-md); font-weight: 700; color: var(--color-primary); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 1. 한 줄 약속 -->
+  <section class="screen" data-screen="promise">
+    <img class="logo" src="assets/icon.png" alt="야호산악회 로고">
+    <h1 class="fx xl" data-text="야호산악회"><span>야호산악회</span></h1>
+    <p class="promise">오늘 쌓인 말, 산 정상까지 같이 올라가서 "야호"로 풀고 내려와요✨</p>
+    <p class="sub">기분 하나만 골라주시면 언니가 딱 맞는 산 3곳을 골라드려요~</p>
+    <div class="cta">
+      <button class="btn btn-primary" type="button" id="go-input">오늘 기분 골라볼까요~</button>
+    </div>
+  </section>
+
+  <!-- 2. 기능 입력 (버튼·선택지만) -->
+  <section class="screen" data-screen="input" hidden>
+    <button class="back" type="button" id="back-to-promise">← 처음으로</button>
+    <h2 class="fx" data-text="오늘 기분이 어때요?"><span>오늘 기분이 어때요?</span></h2>
+    <ul class="options" id="mood-list"></ul>
+  </section>
+
+  <!-- 3. 결과 화면 -->
+  <section class="screen" data-screen="result" hidden>
+    <button class="back" type="button" id="back-to-input">← 다시 고르기</button>
+    <h2 class="fx" data-text="언니가 고른 산이에요~"><span>언니가 고른 산이에요~</span></h2>
+    <p class="result-lead" id="result-lead"></p>
+    <ul class="cards" id="result-cards"></ul>
+    <div class="cta">
+      <!-- "더 써보기": 실제로 다시 입력 화면으로 돌아가는, 지금 바로 되는 기능만 버튼으로 만든다 -->
+      <button class="btn btn-primary" type="button" id="go-again">다른 기분으로 또 골라볼까요~</button>
+    </div>
+  </section>
+
+</div>
+<script>
+(function () {
+  'use strict';
+
+  /* brand.md 산 목록 10곳 그대로. 이름·최고봉·높이 외에는 지어내지 않는다 */
+  var MTS = {
+    gwanak:  { name: '관악산', peak: '연주대', h: 632 },
+    bukhan:  { name: '북한산', peak: '백운대', h: 836 },
+    inwang:  { name: '인왕산', peak: '정상',   h: 338 },
+    seorak:  { name: '설악산', peak: '대청봉', h: 1708 },
+    songni:  { name: '속리산', peak: '천왕봉', h: 1058 },
+    gyeryong:{ name: '계룡산', peak: '천황봉', h: 845 },
+    deogyu:  { name: '덕유산', peak: '향적봉', h: 1614 },
+    juwang:  { name: '주왕산', peak: '주봉',   h: 721 },
+    jiri:    { name: '지리산', peak: '천왕봉', h: 1915 },
+    halla:   { name: '한라산', peak: '백록담', h: 1947 }
+  };
+
+  /* 기분 → 산 3곳(팀이 정한 고정 매칭). 결과는 항상 이 안에서만 고른다 */
+  var MOODS = [
+    { id: 'stuffy', label: '완전 답답해요',   hint: '꽉 막힌 느낌, 확 트인 정상이 필요해요', lead: '소레나~ 그럴 땐 높이 올라야 속이 뻥 뚫리죠. 완전 추천이에요✨', mts: ['seorak', 'jiri', 'halla'] },
+    { id: 'angry',  label: '화가 나요',       hint: '바위 길 쿵쿵 밟으면서 털어버리고 싶어요', lead: '그 마음 알죠~ 걸을 때마다 쿵쿵 밟기 좋은 산으로 골라봤어요', mts: ['bukhan', 'gwanak', 'gyeryong'] },
+    { id: 'tired',  label: '그냥 지쳤어요',   hint: '짧고 가볍게 다녀오고 싶어요', lead: '오늘은 무리 안 해도 돼요~ 짧고 가볍게 다녀올 수 있는 산이에요', mts: ['inwang', 'juwang', 'songni'] },
+    { id: 'messy',  label: '머리가 복잡해요', hint: '천천히 걸으면서 생각을 정리하고 싶어요', lead: '완만한 길 천천히 걸으면서 정리해볼까요~', mts: ['deogyu', 'songni', 'juwang'] }
+  ];
+
+  var screens = document.querySelectorAll('.screen');
+  function go(name) {
+    screens.forEach(function (s) { s.hidden = s.dataset.screen !== name; });
+  }
+
+  var moodList = document.getElementById('mood-list');
+  moodList.innerHTML = MOODS.map(function (m) {
+    return '<li><button class="option" type="button" data-mood="' + m.id + '"><b>' + m.label + '</b><span>' + m.hint + '</span></button></li>';
+  }).join('');
+
+  function fmt(n) { return n.toLocaleString('ko-KR') + 'm'; }
+
+  moodList.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-mood]');
+    if (!btn) return;
+    var mood = MOODS.find(function (m) { return m.id === btn.dataset.mood; });
+    document.getElementById('result-lead').textContent = mood.lead;
+    document.getElementById('result-cards').innerHTML = mood.mts.map(function (id) {
+      var mt = MTS[id];
+      return '<li class="card"><div><div class="name">' + mt.name + '</div><p class="peak">' + mt.peak + '</p></div><div class="h">' + fmt(mt.h) + '</div></li>';
+    }).join('');
+    go('result');
+  });
+
+  document.getElementById('go-input').addEventListener('click', function () { go('input'); });
+  document.getElementById('back-to-promise').addEventListener('click', function () { go('promise'); });
+  document.getElementById('back-to-input').addEventListener('click', function () { go('input'); });
+  document.getElementById('go-again').addEventListener('click', function () { go('input'); });
+})();
+</script>
+</body>
+</html>

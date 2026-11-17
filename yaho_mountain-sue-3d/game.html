@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>야호산악회 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700&family=Dela+Gothic+One&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="icon" href="assets/icon.png">
+<!--
+  3D 게임 틀 (2026-11-04). index.html 산 확인의 "올라가볼까요~" → game.html?mt=<산 id>
+  읽는 순서: three.min.js → game/common.js(틀·마네킹·장면 바꾸기) → game/climb.js(등반) → game/summit.js(전망데크, 다른 세션이 만듦)
+  서버 없이 파일로 열리게 모듈 대신 일반 script. 화면 규칙은 docs/design.md, 문구는 docs/brand.md
+-->
+<style>
+:root {
+  --color-primary: #D6247F;
+  --color-text: #1A1A1A;
+  --color-muted: #6B7280;
+  --color-line: #E5E7EB;
+  --color-bg: #FFF4F9;
+  --color-success: #2E8B57;
+  --color-warning: #D99A1E;
+  --color-danger: #C0392B;
+  --color-info: #3B9AE1;
+  --color-on-primary: #FFFFFF;
+
+  --fs-xs: 13px; --fs-sm: 15px; --fs-md: 17px; --fs-lg: 22px; --fs-xl: 28px;
+  --sp-1: 8px; --sp-2: 16px; --sp-3: 24px; --sp-4: 32px;
+  --radius: 999px;
+  --btn-h: 48px;
+
+  --light-primary: color-mix(in srgb, var(--color-primary) 60%, white);
+  --tint-primary: color-mix(in srgb, var(--color-primary) 14%, white);
+  --primary-dark: color-mix(in srgb, var(--color-primary) 72%, black);
+  --line-dark: color-mix(in srgb, var(--color-line) 72%, var(--color-muted));
+  --glass: color-mix(in srgb, var(--color-bg) 84%, transparent);
+  --lip: 4px;
+
+  --font-display: 'Jua', 'Noto Sans KR', sans-serif;
+  --font-body: 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif;
+  --font-sticker: 'Dela Gothic One', 'Jua', sans-serif;
+
+  /* 휴대폰 한 대 크기 (PC에서는 화면 가운데에 이 크기로) — index.html과 같은 식(바꿀 때 두 파일을 같이 바꾼다) */
+  --phone-w: min(100vw, 430px, calc((100dvh - 64px) * 9 / 19.5));
+  /* 휴대폰 둘레 배경: 3D 장면 하늘(common.js PAL.skyTop·skyMid·skyLow)과 같은 섞기. 캔버스를 두 번 그리지 않는 가벼운 방법 */
+  --sky-top: color-mix(in srgb, var(--color-info) 55%, white);
+  --sky-mid: color-mix(in srgb, color-mix(in srgb, var(--color-info) 55%, var(--color-primary)) 32%, white);
+  --sky-low: color-mix(in srgb, var(--color-primary) 20%, white);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+/* 둘레 배경 색: 등반은 하늘 그대로, 정상 데크(body[data-scene=summit], common.js swap)는 실제로 보이는 정상 하늘(낮은 쪽·안개가 섞여 회색빛)에 맞춤. 바뀔 때 0.3초 */
+@property --frame-top { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --frame-mid { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --frame-low { syntax: '<color>'; inherits: true; initial-value: transparent; }
+body { --frame-top: var(--sky-top); --frame-mid: var(--sky-mid); --frame-low: var(--sky-low); }
+body[data-scene="summit"] {
+  --frame-top: color-mix(in srgb, color-mix(in srgb, var(--sky-mid) 75%, var(--sky-top)) 75%, white);
+  --frame-mid: color-mix(in srgb, var(--sky-mid) 70%, white);
+  --frame-low: color-mix(in srgb, color-mix(in srgb, var(--sky-mid) 50%, var(--sky-low)) 70%, white);
+}
+@media (prefers-reduced-motion: no-preference) { body { transition: --frame-top .3s, --frame-mid .3s, --frame-low .3s; } }
+body { min-height: 100dvh; background: linear-gradient(180deg, var(--frame-top), var(--frame-mid) 45%, var(--frame-low) 75%) fixed var(--frame-low); color: var(--color-text); font: 400 var(--fs-sm)/1.5 var(--font-body); -webkit-tap-highlight-color: transparent; display: grid; justify-items: center; align-content: center; overflow-x: hidden; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--color-info); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* 휴대폰 화면(게임 화면). 이 안에만 게임 UI를 둔다 */
+.stage { position: relative; width: var(--phone-w); height: calc(var(--phone-w) * 19.5 / 9); overflow: hidden; background: var(--color-bg); border-radius: 36px; box-shadow: 0 0 0 8px var(--color-text), 0 18px 40px color-mix(in srgb, var(--color-text) 25%, transparent); isolation: isolate; }
+@media (max-width: 520px) {
+  body { align-content: start; background: var(--color-bg); }
+  .stage { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+}
+#world { position: absolute; inset: 0; }
+#world canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+
+/* 출처 줄: 휴대폰(게임 화면) 밖 아래. 넓은 화면에서는 아래 여백에 띄워서 휴대폰 자리를 밀지 않는다 */
+.credit { position: fixed; left: 0; right: 0; bottom: 4px; margin: 0 auto; width: var(--phone-w); padding-inline: var(--sp-2); font-size: var(--fs-xs); line-height: 1.4; color: var(--color-muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 520px) { .credit { position: static; width: 100vw; margin: 0; padding-block: var(--sp-2); white-space: normal; } }
+
+/* 제목 효과 (22·28 제목에만) — index.html과 같은 모양 */
+.fx { position: relative; display: inline-block; isolation: isolate; margin: 0; font: 400 var(--fs-lg)/1.25 var(--font-display); letter-spacing: .03em; --si: 3px; --so: 8px; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--color-text) 25%, transparent)); }
+.fx.xl { font-size: var(--fs-xl); --si: 4px; --so: 10px; }
+.fx::before, .fx::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; }
+.fx::before { z-index: 0; color: var(--color-text); -webkit-text-stroke: var(--so) var(--color-text); }
+.fx::after { z-index: 1; color: #fff; -webkit-text-stroke: var(--si) #fff; }
+.fx > span { position: relative; z-index: 2; background: linear-gradient(180deg, var(--light-primary), var(--color-primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* 공통 유리 카드 · 위쪽 줄 */
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 2px solid var(--color-line); box-shadow: 0 var(--lip) 0 var(--line-dark); }
+.top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + var(--sp-2)); left: var(--sp-2); right: var(--sp-2); display: flex; align-items: flex-start; gap: var(--sp-1); pointer-events: none; z-index: 3; }
+.top > * { pointer-events: auto; }
+#top-slot { display: flex; align-items: flex-start; gap: var(--sp-1); flex: 1; min-width: 0; pointer-events: none; }
+#top-slot > * { pointer-events: auto; }
+.back-btn { display: inline-flex; align-items: center; height: 40px; padding-inline: 12px 14px; border-radius: var(--radius); font-size: var(--fs-xs); font-weight: 600; color: var(--color-text); text-decoration: none; white-space: nowrap; flex: none; }
+.back-btn:active { transform: translateY(var(--lip)); box-shadow: none; }
+
+/* 장면이 채우는 자리 (장면이 바뀌면 비워진다) */
+#scene-ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#scene-ui > * { pointer-events: auto; }
+#labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+
+/* 구름 전환 (0.8초: 0.4초 덮고 0.4초 걷힘) */
+.clouds { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.clouds i { position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff 0 55%, var(--color-bg) 70%, color-mix(in srgb, var(--color-bg) 0%, transparent) 72%); transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .4s; opacity: 0; }
+.clouds i:nth-child(1) { left: -45%; top: -10%; transform: translate(-60%, 0) scale(.6); }
+.clouds i:nth-child(2) { right: -45%; top: 8%; transform: translate(60%, 0) scale(.6); }
+.clouds i:nth-child(3) { left: -35%; top: 42%; transform: translate(-60%, 0) scale(.6); }
+.clouds i:nth-child(4) { right: -40%; top: 58%; transform: translate(60%, 0) scale(.6); }
+.clouds i:nth-child(5) { left: 5%; top: 28%; width: 95%; transform: translate(0, 80%) scale(.4); }
+.clouds i:nth-child(6) { left: -20%; bottom: -30%; width: 140%; transform: translate(0, 60%) scale(.6); }
+.clouds.cover { pointer-events: auto; }
+.clouds.cover i { opacity: 1; transform: none; }
+.clouds.cover i:nth-child(5) { transform: scale(1.6); }
+
+.loading { position: absolute; inset: 0; display: grid; place-items: center; z-index: 7; background: var(--color-bg); font: 400 var(--fs-md)/1.4 var(--font-display); }
+.notice { position: absolute; left: var(--sp-2); right: var(--sp-2); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--sp-4)); z-index: 6; border-radius: 24px; padding: var(--sp-2); text-align: center; font: 400 var(--fs-md)/1.4 var(--font-display); }
+.noscene { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--sp-3); text-align: center; z-index: 9; background: var(--color-bg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .clouds i { transition: opacity .4s; transform: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div id="world" aria-hidden="true"></div>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="scene-ui"></div>
+  <header class="top">
+    <a class="back-btn glass" id="back" href="index.html">← 산 확인</a>
+    <div id="top-slot"></div>
+  </header>
+  <div class="notice glass" id="notice" role="status" hidden></div>
+  <div class="loading" id="loading">산 올라가는 중~ 슝슝✨</div>
+  <div class="clouds" id="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="noscene" id="noscene" hidden><p>앗, 이 브라우저에서는 3D 산이 안 열려요~ 다이조부예요! 크롬이나 엣지로 다시 열어볼까요?</p></div>
+</main>
+<p class="credit" id="credit" hidden></p>
+
+<script src="assets/vendor/three.min.js"></script>
+<script src="game/sue.js"></script>
+<script src="game/common.js"></script>
+<script src="game/climb.js"></script>
+<script src="game/summit.js" onerror="this.remove()"></script>
+<script>
+  /* 모든 장면 파일을 읽은 뒤 시작 (summit.js가 없어도 등반은 열린다) */
+  window.addEventListener('load', function () { if (window.YAHO) YAHO.start('climb'); });
+</script>
+</body>
+</html>

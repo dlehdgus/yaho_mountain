@@ -1,0 +1,443 @@
+/* game/common.js — 3D 틀 (2026-11-04)
+ * window.YAHO 를 만든다. 약속(docs/3d-game-plan.md "3D 틀")
+ *   YAHO.MTS            산 10곳 데이터
+ *   YAHO.toon(color)    툰(만화) 재질 · YAHO.outline(mesh, 두께) 검정 외곽선 · YAHO.C 색
+ *   YAHO.createPlayer() → { object, setSpeed(m_per_s), play('idle'|'walk'|'run'|'dash'|'shout'|'cheer'), update(dt) }
+ *   YAHO.register(name, scene)  scene = { enter(ctx), exit(), frame(dt), resize?(w, h) }
+ *   YAHO.goScene(name)  구름 전환(0.8초)으로 덮고 → 앞 장면 exit() → 다음 장면 enter() → 구름 걷힘
+ * ctx = { THREE, renderer, camera, mtId, player, ui }
+ *   - 장면마다 자기 new THREE.Scene()을 만들고 frame(dt)에서 ctx.renderer.render(내 장면, ctx.camera)를 부른다
+ *   - player는 장면끼리 같이 쓴다. 장면에 add 하고 exit()에서 remove만 한다(지우지 않는다)
+ *   - enter()가 Promise를 돌려주면 다 될 때까지 구름(첫 화면은 로딩 문구)이 덮고 기다린다
+ *   - ui = { stage, layer, top, labels, size(), project(v3), setCredit(text), say? 없음 }
+ *       layer: 장면 HUD를 넣는 칸, top: 위쪽 뒤로가기 옆 칸, labels: 머리 위 이름표 칸. exit() 뒤에 틀이 비운다
+ *   - YAHO.state = { mtId, climbMs } 장면끼리 넘겨줄 값
+ * 색은 design.md 5색 + 시맨틱 색에서만 섞어 만든다(새 HEX 없음)
+ */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (typeof THREE === 'undefined' || !window.WebGLRenderingContext) { fail(); return; }
+  function fail() { var l = $('loading'); if (l) l.hidden = true; var n = $('noscene'); if (n) n.hidden = false; }
+
+  /* ---------- 산 데이터 (index.html의 MTS와 같은 10곳, 높이는 최고봉) ---------- */
+  var MTS = {
+    inwang:   { name: '인왕산', h: 338,  peak: '정상',   loc: '서울 종로구·서대문구', type: 'rocky' },
+    gwanak:   { name: '관악산', h: 632,  peak: '연주대', loc: '서울 관악구',          type: 'rocky' },
+    juwang:   { name: '주왕산', h: 721,  peak: '주봉',   loc: '경북 청송',            type: 'rocky' },
+    bukhan:   { name: '북한산', h: 836,  peak: '백운대', loc: '서울 강북구·경기 고양', type: 'jagged' },
+    gyeryong: { name: '계룡산', h: 845,  peak: '천황봉', loc: '충남 공주·계룡',       type: 'jagged' },
+    songni:   { name: '속리산', h: 1058, peak: '천왕봉', loc: '충북 보은',            type: 'rocky' },
+    deogyu:   { name: '덕유산', h: 1614, peak: '향적봉', loc: '전북 무주',            type: 'round' },
+    seorak:   { name: '설악산', h: 1708, peak: '대청봉', loc: '강원 속초·인제·양양',   type: 'jagged' },
+    jiri:     { name: '지리산', h: 1915, peak: '천왕봉', loc: '경남 산청·함양·하동',   type: 'round' },
+    halla:    { name: '한라산', h: 1947, peak: '백록담', loc: '제주',                 type: 'dome' }
+  };
+
+  /* ---------- 색 ---------- */
+  var C = {
+    primary: new THREE.Color('#D6247F'), text: new THREE.Color('#1A1A1A'), muted: new THREE.Color('#6B7280'),
+    line: new THREE.Color('#E5E7EB'), bg: new THREE.Color('#FFF4F9'), success: new THREE.Color('#2E8B57'),
+    warning: new THREE.Color('#D99A1E'), danger: new THREE.Color('#C0392B'), info: new THREE.Color('#3B9AE1'), white: new THREE.Color('#FFFFFF')
+  };
+  function mix(a, b, t) { return a.clone().lerp(b, t); }
+  var PAL = {
+    skyTop: mix(C.white, C.info, .55),
+    skyMid: mix(C.white, mix(C.primary, C.info, .55), .32),
+    skyLow: mix(C.white, C.primary, .2),
+    grass: mix(C.success, C.warning, .18),
+    grassDark: mix(C.success, C.text, .35),
+    grassLight: mix(mix(C.success, C.warning, .35), C.white, .25),
+    pine: mix(C.success, C.text, .25),
+    pine2: mix(mix(C.success, C.info, .2), C.text, .1),
+    trunk: mix(C.warning, C.text, .62),
+    dirt: mix(mix(C.warning, C.text, .38), C.white, .18),
+    rock: mix(C.muted, C.white, .35),
+    rockDark: mix(C.muted, C.text, .2),
+    far: mix(mix(C.info, C.primary, .25), C.white, .45),
+    gold: mix(C.warning, C.white, .15),
+    dummy: mix(C.muted, C.white, .5),       /* 마네킹 회색 */
+    dummyDark: mix(C.muted, C.white, .2)
+  };
+  /* 셀 애니풍 (2026-11-17, forest-test.html에서 고른 그림체): 밝은 파스텔, 그늘은 보라빛, 외곽선은 자두색 */
+  function H(h, s, l) { return new THREE.Color().setHSL(h, s, l); }
+  var ANIME = true;
+  if (ANIME) {
+    PAL.skyTop = H(.57, .75, .68); PAL.skyMid = H(.75, .55, .86); PAL.skyLow = H(.9, .7, .92);
+    PAL.grass = H(.25, .6, .58); PAL.grassDark = H(.3, .5, .44); PAL.grassLight = H(.2, .75, .7);
+    PAL.pine = H(.42, .45, .5); PAL.pine2 = H(.45, .45, .4);
+    PAL.leaf = H(.27, .62, .55); PAL.leafDeep = H(.33, .5, .42); PAL.lime = H(.2, .8, .66);
+    PAL.trunk = H(.06, .48, .46); PAL.dirt = H(.07, .7, .8);
+    PAL.rock = H(.75, .2, .76); PAL.rockDark = H(.75, .18, .6); PAL.far = H(.68, .4, .82);
+  }
+  var INK = ANIME ? mix(mix(C.primary, C.text, .72), C.info, .08) : C.text;
+  /* 애니 빛: 하늘빛·바닥빛을 라벤더로 해서 그늘이 보라빛으로 진다 */
+  function lights() {
+    return ANIME ? [new THREE.HemisphereLight(H(.7, .55, .82), H(.8, .35, .72), 1.45), new THREE.DirectionalLight(mix(C.white, C.warning, .12), 1.6)]
+      : [new THREE.HemisphereLight(mix(C.white, C.info, .25), mix(C.success, C.white, .3), 1.15), new THREE.DirectionalLight(mix(C.white, C.warning, .12), 2.1)];
+  }
+
+  /* ---------- 기기 성능 ---------- */
+  var q = new URLSearchParams(location.search);
+  var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && innerWidth < 900);
+  /* 오래된 폰: 메모리 2GB 이하 또는 코어 4개 이하인 휴대폰. ?quality=low 로 강제 */
+  var low = q.get('quality') === 'low' || (q.get('quality') !== 'high' && mobile && ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)));
+
+  /* ---------- 작은 도구 ---------- */
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function smooth(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+  function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+
+  /* 툰 재질: 애니는 2단(밝은 면 · 그늘), 아니면 3단 명암 */
+  var toonRamp = (function () {
+    var t = ANIME ? new THREE.DataTexture(new Uint8Array([120, 255]), 2, 1, THREE.RedFormat) : new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat);
+    t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; t.userData.shared = true; return t;
+  })();
+  function toon(color, extra) { var o = { color: color, gradientMap: toonRamp }; if (extra) for (var k in extra) o[k] = extra[k]; return new THREE.MeshToonMaterial(o); }
+
+  /* 검정 외곽선: 법선 방향으로 부풀린 뒷면을 검정으로. 두께마다 재질 하나를 같이 쓴다 */
+  var outlineCache = {};
+  function outlineMaterial(thick) {
+    var key = thick.toFixed(4);
+    if (outlineCache[key]) return outlineCache[key];
+    var m = new THREE.ShaderMaterial({
+      side: THREE.BackSide, fog: true,
+      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { thick: { value: thick }, ink: { value: INK } }]),
+      vertexShader: [
+        'uniform float thick;',
+        '#include <common>', '#include <fog_pars_vertex>',
+        'void main(){',
+        '  vec4 p = vec4(position + normal * thick, 1.0);',
+        '  #ifdef USE_INSTANCING', '  p = instanceMatrix * p;', '  #endif',
+        '  vec4 mvPosition = modelViewMatrix * p;',
+        '  gl_Position = projectionMatrix * mvPosition;',
+        '  #include <fog_vertex>',
+        '}'].join('\n'),
+      fragmentShader: ['uniform vec3 ink;', '#include <common>', '#include <fog_pars_fragment>',
+        'void main(){ gl_FragColor = vec4(ink, 1.0);', '  #include <colorspace_fragment>', '  #include <fog_fragment>', '}'].join('\n')
+    });
+    m.userData.shared = true;
+    return (outlineCache[key] = m);
+  }
+  /* mesh에 외곽선을 자식으로 붙이고 돌려준다. 인스턴스 메시는 위치를 다 넣은 뒤에 부른다 */
+  function outline(mesh, thick) {
+    var mat = outlineMaterial(thick == null ? .03 : thick), o;
+    if (mesh.isInstancedMesh) {
+      o = new THREE.InstancedMesh(mesh.geometry, mat, mesh.count);
+      o.instanceMatrix = mesh.instanceMatrix;
+      if (mesh.boundingSphere) o.boundingSphere = mesh.boundingSphere;
+    } else o = new THREE.Mesh(mesh.geometry, mat);
+    o.castShadow = false; o.receiveShadow = false;
+    o.userData.isOutline = true;
+    mesh.add(o);
+    return o;
+  }
+
+  /* 상자 모서리 둥글게 (꼭짓점을 구 쪽으로 당김) */
+  function roundBox(geo, r) {
+    geo.computeBoundingBox();
+    var b = geo.boundingBox, p = geo.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3();
+    var hx = (b.max.x - b.min.x) / 2 - r, hy = (b.max.y - b.min.y) / 2 - r, hz = (b.max.z - b.min.z) / 2 - r;
+    for (var i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      c.set(Math.max(-hx, Math.min(hx, v.x)), Math.max(-hy, Math.min(hy, v.y)), Math.max(-hz, Math.min(hz, v.z)));
+      d.copy(v).sub(c); if (d.lengthSq() > 0) d.setLength(r);
+      p.setXYZ(i, c.x + d.x, c.y + d.y, c.z + d.z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  /* 글자 그림 (표지판·정상석) */
+  function textTexture(lines, w, h, vertical) {
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#' + (vertical ? PAL.rock : mix(C.warning, C.white, .7)).getHexString(); g.fillRect(0, 0, w, h);
+    g.fillStyle = '#' + C.text.getHexString(); g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (vertical) {
+      var name = lines[0], size = Math.min(78, (h * .62) / name.length);
+      g.font = size + 'px Jua, "Noto Sans KR", sans-serif';
+      for (var i = 0; i < name.length; i++) g.fillText(name[i], w / 2, h * .1 + size * .6 + i * size * 1.05);
+      g.font = '600 26px Pretendard, "Noto Sans KR", sans-serif';
+      g.fillText(lines[1], w / 2, h * .86);
+    } else {
+      g.font = Math.round(h * .5) + 'px Jua, "Noto Sans KR", sans-serif';
+      g.fillText(lines[0], w / 2, h / 2 + 2);
+    }
+    var t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
+
+  /* 하늘: 핑크 → 보라 → 하늘색 그라데이션 돔. 매 프레임 sky.position = camera.position */
+  function makeSky() {
+    var sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { top: { value: PAL.skyTop }, mid: { value: PAL.skyMid }, low: { value: PAL.skyLow } },
+      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying vec3 vP; void main(){ float h = clamp(vP.y, 0.0, 1.0); vec3 c = mix(low, mid, smoothstep(0.0, 0.18, h)); c = mix(c, top, smoothstep(0.15, 0.6, h)); gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}'
+    }));
+    sky.renderOrder = -1; sky.frustumCulled = false;
+    return sky;
+  }
+
+  /* 장면 하나를 통째로 지운다 (같이 쓰는 재질·텍스처·플레이어는 남김) */
+  function disposeObject(root, keep) {
+    root.traverse(function (o) {
+      if (keep && isInside(o, keep)) return;
+      if (o.geometry && !(o.userData && o.userData.isOutline)) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (mt) {
+        if (mt.userData && mt.userData.shared) return;
+        ['map', 'gradientMap'].forEach(function (k) { if (mt[k] && !(mt[k].userData && mt[k].userData.shared)) mt[k].dispose(); });
+        mt.dispose();
+      });
+      if (o.isInstancedMesh && o.dispose && !(o.userData && o.userData.isOutline)) o.dispose();
+    });
+  }
+  function isInside(o, keep) { for (var p = o; p; p = p.parent) if (p === keep) return true; return false; }
+
+  /* ---------- 마네킹 캐릭터 ----------
+   * 둥근 도형 인형(회색 + 핑크 포인트, 검정 외곽선). 발바닥이 원점, 앞이 +Z, 키 1.6
+   * opt: { body, accent, scale }  (가짜 등산객은 accent 색만 바꿔 쓴다)
+   *
+   * ▼ 나중에 .glb 모델로 바꿔 끼우는 자리
+   *   팀원이 준 모델(docs/3d-game-plan.md 2-1 요청서)이 오면 이 함수 안만 바꾼다. 바깥 모양
+   *   { object, setSpeed, play, update } 은 그대로 둔다.
+   *   - 불러오기: three r160에는 일반 script용 GLTFLoader가 없다 → 모듈 없이 쓰려면 GLTFLoader를
+   *     일반 script로 묶은 파일(assets/vendor/GLTFLoader.js)을 따로 넣어야 한다
+   *   - object = gltf.scene, mixer = new THREE.AnimationMixer(object)
+   *   - play(name): THREE.AnimationClip.findByName(gltf.animations, name) → action.crossFadeTo(0.25초)
+   *   - setSpeed(v): walk·run 액션의 timeScale = v / (모델 걸음 속도)
+   *   - play('dash'): 모델에 dash 클립이 없으면 run 클립을 대신 틀고 timeScale을 1.4배로 (만화 달리기 느낌)
+   *       var clip = findByName(anims, 'dash') || findByName(anims, 'run'), fast = clip.name === 'dash' ? 1 : 1.4
+   *   - update(dt): mixer.update(dt)
+   *   - 외곽선: object.traverse로 Mesh마다 outline(mesh) (뼈대 메시는 외곽선 재질에 skinning 필요)
+   */
+  function createPlayer(opt) {
+    /* 내 캐릭터 = 슈갤 3D (game/sue.js). 가짜 등산객(opt 있음)은 마네킹 그대로 */
+    if (!opt && window.YAHO_SUE) return window.YAHO_SUE.create(THREE, { style: ANIME ? 'anime' : 'toon', poles: true });
+    opt = opt || {};
+    var bodyC = opt.body || PAL.dummy, accC = opt.accent || C.primary;
+    var root = new THREE.Group();
+    var rig = new THREE.Group(); root.add(rig);           /* 들썩임·기울기 */
+    var M = { body: toon(bodyC), joint: toon(PAL.dummyDark), acc: toon(accC), ink: toon(C.text) };
+    var TH = .022;
+
+    function part(parent, geo, mat, x, y, z, line) {
+      var m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0);
+      m.castShadow = true; parent.add(m);
+      if (line !== false) outline(m, TH);
+      return m;
+    }
+    /* 다리: 엉덩이에서 흔들고 무릎에서 굽힌다 */
+    function leg(side) {
+      var hip = new THREE.Group(); hip.position.set(side * .11, .5, 0); rig.add(hip);
+      part(hip, new THREE.CapsuleGeometry(.075, .14, 4, 10), M.body, 0, -.11, 0);
+      var knee = new THREE.Group(); knee.position.y = -.24; hip.add(knee);
+      part(knee, new THREE.CapsuleGeometry(.068, .12, 4, 10), M.body, 0, -.1, 0);
+      part(knee, roundBox(new THREE.BoxGeometry(.15, .1, .24, 2, 2, 2), .045), M.acc, 0, -.21, .035);   /* 핑크 신발 */
+      hip.userData.knee = knee;
+      return hip;
+    }
+    var legL = leg(-1), legR = leg(1);
+    /* 몸통 */
+    var torso = part(rig, new THREE.CapsuleGeometry(.2, .2, 6, 14), M.body, 0, .74, 0);
+    torso.scale.set(1, 1, .82);
+    part(rig, new THREE.CylinderGeometry(.205, .205, .06, 18), M.acc, 0, .6, 0, false);                 /* 핑크 허리띠 */
+    part(rig, roundBox(new THREE.BoxGeometry(.28, .3, .13, 2, 2, 2), .06), M.acc, 0, .78, -.19);         /* 핑크 배낭 */
+    /* 팔: 어깨에서 흔들고 팔꿈치에서 굽힌다 */
+    function arm(side) {
+      var sh = new THREE.Group(); sh.position.set(side * .25, .9, 0); rig.add(sh);
+      part(sh, new THREE.CapsuleGeometry(.055, .1, 4, 10), M.body, 0, -.08, 0);
+      var el = new THREE.Group(); el.position.y = -.17; sh.add(el);
+      part(el, new THREE.CapsuleGeometry(.05, .09, 4, 10), M.body, 0, -.07, 0);
+      part(el, new THREE.SphereGeometry(.06, 12, 8), M.joint, 0, -.17, 0);                               /* 손 */
+      sh.userData.elbow = el; sh.userData.side = side;
+      return sh;
+    }
+    var armL = arm(-1), armR = arm(1);
+    /* 머리 (치비라 크게) + 앞을 알 수 있게 눈·핑크 똥머리 */
+    var neck = new THREE.Group(); neck.position.y = 1.02; rig.add(neck);
+    var head = new THREE.Group(); head.position.y = .27; neck.add(head);
+    part(head, new THREE.SphereGeometry(.3, 24, 18), M.body, 0, 0, 0);
+    part(head, new THREE.SphereGeometry(.1, 14, 10), M.acc, -.2, .22, -.05);
+    part(head, new THREE.SphereGeometry(.1, 14, 10), M.acc, .2, .22, -.05);
+    var eyeG = new THREE.SphereGeometry(.034, 10, 8);
+    var eL = part(head, eyeG, M.ink, -.1, 0, .275, false); eL.scale.set(1, 1.4, .6);
+    var eR = part(head, eyeG, M.ink, .1, 0, .275, false); eR.scale.set(1, 1.4, .6);
+    var cheekM = new THREE.MeshBasicMaterial({ color: mix(accC, C.white, .4), transparent: true, opacity: .85 });
+    var chG = new THREE.CircleGeometry(.042, 12);
+    part(head, chG, cheekM, -.17, -.08, .245, false).rotation.y = -.55;
+    part(head, chG, cheekM, .17, -.08, .245, false).rotation.y = .55;
+    root.scale.setScalar(opt.scale || 1);
+
+    /* 자세 값 (지금 → 목표로 부드럽게) */
+    /* armBack: 대시 때 팔을 뒤로 쭉 젖힘 (만화 달리기) */
+    var P = { stride: 0, lean: 0, bob: 0, armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 0 };
+    var GOAL = {
+      idle:  { stride: 0,    lean: .02, bob: 0,   armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 0 },
+      walk:  { stride: .6,   lean: .08, bob: .05, armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 0 },
+      run:   { stride: 1,    lean: .32, bob: .11, armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 0 },
+      dash:  { stride: 1.25, lean: .58, bob: .07, armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 1 },
+      shout: { stride: 0,    lean: -.1, bob: 0,   armUp: 0, mouth: 1, wave: 0, jump: 0, armBack: 0 },
+      cheer: { stride: 0,    lean: 0,   bob: 0,   armUp: 1, mouth: 0, wave: 1, jump: 1, armBack: 0 }
+    };
+    var state = 'idle', prevState = 'idle', speed = 0, phase = Math.random() * 6, t = 0, shoutT = 0;
+    var SHOUT_TIME = 1.8;   /* shout는 1.8초 뒤 앞 동작으로 돌아간다 (다시 부르면 처음부터) */
+
+    function play(name) {
+      if (!GOAL[name]) return;
+      if (name === 'shout') { if (state !== 'shout') prevState = state; shoutT = 0; }
+      state = name;
+    }
+    function setSpeed(v) { speed = Math.max(0, v || 0); }
+    function update(dt) {
+      t += dt;
+      if (state === 'shout') { shoutT += dt; if (shoutT > SHOUT_TIME) state = prevState === 'shout' ? 'idle' : prevState; }
+      var g = GOAL[state], k = Math.min(1, dt * 7);
+      for (var key in P) P[key] += (g[key] - P[key]) * k;
+      var amp = reduce ? .5 : 1;
+      /* 걸음 빠르기: 속도에 맞춰 (발이 미끄러지지 않게). 걸음 길이 약 0.75 */
+      var cadence = Math.max(state === 'walk' || state === 'run' || state === 'dash' ? 1.2 : 0, speed / .75);
+      phase += dt * cadence * Math.PI;
+      var s = Math.sin(phase), st = P.stride * amp;
+      legL.rotation.x = s * .7 * st; legR.rotation.x = -s * .7 * st;
+      legL.userData.knee.rotation.x = Math.max(0, -s) * 1.1 * st + .05;
+      legR.userData.knee.rotation.x = Math.max(0, s) * 1.1 * st + .05;
+      var bent = P.stride > .8 ? 1 : P.stride;    /* 달리면 팔을 더 굽힘 */
+      var armSwing = -s * .75 * st;
+      var up = P.armUp, mouth = P.mouth, ab = P.armBack;
+      [armL, armR].forEach(function (a, n) {
+        var sd = a.userData.side, sw = n ? -armSwing : armSwing;
+        var waveA = P.wave * Math.sin(t * 9 + n) * .3 * amp;
+        var rx = sw * (1 - up) * (1 - mouth) - mouth * 2.2;
+        /* 대시: 팔을 뒤로 젖히고(+x가 뒤쪽) 조금만 떨림 */
+        a.rotation.x = rx * (1 - ab) + ab * (1.25 + sw * .12);
+        a.rotation.z = sd * (.1 + up * 2.6 + waveA + ab * .22) - sd * mouth * .55;
+        a.userData.elbow.rotation.x = (-(.15 + bent * .9 * (1 - up)) * (1 - mouth) - mouth * 1.5) * (1 - ab) - ab * .12;
+      });
+      var bob = Math.abs(Math.cos(phase)) * P.bob * amp;
+      if (state === 'idle' && !reduce) bob += Math.sin(t * 2.2) * .008;
+      if (P.jump > .05 && !reduce) bob += Math.max(0, Math.sin(t * 7)) * .3 * P.jump;
+      if (state === 'shout' && !reduce) rig.rotation.x = P.lean + Math.sin(Math.min(1, shoutT / .35) * Math.PI) * .18;
+      else rig.rotation.x = P.lean;
+      rig.position.y = bob;
+      neck.rotation.x = -mouth * .25 - P.lean * (.4 + ab * .3) - up * .2;   /* 크게 숙여도 얼굴은 앞을 봄 */
+      head.rotation.z = Math.sin(phase * .5) * .05 * P.stride * amp;
+    }
+    return { object: root, setSpeed: setSpeed, play: play, update: update, get state() { return state; } };
+  }
+
+  /* ---------- 렌더러 · 카메라 ---------- */
+  var stage = $('stage'), host = $('world'), renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: !low, powerPreference: 'high-performance' }); }
+  catch (e) { fail(); return; }
+  var maxRatio = low ? 1.25 : 2, ratio = Math.min(window.devicePixelRatio || 1, maxRatio);
+  renderer.setPixelRatio(ratio);
+  renderer.shadowMap.enabled = true;                 /* 그림자는 해 1개만 */
+  renderer.shadowMap.type = low ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  host.appendChild(renderer.domElement);
+  var camera = new THREE.PerspectiveCamera(60, 1, .1, 1500);
+
+  function size() { return { w: stage.clientWidth || innerWidth, h: stage.clientHeight || innerHeight }; }
+  function resize() {
+    var s = size();
+    renderer.setSize(s.w, s.h, false);
+    camera.aspect = s.w / s.h;
+    camera.fov = camera.userData.baseFov = s.w / s.h < .8 ? 68 : 55;   /* 세로 화면은 조금 넓게. 장면이 잠깐 넓혀도(대시) baseFov로 돌아온다 */
+    camera.updateProjectionMatrix();
+    if (cur && cur.resize) cur.resize(s.w, s.h);
+  }
+  addEventListener('resize', resize);
+
+  var _pv = new THREE.Vector3();
+  /* 3D 점 → 게임 화면 안 px. { x, y, vis, dist } */
+  function project(v) {
+    var s = size(), dist = v.distanceTo(camera.position);
+    _pv.copy(v).project(camera);
+    return { x: (_pv.x * .5 + .5) * s.w, y: (-_pv.y * .5 + .5) * s.h, vis: _pv.z < 1 && _pv.z > -1 && Math.abs(_pv.x) < 1.2 && Math.abs(_pv.y) < 1.2, dist: dist };
+  }
+
+  /* ---------- 산 고르기 · 뒤로가기 ---------- */
+  var mtId = q.get('mt'); if (!MTS[mtId]) mtId = 'inwang';
+  $('back').href = 'index.html#mt=' + mtId;
+
+  function setCredit(text) { var c = $('credit'); c.textContent = text || ''; c.hidden = !text; }
+  var ui = { stage: stage, layer: $('scene-ui'), top: $('top-slot'), labels: $('labels'), size: size, project: project, setCredit: setCredit };
+  function clearUi() { ui.layer.innerHTML = ''; ui.top.innerHTML = ''; ui.labels.innerHTML = ''; $('notice').hidden = true; }
+
+  /* ---------- 장면 바꾸기 ---------- */
+  var scenes = {}, cur = null, curName = null, busy = false;
+  var player = createPlayer();
+  var ctx = { THREE: THREE, renderer: renderer, camera: camera, mtId: mtId, player: player, ui: ui };
+
+  function register(name, scene) { scenes[name] = scene; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function swap(name) {
+    if (cur) { try { cur.exit(); } catch (e) { console.error(e); } }
+    if (player.object.parent) player.object.parent.remove(player.object);
+    clearUi(); setCredit('');
+    cur = null; curName = null;
+    renderer.clear();
+    var next = scenes[name];
+    return Promise.resolve().then(function () { return next.enter(ctx); })
+      .then(function () { cur = next; curName = name; document.body.dataset.scene = name; resize(); warm = 2; })
+      .catch(function (e) {
+        /* 반쯤 만든 장면을 치우고 안내 (design.md 에러 문구) */
+        console.error(e);
+        try { next.exit(); } catch (e2) {}
+        if (player.object.parent) player.object.parent.remove(player.object);
+        clearUi();
+        var n = $('notice'); n.textContent = '앗, 길이 끊겼어요~ 다이조부예요! 인터넷 연결을 확인하고 다시 올라가볼까요?'; n.hidden = false;
+      });
+  }
+  function goScene(name) {
+    if (busy || name === curName) return Promise.resolve(false);
+    if (!scenes[name]) {
+      /* 아직 없는 장면 (예: summit.js는 다른 세션이 만드는 중) */
+      var n = $('notice');
+      n.textContent = name === 'summit' ? '정상 전망데크는 준비 중이에요~ 곧 열어 둘게요✨' : '여긴 아직 준비 중이에요~ 곧 열어 둘게요✨';
+      n.hidden = false;
+      return Promise.resolve(false);
+    }
+    busy = true;
+    var clouds = $('clouds');
+    clouds.classList.add('cover');
+    return wait(400).then(function () { return swap(name); }).catch(function (e) { console.error(e); })
+      .then(function () { return wait(60); })
+      .then(function () { clouds.classList.remove('cover'); return wait(400); })
+      .then(function () { busy = false; return true; });
+  }
+  function start(name) {
+    if (!scenes[name]) { console.error('장면 없음: ' + name); return; }
+    var fontWait = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('40px Jua'), document.fonts.load('600 26px Pretendard')]), wait(1500)]) : Promise.resolve();
+    fontWait.catch(function () {}).then(function () { return swap(name); }).catch(function (e) { console.error(e); })
+      .then(function () { $('loading').hidden = true; });
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- 매 프레임 · 느린 폰이면 해상도 낮추기 ---------- */
+  var last = 0, fpsT = 0, fpsN = 0, lowered = false, warm = 2;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var raw = last ? (now - last) / 1000 : 0, dt = Math.min(.05, raw); last = now;
+    if (!cur) return;
+    cur.frame(dt);
+    /* 장면이 열리고 2초(셰이더 준비로 끊기는 때)가 지난 뒤, 3초 동안 평균 28장보다 느리면 픽셀 비율을 1로 */
+    if (warm > 0) { warm -= raw; return; }
+    if (!lowered && document.visibilityState === 'visible' && dt > 0) {
+      fpsT += dt; fpsN++;
+      if (fpsT > 3) { if (fpsN / fpsT < 28 && ratio > 1) { ratio = 1; renderer.setPixelRatio(1); resize(); lowered = true; } fpsT = 0; fpsN = 0; }
+    }
+  }
+
+  window.YAHO = {
+    MTS: MTS, C: C, PAL: PAL, mix: mix, toon: toon, lights: lights, ANIME: ANIME, H: H, outline: outline, outlineMaterial: outlineMaterial, toonRamp: toonRamp,
+    createPlayer: createPlayer, register: register, goScene: goScene, start: start,
+    makeSky: makeSky, roundBox: roundBox, textTexture: textTexture, disposeObject: disposeObject,
+    mulberry: mulberry, smooth: smooth, fmt: fmt,
+    reduce: reduce, low: low, mobile: mobile, ctx: ctx,
+    state: { mtId: mtId, climbMs: 0 },
+    get current() { return curName; }
+  };
+})();

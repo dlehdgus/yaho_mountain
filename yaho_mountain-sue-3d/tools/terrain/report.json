@@ -1,0 +1,220 @@
+{
+ "halla": {
+  "id": "halla",
+  "name": "한라산",
+  "course": "성판악 코스",
+  "trailhead": "성판악 탐방안내소",
+  "start_h": 755.0,
+  "summit_h": 1910.6,
+  "brand_h": 1947,
+  "diff": -36.4,
+  "len_m": 9192,
+  "size_m": 9200,
+  "zoom": 12,
+  "points": 925,
+  "snap_m": [
+   15,
+   7
+  ],
+  "png_kb": 124.9,
+  "json_kb": 21.2,
+  "js_kb": 187.9
+ },
+ "seorak": {
+  "id": "seorak",
+  "name": "설악산",
+  "course": "오색 코스",
+  "trailhead": "오색(남설악탐방지원센터)",
+  "start_h": 434.5,
+  "summit_h": 1700.2,
+  "brand_h": 1708,
+  "diff": -7.8,
+  "len_m": 4661,
+  "size_m": 5300,
+  "zoom": 13,
+  "points": 473,
+  "snap_m": [
+   25,
+   4
+  ],
+  "png_kb": 131.6,
+  "json_kb": 10.6,
+  "js_kb": 186.2
+ },
+ "jiri": {
+  "id": "jiri",
+  "name": "지리산",
+  "course": "중산리 코스",
+  "trailhead": "중산리 탐방안내소",
+  "start_h": 617.9,
+  "summit_h": 1896.8,
+  "brand_h": 1915,
+  "diff": -18.2,
+  "len_m": 5114,
+  "size_m": 5100,
+  "zoom": 13,
+  "points": 526,
+  "snap_m": [
+   15,
+   13,
+   1
+  ],
+  "png_kb": 130.1,
+  "json_kb": 11.6,
+  "js_kb": 185.1
+ },
+ "deogyu": {
+  "id": "deogyu",
+  "name": "덕유산",
+  "course": "구천동·백련사 코스",
+  "trailhead": "구천동 탐방지원센터",
+  "start_h": 612.3,
+  "summit_h": 1600.7,
+  "brand_h": 1614,
+  "diff": -13.3,
+  "len_m": 7959,
+  "size_m": 5300,
+  "zoom": 13,
+  "points": 811,
+  "snap_m": [
+   43,
+   11,
+   6
+  ],
+  "png_kb": 128.0,
+  "json_kb": 17.9,
+  "js_kb": 188.7
+ },
+ "songni": {
+  "id": "songni",
+  "name": "속리산",
+  "course": "법주사·상환암 코스",
+  "trailhead": "법주사 탐방지원센터",
+  "start_h": 349.5,
+  "summit_h": 1034.4,
+  "brand_h": 1058,
+  "diff": -23.6,
+  "len_m": 6418,
+  "size_m": 5300,
+  "zoom": 13,
+  "points": 655,
+  "snap_m": [
+   13,
+   3,
+   10,
+   5
+  ],
+  "png_kb": 130.0,
+  "json_kb": 14.2,
+  "js_kb": 187.7
+ },
+ "gyeryong": {
+  "id": "gyeryong",
+  "name": "계룡산",
+  "course": "동학사·남매탑·관음봉 코스",
+  "trailhead": "동학사 탐방지원센터",
+  "start_h": 198.3,
+  "summit_h": 828.1,
+  "brand_h": 845,
+  "diff": -16.9,
+  "len_m": 6013,
+  "size_m": 4100,
+  "zoom": 13,
+  "points": 608,
+  "snap_m": [
+   0,
+   12,
+   4,
+   4
+  ],
+  "png_kb": 126.2,
+  "json_kb": 13.7,
+  "js_kb": 182.1
+ },
+ "juwang": {
+  "id": "juwang",
+  "name": "주왕산",
+  "course": "대전사 코스",
+  "trailhead": "상의탐방지원센터",
+  "start_h": 258.0,
+  "summit_h": 713.8,
+  "brand_h": 721,
+  "diff": -7.2,
+  "len_m": 2903,
+  "size_m": 3300,
+  "zoom": 13,
+  "points": 295,
+  "snap_m": [
+   11,
+   31,
+   6
+  ],
+  "png_kb": 120.2,
+  "json_kb": 6.7,
+  "js_kb": 167.0
+ },
+ "gwanak": {
+  "id": "gwanak",
+  "name": "관악산",
+  "course": "관악산공원 코스",
+  "trailhead": "관악산공원 입구",
+  "start_h": 61.8,
+  "summit_h": 617.7,
+  "brand_h": 632,
+  "diff": -14.3,
+  "len_m": 3517,
+  "size_m": 4000,
+  "zoom": 13,
+  "points": 357,
+  "snap_m": [
+   0,
+   6
+  ],
+  "png_kb": 119.0,
+  "json_kb": 7.8,
+  "js_kb": 166.6
+ },
+ "bukhan": {
+  "id": "bukhan",
+  "name": "북한산",
+  "course": "우이동·하루재 코스",
+  "trailhead": "백운대탐방지원센터(우이동 도선사 주차장)",
+  "start_h": 313.7,
+  "summit_h": 804.4,
+  "brand_h": 836,
+  "diff": -31.6,
+  "len_m": 1891,
+  "size_m": 2600,
+  "zoom": 13,
+  "points": 195,
+  "snap_m": [
+   8,
+   3,
+   2
+  ],
+  "png_kb": 112.2,
+  "json_kb": 4.3,
+  "js_kb": 153.9
+ },
+ "inwang": {
+  "id": "inwang",
+  "name": "인왕산",
+  "course": "사직단 코스",
+  "trailhead": "사직단(사직공원)",
+  "start_h": 50.6,
+  "summit_h": 320.6,
+  "brand_h": 338,
+  "diff": -17.4,
+  "len_m": 2171,
+  "size_m": 2800,
+  "zoom": 13,
+  "points": 222,
+  "snap_m": [
+   9,
+   2
+  ],
+  "png_kb": 106.8,
+  "json_kb": 4.7,
+  "js_kb": 147.2
+ }
+}
