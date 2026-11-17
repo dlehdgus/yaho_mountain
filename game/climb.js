@@ -233,12 +233,12 @@
     tg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     tg.setAttribute('color', new THREE.BufferAttribute(col, 3));
     tg.setIndex(new THREE.BufferAttribute(indices, 1)); tg.computeVertexNormals();
-    var terrain = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ vertexColors: true }));
+    var terrain = new THREE.Mesh(tg, Y.ANIME ? toon(C.white, { vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true }));
     terrain.receiveShadow = true; grp.add(terrain);
 
     /* 먼 산 (안개 속 실루엣) */
-    var rnd0 = mulberry(id.length * 31 + m.h), farM = new THREE.MeshLambertMaterial({ color: PAL.far, flatShading: true }), k;
-    var farBase = Math.max(T.far, S * .55), farGeo = new THREE.ConeGeometry(1, 1, 7, 1);
+    var rnd0 = mulberry(id.length * 31 + m.h), farM = Y.ANIME ? toon(PAL.far) : new THREE.MeshLambertMaterial({ color: PAL.far, flatShading: true }), k;
+    var farBase = Math.max(T.far, S * .55), farGeo = new THREE.ConeGeometry(1, 1, Y.ANIME ? 16 : 7, 1);
     for (k = 0; k < 18; k++) {
       var ang2 = k / 18 * Math.PI * 2 + rnd0() * .3, dist = farBase + rnd0() * 130, hh = 50 + rnd0() * 80, rad = 60 + rnd0() * 60;
       var fm = new THREE.Mesh(farGeo, farM); fm.scale.set(rad, hh, rad);
@@ -278,12 +278,16 @@
       if (pd2 < 5 || Math.hypot(x2 - top.x, z2 - top.z) < 10 || nearCam(x2, z2) < 3.2) continue;
       trees.push([x2, y2, z2, (pd2 < 9 ? .55 : .8) + pr() * .7, pr() * 6, pr()]);
     }
+    var SEG = Y.ANIME ? 16 : 7;
     var treeParts = [
       { geo: new THREE.CylinderGeometry(.12, .18, 1.2, 6), mat: toon(PAL.trunk), y: .6 },
-      { geo: new THREE.ConeGeometry(1.1, 2.0, 7, 1, true), mat: toon(PAL.pine), y: 1.7, out: true },
-      { geo: new THREE.ConeGeometry(.82, 1.7, 7, 1, true), mat: toon(PAL.pine2), y: 2.7, out: true },
-      { geo: new THREE.ConeGeometry(.55, 1.3, 7, 1, true), mat: toon(PAL.pine), y: 3.5, out: true }
+      { geo: new THREE.ConeGeometry(1.1, 2.0, SEG, 1, true), mat: toon(PAL.pine), y: 1.7, out: true },
+      { geo: new THREE.ConeGeometry(.82, 1.7, SEG, 1, true), mat: toon(PAL.pine2), y: 2.7, out: true },
+      { geo: new THREE.ConeGeometry(.55, 1.3, SEG, 1, true), mat: toon(PAL.pine), y: 3.5, out: true }
     ];
+    /* 애니: 나무 절반은 동글동글 구름 같은 활엽수 (잎 덩어리 구 여러 개 + 외곽선) */
+    var puffy = [];
+    if (Y.ANIME) { puffy = trees.filter(function (tr) { return tr[5] >= .5; }); trees = trees.filter(function (tr) { return tr[5] < .5; }); }
     var mtx = new THREE.Matrix4(), qt = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), yAxis = new THREE.Vector3(0, 1, 0), e = new THREE.Euler();
     treeParts.forEach(function (part) {
       var im = new THREE.InstancedMesh(part.geo, part.mat, trees.length);
@@ -296,6 +300,23 @@
       im.computeBoundingSphere(); grp.add(im);
       if (part.out) Y.outline(im, .05);
     });
+    if (puffy.length) {
+      var ptrunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.14, .2, 1, 8), toon(PAL.trunk), puffy.length);
+      var BL = [[0, 2.3, 0, 1.15, 0], [.8, 1.85, .3, .72, 1], [-.7, 1.9, .4, .7, 2], [.1, 1.8, -.8, .72, 1], [-.2, 3.05, .1, .62, 3]];
+      var blobs = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 18, 12), toon(C.white), puffy.length * BL.length);
+      var BC = [PAL.leaf, PAL.leafDeep, PAL.leaf, PAL.lime], ib = 0;
+      puffy.forEach(function (tr, n) {
+        var s = tr[3] * 1.05; qt.setFromAxisAngle(yAxis, tr[4]);
+        mtx.compose(ps.set(tr[0], tr[1] + .9 * s - .1, tr[2]), qt, sc.set(s, 1.8 * s, s)); ptrunk.setMatrixAt(n, mtx);
+        BL.forEach(function (b) {
+          var v = new THREE.Vector3(b[0], 0, b[2]).applyQuaternion(qt);
+          mtx.compose(ps.set(tr[0] + v.x * s, tr[1] + b[1] * s, tr[2] + v.z * s), qt, sc.set(b[3] * s, b[3] * s * .9, b[3] * s));
+          blobs.setMatrixAt(ib, mtx); blobs.setColorAt(ib, BC[b[4]]); ib++;
+        });
+      });
+      ptrunk.castShadow = blobs.castShadow = true; ptrunk.computeBoundingSphere(); blobs.computeBoundingSphere();
+      grp.add(ptrunk); grp.add(blobs); Y.outline(blobs, .045);
+    }
 
     /* 풀잎: 길 가까이에 많이 */
     var blades = [], gr = mulberry(m.h + 5), bladeN = low ? 2000 : 4200;
@@ -308,7 +329,7 @@
       blades.push([x3, y3, z3, .3 + gr() * .55, gr() * 6, gr() * .4 - .2, gr()]);
     }
     var bladeGeo = new THREE.ConeGeometry(.07, .7, 3, 1); bladeGeo.translate(0, .35, 0);
-    var bladeIM = new THREE.InstancedMesh(bladeGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), blades.length), ccol = new THREE.Color();
+    var bladeIM = new THREE.InstancedMesh(bladeGeo, Y.ANIME ? toon(C.white) : new THREE.MeshLambertMaterial({ color: 0xffffff }), blades.length), ccol = new THREE.Color();
     blades.forEach(function (bd, n) {
       e.set(bd[5], bd[4], bd[5] * .6); qt.setFromEuler(e); sc.set(1, bd[3], 1); ps.set(bd[0], bd[1] - .05, bd[2]);
       mtx.compose(ps, qt, sc); bladeIM.setMatrixAt(n, mtx);
@@ -324,7 +345,7 @@
       if (nearestPath(x4, z4).d < 2.4) continue;
       rocks.push([x4, grid.at(x4, z4), z4, .35 + Math.pow(rr2(), 2) * 1.6, rr2() * 6]);
     }
-    var rockIM = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: PAL.rock, flatShading: true }), rocks.length);
+    var rockIM = new THREE.InstancedMesh(Y.ANIME ? new THREE.IcosahedronGeometry(1, 2) : new THREE.DodecahedronGeometry(1, 0), Y.ANIME ? toon(PAL.rock) : new THREE.MeshLambertMaterial({ color: PAL.rock, flatShading: true }), rocks.length);
     rocks.forEach(function (rk, n) {
       qt.setFromEuler(e.set(rk[4], rk[4] * 2, 0)); sc.set(rk[3] * 1.3, rk[3] * .8, rk[3]); ps.set(rk[0], rk[1] + rk[3] * .2, rk[2]);
       mtx.compose(ps, qt, sc); rockIM.setMatrixAt(n, mtx);
@@ -704,8 +725,7 @@
 
       scene = new THREE.Scene();
       sky = Y.makeSky(); scene.add(sky);
-      scene.add(new THREE.HemisphereLight(mix(C.white, C.info, .25), mix(C.success, C.white, .3), 1.15));
-      sun = new THREE.DirectionalLight(mix(C.white, C.warning, .12), 2.1);
+      var L = Y.lights(); scene.add(L[0]); sun = L[1];
       sun.castShadow = true;
       var sm = low ? 1024 : Y.mobile ? 1024 : 2048;
       sun.shadow.mapSize.set(sm, sm);

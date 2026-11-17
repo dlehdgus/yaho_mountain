@@ -21,6 +21,7 @@ brand.md·design.md와 코드가 다르면 문서를 따른다. 두 문서는 �
 | `assets/vendor/three.min.js` | three.js (서버 없이 열림) |
 | `assets/vendor/GLTFLoader.js` | `.glb` 모델 읽기(three r160 GLTFLoader를 일반 script로 묶음, 만드는 법 `tools/vendor/build-gltfloader.mjs`). 모델이 있을 때만 `game/common.js`가 읽는다 |
 | `assets/models/` | 내 캐릭터 모델 자리(`sue.glb` + 파일로 열 때용 `sue.glb.js`, `tools/glb_to_js.py`). 없으면 마네킹. `test/`는 시험 로봇(CC0). 넣는 법은 `docs/3d-game-plan.md` 2-1 |
+| `game/map3d.js` | `index.html`의 3D 장면(2026-11-17): 남한 디오라마 지도 + 산 10곳 봉우리 + 구름. 화면마다 카메라만 옮기고, 칩은 DOM 그대로 3D 위치에 붙인다. 슈갤은 화면 위 자리(`#splash-slot`·`#greeter-slot`·`#pose-slot`)에 따로 그린다. WebGL이 없으면 예전 2D SVG 지도로 동작 |
 | `landing.html` | 소개(랜딩) 페이지. **나중에 새로 만들 예정이라 지금은 손대지 않는다** (`assets/shots/`도 옛 화면 그대로 둠) |
 | `assets/icon.png` · `assets/splash/hand.png` | 앱 아이콘(거꾸로 든 브이 손) · 시작 화면 손 그림 |
 | `assets/characters/` | 슈갤 기본 포즈(greet·cheer·front·wink·yaho). `index.html`은 greet(홈)만, 나머지는 `landing.html`이 씀 |
@@ -79,6 +80,7 @@ splash 시작 → home 전국 지도 → region 지역 지도 → mountain 산 �
 - 하지 않기로 함: 도 경계를 실제 행정구역 데이터로 다듬기
 
 ## 결정 기록
+- **셀 애니풍 3D로 통일(2026-11-17)**: 시작 화면부터 정상까지 3D. 명암 2단, 그늘 보라빛, 외곽선 자두색(`--ink`), 파스텔 색. 캐릭터는 슈갤 3D(양쪽 똥머리 + 호피 리본). 버튼·카드 모양은 그대로. brand.md의 '2D 스티커·검정 외곽선' 문구는 아직 안 고침(팀과 상의 필요)
 - 이름 야호산악회, 갸루 컨셉. 페르소나는 갸루 회장 슈갤
 - primary #D6247F(핑크 호피 계열, 흰 글자 대비 약 4.7:1), bg #FFF4F9
 - 화면 스타일은 듀오링고처럼 깔끔하게(디자인만 참고, 구조·흐름은 그대로): 연한 테두리 + 아래쪽 두께(립, `--lip` 4px). 누르면 립만큼 내려감. 캐릭터·스티커·키캡·제목 효과의 검정 외곽선은 유지. 탭바 없음
