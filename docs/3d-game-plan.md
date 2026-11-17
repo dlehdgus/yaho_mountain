@@ -39,6 +39,13 @@ index.html                          game.html (새 파일, 3D)
   - 휴대폰용 가볍게: 삼각형 1만 개 이하, 텍스처 1024px 이하 1~2장, 파일 3MB 이하
   - 그림체: 슈갤 스티커와 같은 치비(2~3등신)·납작한 색. 검정 외곽선은 코드에서 그리니 모델에는 넣지 않아도 된다
   - 시험용 확인 사이트: https://gltf-viewer.donmccurdy.com/ 에 끌어다 놓아 애니메이션이 보이면 OK
+- **모델 받으면 넣는 법** (연결부는 `game/common.js`의 `createPlayer()`, 2026-11-17)
+  1. 파일을 `assets/models/sue.glb`에 넣는다(경로는 `common.js` 맨 위 `PLAYER_MODEL`). 이 파일이 없으면 마네킹으로 연다
+  2. 서버 없이(파일로) 열 때를 위해 `python -I tools/glb_to_js.py assets/models/sue.glb` → `sue.glb.js`도 만든다(모델을 바꿀 때마다 다시)
+  3. 클립 이름이 `idle`·`walk`… 가 아니면 `common.js` 맨 위 `MODEL.rename` 표에 `'모델 이름': '약속 이름'`을 적는다. 발이 미끄러지면 `MODEL.gait`(걷기·달리기 클립 1배속 속도), 앞이 반대면 `MODEL.turn = Math.PI`
+  - **AI로 만든 슈갤 모델(뼈대 없음)을 믹사모로 움직이게 하기**: `docs/mixamo-guide.md` (정리 `tools/blender/prep_for_mixamo.py` → 믹사모 → 합치기 `tools/blender/build_sue_glb.py`가 위 1·2번까지 해 줌)
+  - 미리 시험: `game.html?mt=inwang&model=<경로>` (시험 로봇 `assets/models/test/RobotExpressive.glb`, CC0). `?model=none`이면 마네킹
+  - 자동으로 하는 것: 키 1.6·발바닥 0으로 크기 맞춤, 툰 재질(`MODEL.toon`), 검정 외곽선(뼈대 메시도), 그림자, 동작 바꿀 때 0.25초 섞기, `dash` 없으면 `run`을 빠르게, `shout`·`cheer` 없으면 `idle`로 대신하고 한 번 뒤 앞 동작으로
 
 ### 2-2. 산마다 다르게 — 수준별 비용 ("물어볼 것" 1번)
 지금은 모든 산이 같은 생성기(높이·색만 조금 다름)로 만든 나선 등산로다.
@@ -142,7 +149,7 @@ index.html                          game.html (새 파일, 3D)
 - `game.html`이 `assets/vendor/three.min.js` → `game/common.js` → `game/climb.js` → `game/summit.js` 순서로 읽는다(서버 없이 파일로 열리게 모듈 대신 일반 script)
 - `game/common.js`가 `window.YAHO`를 만든다
   - `YAHO.MTS` 산 10곳 데이터, `YAHO.toon(color)` 툰 재질, `YAHO.outline(mesh, 두께)` 검정 외곽선, `YAHO.C` 색
-  - `YAHO.createPlayer()` → `{ object, setSpeed(m_per_s), play('idle'|'walk'|'run'|'shout'|'cheer'), update(dt) }`. 지금은 마네킹, 나중에 `.glb`로 바꿔도 이 모양 그대로
+  - `YAHO.createPlayer()` → `{ object, setSpeed(m_per_s), play('idle'|'walk'|'run'|'dash'|'shout'|'cheer'), update(dt), state }`. `.glb`가 있으면 모델, 없으면 마네킹(같은 모양). 가짜 등산객은 마네킹
   - `YAHO.register(name, scene)`: scene = `{ enter(ctx), exit(), frame(dt) }`. ctx = `{ THREE, renderer, camera, mtId, player, ui }`
   - `YAHO.goScene(name)`: 구름 전환(0.8초)을 덮고 → 앞 장면 `exit()`(메모리 정리) → 다음 장면 `enter()` → 구름 걷힘
 - 업무 3은 `game.html`이 생기기 전까지 `summit-test.html`(같은 약속을 흉내 내는 시험 페이지)로 만든다

@@ -3,3 +3,11 @@
 # 지형 원본(다시 받을 수 있음, docs/terrain-data.md)
 tools/terrain/raw/
 __pycache__/
+
+# 슈갤 3D 모델 원본·미리보기·중간 그림(크다, docs/mixamo-guide.md). out/의 FBX·확인용 glb·sue-tex.png는 남긴다
+tools/blender/raw/
+tools/blender/out/preview/
+tools/blender/out/sue-glb-tex*
+
+# 미리보기 도구가 남기는 기록
+.playwright-mcp/

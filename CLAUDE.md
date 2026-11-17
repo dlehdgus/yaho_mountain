@@ -19,6 +19,8 @@ brand.md·design.md와 코드가 다르면 문서를 따른다. 두 문서는 �
 | `index.html` | 지도 페이지(2D). 한 파일 안에 HTML·CSS·JS. 화면 가운데 휴대폰 한 대만(왼쪽 패널은 2026-11-04에 뺌). 시작 → 전국 지도 → 지역 지도 → 산 확인 |
 | `game.html` · `game/` | 3D 게임(three.js): 등반 → 정상 전망데크에서 소리 지르기. `game.html?mt=<산 id>`로 연다. 구조·파일 나누기는 `docs/3d-game-plan.md` |
 | `assets/vendor/three.min.js` | three.js (서버 없이 열림) |
+| `assets/vendor/GLTFLoader.js` | `.glb` 모델 읽기(three r160 GLTFLoader를 일반 script로 묶음, 만드는 법 `tools/vendor/build-gltfloader.mjs`). 모델이 있을 때만 `game/common.js`가 읽는다 |
+| `assets/models/` | 내 캐릭터 모델 자리(`sue.glb` + 파일로 열 때용 `sue.glb.js`, `tools/glb_to_js.py`). 없으면 마네킹. `test/`는 시험 로봇(CC0). 넣는 법은 `docs/3d-game-plan.md` 2-1 |
 | `landing.html` | 소개(랜딩) 페이지. **나중에 새로 만들 예정이라 지금은 손대지 않는다** (`assets/shots/`도 옛 화면 그대로 둠) |
 | `assets/icon.png` · `assets/splash/hand.png` | 앱 아이콘(거꾸로 든 브이 손) · 시작 화면 손 그림 |
 | `assets/characters/` | 슈갤 기본 포즈(greet·cheer·front·wink·yaho). `index.html`은 greet(홈)만, 나머지는 `landing.html`이 씀 |

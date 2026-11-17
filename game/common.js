@@ -2,7 +2,8 @@
  * window.YAHO 를 만든다. 약속(docs/3d-game-plan.md "3D 틀")
  *   YAHO.MTS            산 10곳 데이터
  *   YAHO.toon(color)    툰(만화) 재질 · YAHO.outline(mesh, 두께) 검정 외곽선 · YAHO.C 색
- *   YAHO.createPlayer() → { object, setSpeed(m_per_s), play('idle'|'walk'|'run'|'dash'|'shout'|'cheer'), update(dt) }
+ *   YAHO.createPlayer(opt) → { object, setSpeed(m_per_s), play('idle'|'walk'|'run'|'dash'|'shout'|'cheer'), update(dt), state }
+ *     opt.model 이 있으면 .glb 모델(맨 위 PLAYER_MODEL), 없으면 마네킹. ctx.player는 모델 쪽
  *   YAHO.register(name, scene)  scene = { enter(ctx), exit(), frame(dt), resize?(w, h) }
  *   YAHO.goScene(name)  구름 전환(0.8초)으로 덮고 → 앞 장면 exit() → 다음 장면 enter() → 구름 걷힘
  * ctx = { THREE, renderer, camera, mtId, player, ui }
@@ -16,6 +17,27 @@
  */
 (function () {
   'use strict';
+
+  /* ===== 캐릭터 모델 설정 (docs/3d-game-plan.md 2-1 "모델 받으면 넣는 법") =====
+   * PLAYER_MODEL: 내 캐릭터 .glb 경로. 이 파일이 없으면 마네킹으로 연다(서버로 열면 콘솔에 404 한 줄은 남는다)
+   *   시험: game.html?mt=inwang&model=assets/models/test/RobotExpressive.glb  (?model=none 이면 마네킹)
+   * MODEL.rename: 클립 이름 맞춤표. 모델 클립 이름(왼쪽)을 약속 이름(오른쪽 idle·walk·run·dash·shout·cheer)으로.
+   *   약속 이름 클립이 이미 있으면 표는 무시된다. 아래 Idle~Wave는 시험 로봇(RobotExpressive) 이름
+   * MODEL.gait: 클립을 1배속으로 틀 때 발이 땅을 미는 속도(m/초). 실제 이동 속도 ÷ 이 값 = 재생 빠르기
+   *   발이 미끄러져 보이면 이 값을 고친다(발이 뒤로 끌리면 값을 줄이고, 헛걸음이면 키운다) */
+  var PLAYER_MODEL = 'assets/models/sue.glb';
+  var MODEL = {
+    rename: { Idle: 'idle', Walking: 'walk', Running: 'run', Yes: 'shout', Wave: 'cheer' },
+    gait: { walk: 1.6, run: 3.6, dash: 6.4 },
+    dashBoost: 1.4,     /* dash 클립이 없으면 run 클립을 이 배속 이상으로 */
+    height: 1.6,        /* 키(m). fit이 true면 모델을 이 키로 맞춘다 */
+    fit: true,          /* 크기·원점 자동 맞춤 (발바닥 0, 가운데 원점) */
+    turn: 0,            /* 모델이 +Z가 아닌 쪽을 보면 돌린다(라디안, 뒤를 보면 Math.PI) */
+    toon: true,         /* 재질을 툰(3단 명암)으로 바꾼다. 원래 재질 그대로 보려면 false */
+    outline: true,      /* 검정 외곽선 (뼈대 메시도 됨) */
+    outlineWidth: .022  /* 외곽선 두께(m, 마네킹과 같음) */
+  };
+  var SHOUT_HOLD = 1.8; /* shout·cheer 클립이 없을 때 그 동작으로 있는 시간(초) */
   function $(id) { return document.getElementById(id); }
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (typeof THREE === 'undefined' || !window.WebGLRenderingContext) { fail(); return; }
@@ -181,21 +203,9 @@
   /* ---------- 마네킹 캐릭터 ----------
    * 둥근 도형 인형(회색 + 핑크 포인트, 검정 외곽선). 발바닥이 원점, 앞이 +Z, 키 1.6
    * opt: { body, accent, scale }  (가짜 등산객은 accent 색만 바꿔 쓴다)
-   *
-   * ▼ 나중에 .glb 모델로 바꿔 끼우는 자리
-   *   팀원이 준 모델(docs/3d-game-plan.md 2-1 요청서)이 오면 이 함수 안만 바꾼다. 바깥 모양
-   *   { object, setSpeed, play, update } 은 그대로 둔다.
-   *   - 불러오기: three r160에는 일반 script용 GLTFLoader가 없다 → 모듈 없이 쓰려면 GLTFLoader를
-   *     일반 script로 묶은 파일(assets/vendor/GLTFLoader.js)을 따로 넣어야 한다
-   *   - object = gltf.scene, mixer = new THREE.AnimationMixer(object)
-   *   - play(name): THREE.AnimationClip.findByName(gltf.animations, name) → action.crossFadeTo(0.25초)
-   *   - setSpeed(v): walk·run 액션의 timeScale = v / (모델 걸음 속도)
-   *   - play('dash'): 모델에 dash 클립이 없으면 run 클립을 대신 틀고 timeScale을 1.4배로 (만화 달리기 느낌)
-   *       var clip = findByName(anims, 'dash') || findByName(anims, 'run'), fast = clip.name === 'dash' ? 1 : 1.4
-   *   - update(dt): mixer.update(dt)
-   *   - 외곽선: object.traverse로 Mesh마다 outline(mesh) (뼈대 메시는 외곽선 재질에 skinning 필요)
+   * .glb 모델이 있으면 아래 createPlayer()가 이 마네킹 대신 모델을 쓴다(불러오는 동안은 마네킹)
    */
-  function createPlayer(opt) {
+  function createDummy(opt) {
     opt = opt || {};
     var bodyC = opt.body || PAL.dummy, accC = opt.accent || C.primary;
     var root = new THREE.Group();
@@ -308,6 +318,275 @@
     return { object: root, setSpeed: setSpeed, play: play, update: update, get state() { return state; } };
   }
 
+  /* ---------- 내 캐릭터 = .glb 모델 (없으면 마네킹) ----------
+   * 바깥 모양은 마네킹과 같다: { object, setSpeed, play, update, state }
+   *   - object는 바깥 껍데기(장면이 위치·방향을 바꾸는 것). 안에 마네킹 또는 모델이 들어간다
+   *   - 모델은 MODEL 설정(맨 위)의 경로에서 읽는다. 못 읽으면 마네킹 그대로(게임은 계속)
+   *   - 불러오는 동안은 마네킹을 보여 주고, 다 되면 같은 동작·속도로 모델로 바꾼다
+   * opt.model 이 없으면(가짜 등산객) 마네킹만 만든다.
+   *   나중에 가짜 등산객도 같은 모델로 하려면: 불러온 gltf.scene을 SkeletonUtils.clone()으로 복제하고
+   *   (GLTFLoader처럼 tools/vendor에서 묶어야 함) 재질 color만 NPC_ACC로 바꾸면 된다. 휴대폰 부담 때문에 지금은 안 함
+   */
+  function createPlayer(opt) {
+    opt = opt || {};
+    if (!opt.model) return createDummy(opt);
+    var root = new THREE.Group();
+    var dummy = createDummy(opt); root.add(dummy.object);
+    var impl = dummy, state = 'idle', speed = 0, status = 'loading';
+    loadModel(opt.model).then(function (gltf) {
+      var m = buildModel(gltf);
+      m.setSpeed(speed); m.play(dummy.state === 'shout' ? 'idle' : state);
+      root.remove(dummy.object); disposeObject(dummy.object);
+      root.add(m.object); impl = m; status = 'model';
+    }).catch(function (e) {
+      status = 'dummy';
+      console.info('[야호] 캐릭터 모델 없음 → 마네킹으로 (' + opt.model + '): ' + (e && e.message || e));
+    });
+    return {
+      object: root,
+      setSpeed: function (v) { speed = Math.max(0, v || 0); impl.setSpeed(speed); },
+      play: function (name) { impl.play(name); state = impl.state; },
+      update: function (dt) { impl.update(dt); state = impl.state; },
+      get state() { return impl.state; },
+      get model() { return status; },          /* 'loading' | 'model' | 'dummy' (확인용) */
+      get clips() { return impl.clips || null; }
+    };
+  }
+
+  /* 모델 바이트 읽기
+   *   1) window.YAHO_MODELS[경로]에 base64가 미리 있으면 그걸로 (assets/models/<이름>.glb.js)
+   *   2) 파일로 열면(file://) fetch가 막히니 <경로>.js 를 script로 읽어서
+   *   3) 서버로 열면 fetch(<경로>). 없으면(404) 그냥 마네킹, 네트워크로 못 읽으면 2)를 한 번 더 */
+  function modelData(url) {
+    var M = window.YAHO_MODELS;
+    if (!M) return null;
+    return M[url] || M[url.replace(/^\.\//, '')] || null;
+  }
+  function b64ToBuffer(s) {
+    var bin = atob(s.replace(/^data:[^,]*,/, '')), n = bin.length, u = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+    return u.buffer;
+  }
+  function loadScript(src) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = src;
+      s.onload = function () { ok(); };
+      s.onerror = function () { s.remove(); no(new Error('못 읽음: ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function modelBytes(url) {
+    var pre = modelData(url);
+    if (pre) return Promise.resolve(b64ToBuffer(pre));
+    function viaScript() {
+      return loadScript(url + '.js').then(function () {
+        var d = modelData(url); if (!d) throw new Error(url + '.js 안에 모델이 없음');
+        return b64ToBuffer(d);
+      });
+    }
+    if (location.protocol === 'file:') return viaScript();
+    return fetch(url).then(function (r) {
+      if (!r.ok) { var e = new Error('HTTP ' + r.status); e.http = true; throw e; }
+      return r.arrayBuffer();
+    }).catch(function (e) { if (e.http) throw e; return viaScript(); });
+  }
+  /* GLTFLoader는 모델이 있을 때만 읽는다 (assets/vendor/GLTFLoader.js, tools/vendor/build-gltfloader.mjs로 묶음) */
+  function gltfLoader() {
+    var L = THREE.GLTFLoader || window.YAHO_GLTFLoader;
+    if (L) return Promise.resolve(L);
+    return loadScript('assets/vendor/GLTFLoader.js').then(function () {
+      L = THREE.GLTFLoader || window.YAHO_GLTFLoader;
+      if (!L) throw new Error('GLTFLoader 없음');
+      return L;
+    });
+  }
+  function loadModel(url) {
+    return modelBytes(url).then(function (buf) {
+      return gltfLoader().then(function (L) {
+        return new Promise(function (ok, no) { new L().parse(buf, '', ok, no); });
+      });
+    });
+  }
+
+  /* 클립 이름 맞추기: CLIP_RENAME의 왼쪽 이름을 오른쪽(약속 이름)으로. 약속 이름 클립이 이미 있으면 그대로 */
+  function clipTable(anims) {
+    var out = {}, lower = {};
+    anims.forEach(function (c) { lower[c.name.toLowerCase()] = c; });
+    ['idle', 'walk', 'run', 'dash', 'shout', 'cheer'].forEach(function (k) { if (lower[k]) out[k] = lower[k]; });
+    anims.forEach(function (c) { var k = MODEL.rename[c.name]; if (k && !out[k]) out[k] = c; });
+    return out;
+  }
+
+  /* 뼈대(SkinnedMesh)도 되는 검정 외곽선: 뼈대로 움직인 뒤 법선 방향으로 부풀린 뒷면 */
+  var skinOutlineCache = {};
+  function skinOutlineMaterial(thick) {
+    var key = thick.toFixed(5);
+    if (skinOutlineCache[key]) return skinOutlineCache[key];
+    var m = new THREE.ShaderMaterial({
+      side: THREE.BackSide, fog: true,
+      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { thick: { value: thick }, ink: { value: C.text } }]),
+      vertexShader: [
+        'uniform float thick;',
+        '#include <common>', '#include <morphtarget_pars_vertex>', '#include <skinning_pars_vertex>', '#include <fog_pars_vertex>',
+        'void main(){',
+        '  #include <beginnormal_vertex>', '  #include <morphnormal_vertex>', '  #include <skinbase_vertex>', '  #include <skinnormal_vertex>',
+        '  #include <begin_vertex>', '  #include <morphtarget_vertex>', '  #include <skinning_vertex>',
+        '  transformed += normalize(objectNormal) * thick;',
+        '  vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);',
+        '  gl_Position = projectionMatrix * mvPosition;',
+        '  #include <fog_vertex>',
+        '}'].join('\n'),
+      fragmentShader: ['uniform vec3 ink;', '#include <common>', '#include <fog_pars_fragment>',
+        'void main(){ gl_FragColor = vec4(ink, 1.0);', '  #include <colorspace_fragment>', '  #include <fog_fragment>', '}'].join('\n')
+    });
+    m.userData.shared = true;
+    return (skinOutlineCache[key] = m);
+  }
+
+  function buildModel(gltf) {
+    var model = gltf.scene, clips = clipTable(gltf.animations || []);
+    if (!clips.idle && !clips.walk && !clips.run) console.info('[야호] 모델에 idle·walk·run 클립이 없어요. 있는 클립: ' + (gltf.animations || []).map(function (c) { return c.name; }).join(', '));
+    var fit = new THREE.Group(); fit.add(model);
+    var holder = new THREE.Group(); holder.add(fit);
+    var meshes = [];
+    model.traverse(function (o) {
+      if (!o.isMesh) return;
+      meshes.push(o);
+      o.castShadow = true; o.receiveShadow = false;
+      if (o.isSkinnedMesh) o.frustumCulled = false;   /* 움직이면 상자 밖으로 나가 깜빡이는 것 막기 */
+      if (MODEL.toon) {
+        /* 툰 재질로 바꾸기: 색·그림(map)만 옮긴다 */
+        var olds = Array.isArray(o.material) ? o.material : [o.material];
+        var news = olds.map(function (mt) {
+          if (mt.isMeshBasicMaterial) return mt;   /* 빛을 안 받는 재질은 그대로 */
+          var x = { transparent: !!mt.transparent, opacity: mt.opacity == null ? 1 : mt.opacity, alphaTest: mt.alphaTest || 0, side: mt.side, vertexColors: !!mt.vertexColors, depthWrite: mt.depthWrite !== false };
+          if (mt.map) x.map = mt.map;
+          return toon(mt.color ? mt.color.clone() : C.white.clone(), x);
+        });
+        olds.forEach(function (mt) {
+          if (mt.isMeshBasicMaterial) return;
+          for (var k in mt) { var v = mt[k]; if (v && v.isTexture && v !== mt.map) v.dispose(); }
+          mt.dispose();
+        });
+        o.material = Array.isArray(o.material) ? news : news[0];
+      }
+    });
+
+    /* 동작 */
+    var mixer = new THREE.AnimationMixer(model), actions = {};
+    function act(clip) {
+      if (!clip) return null;
+      if (!actions[clip.uuid]) actions[clip.uuid] = mixer.clipAction(clip);
+      return actions[clip.uuid];
+    }
+    function pick(name) {
+      if (clips[name]) return { clip: clips[name], real: true };
+      var sub = name === 'dash' ? (clips.run || clips.walk) : name === 'run' ? clips.walk : name === 'walk' ? clips.run : null;
+      return { clip: sub || clips.idle || clips.walk || gltf.animations[0] || null, real: false };
+    }
+
+    /* 크기·방향·원점 맞추기: 가만히 선 자세로 재서 키 1.6, 발바닥이 0, 가운데가 원점 */
+    fit.rotation.y = MODEL.turn;
+    var first = act(pick('idle').clip);
+    if (first) { first.play(); mixer.update(0); }
+    holder.updateMatrixWorld(true);
+    if (MODEL.fit) {
+      meshes.forEach(function (o) { if (o.isSkinnedMesh) { o.skeleton.update(); o.boundingBox = null; o.boundingSphere = null; } });
+      var box = new THREE.Box3().setFromObject(fit), h = box.max.y - box.min.y;
+      var s = h > 1e-4 && isFinite(h) ? MODEL.height / h : 1, cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
+      fit.scale.setScalar(s);
+      fit.position.set(-cx * s, -box.min.y * s, -cz * s);
+      holder.updateMatrixWorld(true);
+    }
+
+    /* 검정 외곽선: 화면에서 마네킹과 같은 두께가 되게 메시 크기로 나눈다 */
+    if (MODEL.outline) {
+      var ws = new THREE.Vector3();
+      meshes.forEach(function (o) {
+        if (!o.geometry.attributes.normal) return;
+        /* 비치는 재질(머리카락 카드·속눈썹 등)은 외곽선이 검은 판으로 보이니 뺀다 */
+        if ((Array.isArray(o.material) ? o.material : [o.material]).some(function (mt) { return mt.transparent || mt.alphaTest > 0; })) return;
+        o.getWorldScale(ws);
+        var th = MODEL.outlineWidth / Math.max(1e-6, (Math.abs(ws.x) + Math.abs(ws.y) + Math.abs(ws.z)) / 3), ol;
+        if (o.isSkinnedMesh) {
+          ol = new THREE.SkinnedMesh(o.geometry, skinOutlineMaterial(th));
+          ol.bind(o.skeleton, o.bindMatrix);
+          ol.bindMode = o.bindMode;
+          ol.frustumCulled = false;
+          ol.castShadow = false; ol.receiveShadow = false;
+          ol.userData.isOutline = true;
+          o.add(ol);
+        } else outline(o, th);
+      });
+    }
+    holder.remove(fit);
+    var root = new THREE.Group(); root.add(fit);
+
+    /* 섞기: 동작마다 목표 무게(0/1)를 두고 FADE초 동안 직선으로 옮긴다
+     * (three의 crossFadeTo는 빨리 연달아 바꾸면 무게가 1로 튀어서 직접 한다) */
+    var state = 'idle', prev = 'idle', speed = 0, cur = first, once = 0;
+    var FADE = .25, MOVE = { walk: 1, run: 1, dash: 1 }, NAMES = ['idle', 'walk', 'run', 'dash', 'shout', 'cheer'];
+    var blend = [];   /* { a: 액션, w: 지금 무게, goal: 목표 무게 } */
+    function slot(a) { for (var i = 0; i < blend.length; i++) if (blend[i].a === a) return blend[i]; var x = { a: a, w: 0, goal: 0 }; blend.push(x); return x; }
+    if (first) { var s0 = slot(first); s0.w = s0.goal = 1; }
+    function play(name) {
+      if (NAMES.indexOf(name) < 0) return;
+      var oneShot = name === 'shout' || name === 'cheer';
+      if (!oneShot && name === state) return;
+      if (oneShot && state !== 'shout' && state !== 'cheer') prev = state;
+      var p = pick(name), next = act(p.clip);
+      state = name;
+      if (oneShot) {
+        once = p.real ? p.clip.duration : SHOUT_HOLD;
+        if (next && p.real) { next.setLoop(THREE.LoopOnce, 1); next.clampWhenFinished = true; }
+      } else once = 0;
+      if (!next) return;
+      if (next === cur) {
+        /* 같은 클립(예: 대시 클립이 없어 run 그대로)이면 빠르기만 바뀐다. 진짜 외치기 클립만 처음부터 다시 */
+        if (oneShot && p.real) { next.reset(); next.play(); }
+        return;
+      }
+      var sn = slot(next);
+      if (sn.w <= 0.001 || (oneShot && p.real)) { next.reset(); next.setEffectiveWeight(0); next.play(); sn.w = 0; }
+      blend.forEach(function (x) { x.goal = x === sn ? 1 : 0; });
+      cur = next;
+    }
+    function setSpeed(v) { speed = Math.max(0, v || 0); }
+    function update(dt) {
+      if (once > 0) {
+        once -= dt;
+        if (once <= 0) {   /* 한 번 끝났으면 앞 동작으로 (서 있는데 걷기였으면 가만히) */
+          var back = prev === 'shout' || prev === 'cheer' ? 'idle' : prev;
+          if (MOVE[back] && speed < .06) back = 'idle';
+          state = '_'; play(back);
+        }
+      }
+      var step = dt / FADE;
+      for (var i = 0; i < blend.length; i++) {
+        var x = blend[i];
+        if (x.w === x.goal) continue;
+        x.w = x.goal > x.w ? Math.min(x.goal, x.w + step) : Math.max(x.goal, x.w - step);
+        if (x.w <= 0) x.a.stop(); else x.a.setEffectiveWeight(x.w);
+      }
+      if (cur) {
+        /* 걷기·달리기는 이동 속도 ÷ 그 클립의 1배속 속도 → 발이 미끄러지지 않게 */
+        var ts = 1, g = MODEL.gait, clip = cur.getClip();
+        if (MOVE[state]) {
+          ts = speed / (clip === clips.dash ? g.dash : clip === clips.run ? g.run : g.walk);
+          if (state === 'dash' && clip !== clips.dash) ts = Math.max(MODEL.dashBoost, ts);
+          ts = Math.max(.4, Math.min(2.6, ts || 0));
+        }
+        cur.setEffectiveTimeScale(ts);
+      }
+      mixer.update(dt);
+    }
+    return {
+      object: root, setSpeed: setSpeed, play: play, update: update,
+      get state() { return state === '_' ? 'idle' : state; },
+      clips: Object.keys(clips)
+    };
+  }
+
   /* ---------- 렌더러 · 카메라 ---------- */
   var stage = $('stage'), host = $('world'), renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: !low, powerPreference: 'high-performance' }); }
@@ -349,7 +628,12 @@
 
   /* ---------- 장면 바꾸기 ---------- */
   var scenes = {}, cur = null, curName = null, busy = false;
-  var player = createPlayer();
+  /* 모델 경로: 주소 ?model=<경로>가 있으면 그것, none이면 마네킹.
+   * 남의 사이트 파일을 읽지 않게 assets/models/ 안의 .glb만 받는다(다른 값은 무시) */
+  var modelUrl = PLAYER_MODEL, qm = q.get('model');
+  if (qm === 'none') modelUrl = '';
+  else if (qm && /^assets\/models\/[\w\-\/]+\.glb$/.test(qm)) modelUrl = qm;
+  var player = createPlayer({ model: modelUrl });
   var ctx = { THREE: THREE, renderer: renderer, camera: camera, mtId: mtId, player: player, ui: ui };
 
   function register(name, scene) { scenes[name] = scene; }
