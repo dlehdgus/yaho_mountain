@@ -3,6 +3,7 @@
  * 핑크 아노락 + 보라 배색 + 핑크 호피 소매, 남색 플리츠 스커트, 검정 레깅스, 흰 레그워머, 핑크 등산화,
  * 핑크 배낭, 트레킹 폴)를 three.js 도형으로 만든다. 그림 파일 없이 코드만으로 그린다(얼굴은 캔버스 그림).
  *
+ * 동작에 hello(한 손 들고 인사)도 있다 (지도 화면용)
  * 쓰는 법: var sue = YAHO_SUE.create(THREE, { poles: true, style: 'toon' | 'anime' | 'soft' })
  *   → { object, setSpeed(m_per_s), play('idle'|'walk'|'run'|'dash'|'shout'|'cheer'), update(dt), setFace(name|null) }
  *   common.js의 createPlayer()와 바깥 모양이 같다(발바닥이 원점, 앞이 +Z, 키 약 1.6). 그래서 나중에
@@ -402,16 +403,17 @@
     root.scale.setScalar(opt.scale || 1);
 
     /* ---------- 움직임 (common.js 마네킹과 같은 동작 + 포니테일·표정) ---------- */
-    var P = { stride: 0, lean: 0, bob: 0, armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 0 };
+    var P = { stride: 0, lean: 0, bob: 0, armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 0, hi: 0 };   /* hi: 한 손 들고 흔들기(인사) */
     var GOAL = {
       idle:  { stride: 0,    lean: .02, bob: 0,   armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 0 },
+      hello: { stride: 0,    lean: .02, bob: 0,   armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 0, hi: 1 },
       walk:  { stride: .6,   lean: .08, bob: .05, armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 0 },
       run:   { stride: 1,    lean: .32, bob: .11, armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 0 },
       dash:  { stride: 1.25, lean: .58, bob: .07, armUp: 0, mouth: 0, wave: 0, jump: 0, armBack: 1 },
       shout: { stride: 0,    lean: -.1, bob: 0,   armUp: 0, mouth: 1, wave: 0, jump: 0, armBack: 0 },
       cheer: { stride: 0,    lean: 0,   bob: 0,   armUp: 1, mouth: 0, wave: 1, jump: 1, armBack: 0 }
     };
-    var AUTO_FACE = { idle: 'basic', walk: 'basic', run: 'happy', dash: 'yaho', shout: 'yaho', cheer: 'wink' };
+    var AUTO_FACE = { idle: 'basic', hello: 'happy', walk: 'basic', run: 'happy', dash: 'yaho', shout: 'yaho', cheer: 'wink' };
     var state = 'idle', prevState = 'idle', speed = 0, phase = Math.random() * 6, t = 0, shoutT = 0, SHOUT_TIME = 1.8;
     var fixedFace = null, blinkAt = 2 + Math.random() * 2, ponySwing = 0, ponyVel = 0;
 
@@ -426,7 +428,7 @@
       t += dt;
       if (state === 'shout') { shoutT += dt; if (shoutT > SHOUT_TIME) state = prevState === 'shout' ? 'idle' : prevState; }
       var g = GOAL[state], k = Math.min(1, dt * 7);
-      for (var key in P) P[key] += (g[key] - P[key]) * k;
+      for (var key in P) P[key] += ((g[key] || 0) - P[key]) * k;
       var amp = reduce ? .5 : 1;
       var cadence = Math.max(state === 'walk' || state === 'run' || state === 'dash' ? 1.2 : 0, speed / .75);
       phase += dt * cadence * Math.PI;
@@ -442,6 +444,11 @@
         a.rotation.x = rx * (1 - ab) + ab * (1.25 + sw * .12);
         a.rotation.z = sd * (.1 + up * 2.6 + waveA + ab * .22) - sd * mouth * .55;
         a.userData.elbow.rotation.x = (-(.15 + bent * .9 * (1 - up)) * (1 - mouth) - mouth * 1.5) * (1 - ab) - ab * .12;
+        if (n === 1) {   /* 인사: 한 손을 들고 팔꿈치로 흔든다 */
+          var hi = P.hi;
+          a.rotation.z += sd * hi * 2.5; a.rotation.x *= 1 - hi; a.userData.elbow.rotation.x *= 1 - hi * .6;
+          a.userData.elbow.rotation.z = sd * hi * (.35 + Math.sin(t * 9) * .4 * amp);
+        }
       });
       var bob = Math.abs(Math.cos(phase)) * P.bob * amp;
       if (state === 'idle' && !reduce) bob += Math.sin(t * 2.2) * .008;
