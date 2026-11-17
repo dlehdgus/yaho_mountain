@@ -27,7 +27,7 @@ h1 { position: fixed; top: var(--sp-2); left: var(--sp-2); margin: 0; font: 400 
 .row b { font: 600 var(--fs-xs)/1 Pretendard, sans-serif; color: var(--color-muted); width: 34px; }
 button { font: 600 var(--fs-xs)/1 Pretendard, sans-serif; height: 32px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--color-line);
   background: #fff; color: var(--color-text); cursor: pointer; }
-button.on { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+button.on, a.on button { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 </style>
 </head>
 <body>
@@ -36,10 +36,12 @@ button.on { background: var(--color-primary); border-color: var(--color-primary)
 <div class="panel">
   <div class="row" id="anims"><b>동작</b></div>
   <div class="row" id="faces"><b>표정</b></div>
+  <div class="row"><b>캐릭터</b><a id="c-sue" href="?char=sue"><button>슈갤</button></a><a id="c-curly" href="?char=curly"><button>곱슬 산악회원</button></a></div>
   <div class="row"><b>보기</b><button id="spin" class="on">빙글빙글</button><button id="poles" class="on">폴 들기</button></div>
 </div>
 <script src="assets/vendor/three.min.js"></script>
 <script src="game/sue.js"></script>
+<script src="game/curly.js"></script>
 <script>
 (function () {
   'use strict';
@@ -57,10 +59,13 @@ button.on { background: var(--color-primary); border-color: var(--color-primary)
   var ground = new THREE.Mesh(new THREE.CircleGeometry(1.4, 48), new THREE.MeshToonMaterial({ color: new THREE.Color('#2E8B57').lerp(new THREE.Color('#ffffff'), .45) }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
+  var CHAR = new URLSearchParams(location.search).get('char') === 'curly' ? 'curly' : 'sue';
+  document.querySelector('h1').textContent = CHAR === 'curly' ? '곱슬 산악회원 3D' : '슈갤 3D';
+  document.getElementById(CHAR === 'curly' ? 'c-curly' : 'c-sue').className = 'on';
   var sue, poles = true, anim = 'idle', face = null;
   function build() {
     if (sue) scene.remove(sue.object);
-    sue = YAHO_SUE.create(THREE, { poles: poles });
+    sue = CHAR === 'curly' ? YAHO_CURLY.create(THREE, { style: 'anime' }) : YAHO_SUE.create(THREE, { poles: poles, style: 'anime' });
     sue.object.traverse(function (o) { if (o.isMesh && !o.userData.isOutline) o.castShadow = true; });
     scene.add(sue.object); sue.play(anim); sue.setFace(face);
     sue.setSpeed(anim === 'walk' ? 1.2 : anim === 'run' ? 2.6 : anim === 'dash' ? 4 : 0);
@@ -68,7 +73,7 @@ button.on { background: var(--color-primary); border-color: var(--color-primary)
   build();
 
   /* 버튼 */
-  var ANIMS = [['idle', '서 있기'], ['walk', '걷기'], ['run', '달리기'], ['dash', '대시'], ['shout', '외치기'], ['cheer', '정상 환호']];
+  var ANIMS = [['idle', '서 있기'], ['hello', '인사'], ['walk', '걷기'], ['run', '달리기'], ['dash', '대시'], ['shout', '외치기'], ['cheer', '정상 환호']];
   var FACES = [[null, '자동'], ['basic', '기본'], ['happy', '행복'], ['surprise', '놀람'], ['tired', '지침'], ['yaho', '야호!'], ['wink', '윙크']];
   function buttons(box, list, onPick, cur) {
     list.forEach(function (it) {
