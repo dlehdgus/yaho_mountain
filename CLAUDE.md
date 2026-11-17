@@ -21,7 +21,7 @@ brand.md·design.md와 코드가 다르면 문서를 따른다. 두 문서는 �
 | `assets/vendor/three.min.js` | three.js (서버 없이 열림) |
 | `assets/vendor/GLTFLoader.js` | `.glb` 모델 읽기(three r160 GLTFLoader를 일반 script로 묶음, 만드는 법 `tools/vendor/build-gltfloader.mjs`). 모델이 있을 때만 `game/common.js`가 읽는다 |
 | `assets/models/` | 내 캐릭터 모델 자리(`sue.glb` + 파일로 열 때용 `sue.glb.js`, `tools/glb_to_js.py`). 없으면 마네킹. `test/`는 시험 로봇(CC0). 넣는 법은 `docs/3d-game-plan.md` 2-1 |
-| `game/map3d.js` | `index.html`의 3D 장면(2026-11-17): 남한 디오라마 지도 + 산 10곳 봉우리 + 구름. 화면마다 카메라만 옮기고, 칩은 DOM 그대로 3D 위치에 붙인다. 슈갤은 화면 위 자리(`#splash-slot`·`#greeter-slot`·`#pose-slot`)에 따로 그린다. WebGL이 없으면 예전 2D SVG 지도로 동작 |
+| `game/map3d.js` | `index.html`의 3D 장면(2026-11-17): 남한 디오라마 지도 + 산 10곳 봉우리 + 구름. 화면마다 카메라만 옮기고, 칩은 DOM 그대로 3D 위치에 붙인다. 슈갤은 3D가 아니라 2D 그림(홈 인사 `sue-greet.png`, 산 확인 포즈 `pickPose()`)을 지도 위에 올린다(캐릭터 3D는 `game.html`의 믹사모 슈갤만). WebGL이 없으면 예전 2D SVG 지도로 동작 |
 | `landing.html` | 소개(랜딩) 페이지. **나중에 새로 만들 예정이라 지금은 손대지 않는다** (`assets/shots/`도 옛 화면 그대로 둠) |
 | `assets/icon.png` · `assets/splash/hand.png` | 앱 아이콘(거꾸로 든 브이 손) · 시작 화면 손 그림 |
 | `assets/characters/` | 슈갤 기본 포즈(greet·cheer·front·wink·yaho). `index.html`은 greet(홈)만, 나머지는 `landing.html`이 씀 |

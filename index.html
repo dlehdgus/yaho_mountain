@@ -191,10 +191,6 @@ a.btn { text-decoration: none; }
 .phone.has3d .splash-svg, .phone.has3d .mt-bg > svg, .phone.has3d .mt-bg .photo { display: none; }
 .phone.has3d .mt-bg { background: transparent; }
 .phone.has3d .mt-scrim { background: linear-gradient(color-mix(in srgb, var(--ink) 30%, transparent), transparent 30%); }
-.sue-slot { position: absolute; pointer-events: none; }
-#splash-slot { left: 16%; right: 16%; top: 9%; height: 42%; }
-.map .greeter.sue-slot { right: 2%; bottom: 6%; height: 22%; width: 30%; }
-.mt-pose.sue-slot { right: 0; width: 132px; height: 210px; bottom: calc(100% - 40px); }
 .fx::before { color: var(--ink); -webkit-text-stroke-color: var(--ink); }
 .jp-sticker .jp, .jp-sticker .sub { -webkit-text-stroke-color: var(--ink); }
 .map-title { background: var(--ink); }
@@ -217,7 +213,6 @@ a.btn { text-decoration: none; }
 .phone.splash-3d .splash-svg .decor,
 .phone.splash-3d .splash-svg .splash-sky-layer,
 .phone.splash-3d .splash-svg .foreground-hill { display: none; }
-.phone.splash-3d #splash-slot { display: none; }
 .phone.splash-3d .splash-svg .splash-hero {
   transform: translateY(75px);
   filter: drop-shadow(0 12px 16px color-mix(in srgb, var(--color-text) 18%, transparent));
@@ -322,7 +317,6 @@ a.btn { text-decoration: none; }
         </svg>
         <p class="fx splash-title" data-text="야호산악회"><span>야호산악회</span></p>
       </div>
-      <div class="sue-slot" id="splash-slot" aria-hidden="true"></div>
       <div class="status"><span>9:41</span><i aria-hidden="true"></i></div>
       <div class="splash-spacer"></div>
       <p class="splash-hint">화면을 누르면 시작해요~</p>
@@ -364,7 +358,7 @@ a.btn { text-decoration: none; }
         <p class="mt-loc" id="mountain-loc">서울 관악구</p>
       </div>
       <div class="mt-sheet">
-        <div class="mt-pose sue-slot" id="pose-slot" role="img" aria-label="산 앞에서 포즈를 취한 회장 슈갤"></div>
+        <img class="mt-pose" id="mountain-pose" alt="">
         <p class="mt-say" id="mountain-say">연주대 절벽 위에서 크게 외쳐볼까요~✨</p>
         <dl class="mt-stats">
           <div><dt id="mountain-peak">연주대</dt><dd id="mountain-h">632m</dd></div>
@@ -379,7 +373,7 @@ a.btn { text-decoration: none; }
 
 </main>
 <!-- 지도는 위경도를 바탕으로 단순화한 그림이라 실제 경계와 다를 수 있다. 캐릭터·앱 아이콘은 임시 에셋 -->
-<!-- 3D: three.js(서버 없이 열림) → 슈갤 3D → 3D 지도 장면. 못 띄우면(WebGL 없음) 예전 2D 지도로 그대로 동작한다 -->
+<!-- 3D: three.js(서버 없이 열림) → 3D 지도 장면. 못 띄우면(WebGL 없음) 예전 2D 지도로 그대로 동작한다. 슈갤은 지도 위 2D 그림(인사·포즈) -->
 <script src="assets/vendor/three.min.js"></script>
 <script src="game/map3d.js"></script>
 
@@ -551,7 +545,7 @@ a.btn { text-decoration: none; }
     }).join('');
     $('korea-map').innerHTML = (has3d ? '' : svg) + chips +
       '<div class="jp-sticker sm" aria-hidden="true"><span class="jp">ヤッホー！</span><span class="sub">얏호~!</span></div>' +
-      (has3d ? '<div class="greeter sue-slot" id="greeter-slot" role="img" aria-label="손 흔드는 회장 슈갤"></div>' : '<img class="greeter bob" src="' + IMG.greet + '" alt="손 흔드는 회장 갸루언니">') +
+      '<img class="greeter bob" src="' + IMG.greet + '" alt="손 흔드는 회장 갸루언니">' +
       '<p class="say" aria-live="polite">' + SAY[state.region] + '</p>';
   }
   /* 같은 버튼을 0.4초 안에 두 번 누르면(더블클릭·두 번 탭) 다음 화면으로 넘어간다 */
@@ -727,7 +721,9 @@ a.btn { text-decoration: none; }
     $('mountain-go').href = 'game.html?mt=' + encodeURIComponent(state.mountain);
     $('mountain-lv').textContent = LV_NAME[lv];
     $('mountain-lv').parentNode.setAttribute('data-lv', lv);
-    $('pose-slot').setAttribute('aria-label', m.name + ' 앞에서 포즈를 취한 회장 슈갤');
+    var poseImg = $('mountain-pose');
+    poseImg.src = 'assets/characters/poses/pose-' + pose.n + '.webp';
+    poseImg.alt = m.name + ' 앞에서 ' + pose.alt;
     $('mountain-scene').innerHTML =
       '<svg viewBox="0 0 268 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + m.name + ' 일러스트">' +
         sceneSky(250) +

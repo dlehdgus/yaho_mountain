@@ -1,6 +1,6 @@
 /* game/map3d.js — 지도 페이지(index.html)의 3D 장면 (2026-11-17)
  * 셀 애니풍(game.html과 같은 그림체): 남한 땅이 장난감 디오라마처럼 바다 위에 떠 있고, 산 10곳이 작은 3D 봉우리로 솟아 있다.
- * 화면(시작 · 전국 지도 · 지역 지도 · 산 확인)마다 카메라만 옮긴다. 슈갤 3D(game/sue.js)는 화면 위 자리(slot)에 따로 그린다.
+ * 화면(시작 · 전국 지도 · 지역 지도 · 산 확인)마다 카메라만 옮긴다. 슈갤은 index.html이 2D 그림(인사·포즈)으로 지도 위에 올린다.
  *
  * YAHO_MAP3D.init({ canvas, phone, data })   data = index.html의 지도 자료(KOREA_D, PROV, SEOUL_NAT_D, SEOUL_D, HAN_D, JEJU, ULLEUNG, DOKDO, REGIONS, MTS)
  * YAHO_MAP3D.show(screen, state, instant)   카메라를 그 화면 자리로 (0.7초 동안 날아감, instant면 바로)
@@ -15,6 +15,9 @@
   if (!THREE) return;
   var V3 = THREE.Vector3;
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* 오래된 폰(메모리 2GB 이하 또는 코어 4개 이하): 픽셀 비율 1.25 + 단순 그림자. game/common.js와 같은 기준 */
+  var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && innerWidth < 900);
+  var low = mobile && ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4));
 
   function H(h, s, l) { return new THREE.Color().setHSL(h, s, l); }
   function mix(a, b, t) { return a.clone().lerp(b, t); }
@@ -84,12 +87,11 @@
     var D = opt.data;
     R.D = D; R.phone = opt.phone; R.canvas = opt.canvas;
     var renderer;
-    try { renderer = new THREE.WebGLRenderer({ canvas: opt.canvas, antialias: true }); } catch (e) { return false; }
+    try { renderer = new THREE.WebGLRenderer({ canvas: opt.canvas, antialias: !low }); } catch (e) { return false; }
     R.renderer = renderer;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1.25 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-    renderer.autoClear = false;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = low ? THREE.BasicShadowMap : THREE.PCFShadowMap;
 
     var scene = R.scene = new THREE.Scene();
     R.camera = new THREE.PerspectiveCamera(36, 1, 1, 3000);
@@ -107,7 +109,7 @@
     /* 빛: 그늘이 보라빛으로 */
     scene.add(new THREE.HemisphereLight(H(.7, .55, .82), H(.8, .35, .72), 1.45));
     var sun = new THREE.DirectionalLight(mix(C.white, C.warning, .12), 1.6);
-    sun.position.set(-90, 160, 70); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    sun.position.set(-90, 160, 70); sun.castShadow = true; sun.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
     var sc = sun.shadow.camera; sc.left = -150; sc.right = 150; sc.top = 190; sc.bottom = -190; sc.near = 10; sc.far = 450;
     sun.shadow.bias = -.0008; sun.shadow.normalBias = .3;
     scene.add(sun, sun.target);
@@ -129,17 +131,10 @@
     buildTrees(D);
     buildClouds();
 
-    /* 슈갤: 화면 위 자리(slot)에 따로 그리는 작은 장면 */
-    R.sueScene = new THREE.Scene();
-    R.sueScene.add(new THREE.HemisphereLight(H(.7, .55, .82), H(.8, .35, .72), 1.45));
-    var s2 = new THREE.DirectionalLight(mix(C.white, C.warning, .12), 1.6); s2.position.set(-2, 4, 3); R.sueScene.add(s2);
-    R.sueCam = new THREE.PerspectiveCamera(28, 1, .1, 50);
-    if (window.YAHO_SUE) {
-      R.sue = window.YAHO_SUE.create(THREE, { style: 'anime', poles: false });
-      R.sueScene.add(R.sue.object);
-      var shadow = new THREE.Mesh(new THREE.CircleGeometry(.38, 32), new THREE.MeshBasicMaterial({ color: mix(INK, C.white, .55), transparent: true, opacity: .35, depthWrite: false }));
-      shadow.rotation.x = -Math.PI / 2; shadow.position.y = .005; R.sueScene.add(shadow);
-    }
+    /* 칩을 붙일 3D 자리: 매 프레임 새로 만들지 않게 한 번만 */
+    R.chipAt = {};
+    D.REGIONS.forEach(function (r) { R.chipAt['r:' + r.id] = W(r.chip[0], r.chip[1], 1.5); });
+    for (var id in R.mts) { var q = R.mts[id]; R.chipAt['m:' + id] = q.g.position.clone().add(new V3(0, q.h * 1.05, 0)); }
 
     R.cam = { pos: new V3(0, 400, 300), look: new V3(), fromPos: new V3(), fromLook: new V3(), toPos: new V3(), toLook: new V3(), t: 1, dur: .7, done: null };
     R.state = { screen: null, region: 'seoul', mountain: 'gwanak' };
@@ -338,14 +333,6 @@
     R.state.screen = screen; R.state.region = st.region; R.state.mountain = st.mountain;
     M.select(st);
     moveCam(camFor(screen, st), instant || first);
-    if (R.sue) {
-      if (screen === 'splash') { R.sue.play('hello'); R.sue.setFace('happy'); }
-      else if (screen === 'home') { R.sue.play('hello'); R.sue.setFace(null); }
-      else if (screen === 'mountain') {
-        var pick = ['cheer', 'hello', 'idle'][Math.floor(Math.random() * 3)];
-        R.sue.play(pick); R.sue.setFace(pick === 'idle' ? 'wink' : null);
-      }
-    }
   };
   M.select = function (st) {
     if (!R.D) return;
@@ -361,50 +348,26 @@
   };
 
   /* ---------- 칩(DOM)을 3D 위치에 붙이기 ---------- */
+  /* 지금 보이는 화면의 칩만 옮긴다(전국 지도면 지역 칩, 지역 지도면 산 칩). 3D 자리는 init에서 한 번 만든 R.chipAt */
   var tmp = new V3();
-  function project(v, rect) {
-    tmp.copy(v).project(R.camera);
-    return { x: (tmp.x + 1) / 2 * rect.width, y: (1 - tmp.y) / 2 * rect.height, ok: tmp.z < 1 && tmp.z > -1 };
-  }
-  function placeChips(rect) {
-    var D = R.D;
-    document.querySelectorAll('#korea-map [data-region]').forEach(function (el) {
-      var r = regionOf(el.getAttribute('data-region')), p = project(W(r.chip[0], r.chip[1], 1.5), rect);
-      el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; el.style.visibility = p.ok ? '' : 'hidden';
-    });
-    document.querySelectorAll('#region-map [data-mt]').forEach(function (el) {
-      var q = R.mts[el.getAttribute('data-mt')]; if (!q) return;
-      var p = project(q.g.position.clone().add(new V3(0, q.h * 1.05, 0)), rect);
-      el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; el.style.visibility = p.ok ? '' : 'hidden';
-    });
-  }
-
-  /* ---------- 슈갤을 화면 위 자리(slot)에 그리기 ---------- */
-  function slotRect() {
-    var ids = { splash: 'splash-slot', home: 'greeter-slot', mountain: 'pose-slot' }, id = ids[R.state.screen];
-    var el = id && document.getElementById(id);
-    if (!el || !el.offsetParent) return null;
-    return el.getBoundingClientRect();
-  }
-  function drawSue(rect, cRect, dt) {
-    if (!R.sue) return;
-    R.sue.update(dt);
-    var x = rect.left - cRect.left, y = rect.top - cRect.top, w = rect.width, h = rect.height;
-    if (w < 4 || h < 4) return;
-    var r = R.renderer, ch = cRect.height;
-    R.sueCam.aspect = w / h; R.sueCam.updateProjectionMatrix();
-    var dist = 2.15 / (2 * Math.tan(R.sueCam.fov * Math.PI / 360));
-    R.sueCam.position.set(Math.sin(.32) * dist, .95 + .35, Math.cos(.32) * dist); R.sueCam.lookAt(0, .92, 0);
-    r.setViewport(x, ch - y - h, w, h); r.setScissor(x, ch - y - h, w, h); r.setScissorTest(true);
-    r.clearDepth(); r.render(R.sueScene, R.sueCam);
-    r.setScissorTest(false);
+  function placeChips(w, h) {
+    var sel = R.state.screen === 'home' ? '#korea-map [data-region]' : R.state.screen === 'region' ? '#region-map [data-mt]' : null;
+    if (!sel) return;
+    var list = document.querySelectorAll(sel);
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i], key = el.hasAttribute('data-mt') ? 'm:' + el.getAttribute('data-mt') : 'r:' + el.getAttribute('data-region'), v = R.chipAt[key];
+      if (!v) continue;
+      tmp.copy(v).project(R.camera);
+      el.style.left = (tmp.x + 1) / 2 * w + 'px'; el.style.top = (1 - tmp.y) / 2 * h + 'px';
+      el.style.visibility = tmp.z < 1 && tmp.z > -1 ? '' : 'hidden';
+    }
   }
 
   function loop(now) {
     requestAnimationFrame(loop);
     var dt = Math.min(.05, (now - R.last) / 1000); R.last = now;
-    var cv = R.canvas, cRect = cv.getBoundingClientRect(), w = cv.clientWidth, h = cv.clientHeight;
-    if (!w || !h) return;
+    var cv = R.canvas, w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h || document.hidden) return;
     var r = R.renderer, size = r.getSize(tmp);
     if (size.x !== w || size.y !== h) { r.setSize(w, h, false); R.camera.aspect = w / h; R.camera.updateProjectionMatrix(); if (R.cam.t >= 1) moveCam(camFor(R.state.screen, R.state), true); }
     /* 카메라 날기 */
@@ -428,9 +391,8 @@
       var sc = on && !reduce ? 1 + Math.max(0, Math.sin(now / 260)) * .04 : 1; q.body.scale.set(1, sc, 1);
     }
     R.clouds.forEach(function (g) { g.position.x += dt * g.userData.speed; if (g.position.x > 320) g.position.x = -320; });
-    r.setViewport(0, 0, w, h); r.clear(); r.render(R.scene, R.camera);
-    placeChips(cRect);
-    var sr = slotRect(); if (sr) drawSue(sr, cRect, dt); else if (R.sue) R.sue.update(dt);
+    r.render(R.scene, R.camera);
+    placeChips(w, h);
   }
 
   M._debug = R;

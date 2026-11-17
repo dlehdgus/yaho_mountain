@@ -82,7 +82,7 @@
     dummy: mix(C.muted, C.white, .5),       /* 마네킹 회색 */
     dummyDark: mix(C.muted, C.white, .2)
   };
-  /* 셀 애니풍 (2026-11-17, forest-test.html에서 고른 그림체): 밝은 파스텔, 그늘은 보라빛, 외곽선은 자두색 */
+  /* 셀 애니풍 (2026-11-17, 팀원 sue-3d에서 고른 그림체): 밝은 파스텔, 그늘은 보라빛, 외곽선은 자두색 */
   function H(h, s, l) { return new THREE.Color().setHSL(h, s, l); }
   var ANIME = true;
   if (ANIME) {
@@ -434,14 +434,14 @@
     return out;
   }
 
-  /* 뼈대(SkinnedMesh)도 되는 검정 외곽선: 뼈대로 움직인 뒤 법선 방향으로 부풀린 뒷면 */
+  /* 뼈대(SkinnedMesh)도 되는 외곽선(색은 INK, 애니풍이면 자두색): 뼈대로 움직인 뒤 법선 방향으로 부풀린 뒷면 */
   var skinOutlineCache = {};
   function skinOutlineMaterial(thick) {
     var key = thick.toFixed(5);
     if (skinOutlineCache[key]) return skinOutlineCache[key];
     var m = new THREE.ShaderMaterial({
       side: THREE.BackSide, fog: true,
-      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { thick: { value: thick }, ink: { value: C.text } }]),
+      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { thick: { value: thick }, ink: { value: INK } }]),
       vertexShader: [
         'uniform float thick;',
         '#include <common>', '#include <morphtarget_pars_vertex>', '#include <skinning_pars_vertex>', '#include <fog_pars_vertex>',
