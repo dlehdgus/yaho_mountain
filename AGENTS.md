@@ -1,7 +1,7 @@
 # 야호산악회 — 코딩 에이전트 작업 안내
 
 대학생 팀 프로젝트. 현실에서 소리 지를 곳이 없는 사람이 쌓인 말을 들고 산에 올라, 정상에서 외치고 내려오는 스트레스 해소 서비스.
-갸루 컨셉의 산악회 회장 캐릭터 **슈갤(SUE GAL)** 이 같이 올라간다.
+갸루 컨셉의 산악회 회장 캐릭터 **갸루미** 가 같이 올라간다(2026-11-24 사용자가 이름을 슈갤 → 갸루미로 바꿈. 문서·코드에 남은 "슈갤"은 같은 캐릭터. brand.md는 아직 옛 이름).
 
 설명과 답변은 한국어로, 쉬운 말로 한다. 디자인 용어나 코드 용어를 쓸 때는 한 줄 풀이를 붙인다.
 
@@ -22,11 +22,10 @@ brand.md·design.md와 코드가 다르면 문서를 따른다. 두 문서는 �
 | `assets/vendor/three.min.js` | three.js (서버 없이 열림) |
 | `assets/vendor/GLTFLoader.js` | `.glb` 모델 읽기(three r160 GLTFLoader를 일반 script로 묶음, 만드는 법 `tools/vendor/build-gltfloader.mjs`). 모델이 있을 때만 `game/common.js`가 읽는다 |
 | `assets/models/` | 내 캐릭터 모델 자리(`sue.glb` + 파일로 열 때용 `sue.glb.js`, `tools/glb_to_js.py`). 없으면 마네킹. `test/`는 시험 로봇(CC0). 넣는 법은 `docs/3d-game-plan.md` 2-1 |
-| `game/map3d.js` | `index.html`의 3D 장면(2026-11-17): 남한 디오라마 지도 + 산 10곳 봉우리 + 구름. 화면마다 카메라만 옮기고, 칩은 DOM 그대로 3D 위치에 붙인다. 슈갤은 3D가 아니라 2D 그림(홈 인사 `sue-greet.png`, 산 확인 포즈 `pickPose()`)을 지도 위에 올린다(캐릭터 3D는 `game.html`의 믹사모 슈갤만). WebGL이 없으면 예전 2D SVG 지도로 동작 |
+| `game/map3d.js` | `index.html`의 3D 장면(2026-11-17): 남한 디오라마 지도 + 산 10곳 봉우리 + 구름. 화면마다 카메라만 옮기고, 칩은 DOM 그대로 3D 위치에 붙인다. 슈갤(갸루미)은 3D가 아니라 2D 그림(홈 인사 `garumi-peace.webp`, 산 확인 포즈 `pickPose()`)을 지도 위에 올린다(캐릭터 3D는 `game.html`의 믹사모 슈갤만). WebGL이 없으면 예전 2D SVG 지도로 동작 |
 | `landing.html` | 소개(랜딩) 페이지. **나중에 새로 만들 예정이라 지금은 손대지 않는다** (`assets/shots/`도 옛 화면 그대로 둠) |
 | `assets/icon.png` · `assets/splash/hand.png` | 앱 아이콘(거꾸로 든 브이 손) · 시작 화면 손 그림 |
-| `assets/characters/` | 슈갤 기본 포즈(greet·cheer·front·wink·yaho). `index.html`은 greet(홈)만, 나머지는 `landing.html`이 씀 |
-| `assets/characters/poses/` | 갸루 포즈 6종(`pose-1~6.webp`). 산 확인 화면에서 산마다 랜덤(`pickPose()`) |
+| `assets/characters/` | 갸루미 캐릭터 시트 `garumi-sheet.png`(2026-11-24)와 거기서 잘라 낸 8장 `garumi-<포즈>.webp`(front·side·back·peace·run·heart·sit·cheer). 홈 인사 = peace, 산 확인 포즈(`pickPose()`) = peace·run·heart·sit·cheer·side. 옛 슈갤 그림(`sue-*.png`·`poses/`)은 지움(git 기록 `282e9af`에 있음). 자르는 법: 흰 바탕을 가장자리부터 지우되 아주 하얀 픽셀만(레그워머 보호) |
 | `assets/mountain-bg/` | 산 확인 화면 배경(산별 입체 그림 10장 `<산 id>-3d.webp`, `MOUNTAIN_ART_3D`). 못 불러오면 일러스트 |
 | `assets/keycap/` | 3D 등반의 F·J 키캡(`cap-l/r`·`base-l/r.webp`, `game/climb.js`) |
 | `assets/terrain/` | 산 10곳 실제 지형 자료(`<산 id>.png·json·js`, `docs/terrain-data.md`) |

@@ -1,5 +1,5 @@
 /* game/map3d.js — 지도 페이지(index.html)의 3D 장면 (2026-11-17)
- * 셀 애니풍(game.html과 같은 그림체): 남한 땅이 장난감 디오라마처럼 바다 위에 떠 있고, 산 10곳이 작은 3D 봉우리로 솟아 있다.
+ * 셀 애니풍(game.html과 같은 그림체): 남한 땅이 장난감 디오라마처럼 바다 위에 떠 있고, 산 10곳만 산마다 다른 작은 3D 봉우리로 솟아 있다(흩뿌린 나무는 작은 산처럼 보여서 뺐다, 2026-11-24).
  * 화면(시작 · 전국 지도 · 지역 지도 · 산 확인)마다 카메라만 옮긴다. 슈갤은 index.html이 2D 그림(인사·포즈)으로 지도 위에 올린다.
  *
  * YAHO_MAP3D.init({ canvas, phone, data })   data = index.html의 지도 자료(KOREA_D, PROV, SEOUL_NAT_D, SEOUL_D, HAN_D, JEJU, ULLEUNG, DOKDO, REGIONS, MTS)
@@ -128,7 +128,6 @@
 
     buildLand(D);
     buildMountains(D);
-    buildTrees(D);
     buildClouds();
 
     /* 칩을 붙일 3D 자리: 매 프레임 새로 만들지 않게 한 번만 */
@@ -212,45 +211,127 @@
   function seoulPts(list) {
     return list.map(function (p) { return [39.1 + (p[0] - 14.3) / 239.4 * 16.6, 56.7 + (p[1] - 10.8) / 194 * 14]; });
   }
+  /* 3D 지도에서 산을 놓을 자리(전국 지도 좌표, 2026-11-24). 실제 위치를 그대로 쓰면 덕유산·지리산처럼 지역 끝에 붙거나
+     서울 세 산이 한데 뭉쳐서, 지역 지도에서 보기 좋게 지역 가운데 쪽으로 옮겼다(지역 칩과는 조금 떨어지게). 서울은 서로 더 떨어뜨림 */
+  var MAP_POS = {
+    seorak: [100, 40], songni: [90, 116], gyeryong: [42, 131], deogyu: [51, 172], juwang: [128, 115], jiri: [109, 195], halla: [27.4, 290.7],
+    bukhan: [48.5, 59.6], inwang: [43, 62.2], gwanak: [50, 68.2]
+  };
+  /* 지역 지도에서 산이 화면 폭의 약 1/4로 비슷하게 보이도록 맞춘 배율(지역마다 보이는 범위가 달라서). 재는 법: 지역 화면 카메라로 산 상자를 화면에 투영 */
+  var MAP_SIZE = { seorak: 1.33, songni: 1.14, gyeryong: 1.41, deogyu: .86, jiri: .71, juwang: 1.33, halla: .89, gwanak: .96, bukhan: 1.15, inwang: 1.04 };
   function mtXY(id) {
+    if (MAP_POS[id]) return MAP_POS[id];
     var m = R.D.MTS[id];
     return m.region === 'seoul' ? seoulPts([m.pos])[0] : m.pos;
   }
 
-  /* ---------- 산 10곳: 산 모양(type)마다 다른 귀여운 봉우리 ---------- */
+  /* ---------- 산 10곳: 산마다 실제 특징을 살린 다른 봉우리 (2026-11-24) ---------- */
   function cone(r, h, seg) { var g = new THREE.ConeGeometry(r, h, seg || 24, 4); g.translate(0, h / 2, 0); var p = g.attributes.position; for (var k = 0; k < p.count; k++) { var y = p.getY(k) / h, f = 1 + Math.sin((1 - y) * Math.PI) * .1; p.setX(k, p.getX(k) * f); p.setZ(k, p.getZ(k) * f); } g.computeVertexNormals(); return g; }
   function dome(r, h) { var g = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(r, h, r); return g; }
+  function rockGeo(r) { var g = new THREE.IcosahedronGeometry(r, 1); g.translate(0, r * .55, 0); return g; }
+  function pillar(r, h) { var g = new THREE.CylinderGeometry(r * .82, r, h, 9, 1); g.translate(0, h / 2, 0); return g; }
+  /* 산 id → 모양 만들기. 모든 산은 (Hh 높이, Rr 반지름) 안에서 그린다. top = 정상 부분 */
+  var SHAPES = {
+    /* 설악산: 뾰족한 화강암 바위 봉우리가 줄지어 솟은 모양 + 대청봉 눈 */
+    seorak: function (A, Hh, Rr, P) {
+      A(cone(Rr, Hh * .55), P.green);
+      [[-.55, .1, .55, .75], [-.2, -.25, .45, .9], [.25, .05, .5, 1], [.6, -.2, .4, .8], [.05, .4, .38, .7]].forEach(function (s) {
+        A(cone(Rr * s[2] * .55, Hh * s[3], 7), P.rock, Rr * s[0], 0, Rr * s[1]);
+      });
+      return A(cone(Rr * .17, Hh * .22, 7), P.snow, Rr * .25, Hh * .8, Rr * .05);
+    },
+    /* 속리산: 둥근 바위(문장대)들이 얹힌 녹색 봉우리 */
+    songni: function (A, Hh, Rr, P) {
+      A(cone(Rr, Hh * .8), P.green);
+      A(cone(Rr * .55, Hh * .55), P.greenDeep, -Rr * .6, 0, Rr * .2);
+      A(rockGeo(Rr * .22), P.rock, Rr * .3, Hh * .5, Rr * .15);
+      return A(rockGeo(Rr * .26), P.rock, 0, Hh * .72, 0);
+    },
+    /* 계룡산: 닭 볏·용 등줄기처럼 작은 봉우리가 한 줄로 이어진 능선 */
+    gyeryong: function (A, Hh, Rr, P) {
+      A(dome(Rr, Hh * .45), P.green);
+      var top = null;
+      [-.7, -.35, 0, .35, .7].forEach(function (x, i) {
+        var hh = Hh * (i === 2 ? .8 : .5 + (i % 2) * .1);   /* 닭 볏처럼 둥근 혹이 줄지어 */
+        var m = A(dome(Rr * .26, hh), i === 2 ? P.rock : P.greenDeep, Rr * x, Hh * .12, -Rr * x * .25);
+        if (i === 2) top = m;
+      });
+      return top;
+    },
+    /* 덕유산: 넓고 부드러운 능선 + 하얀 상고대(서리꽃) */
+    deogyu: function (A, Hh, Rr, P) {
+      A(dome(Rr * 1.1, Hh * .7), P.green);
+      A(dome(Rr * .6, Hh * .75), P.greenDeep, Rr * .65, 0, Rr * .1);
+      A(dome(Rr * .55, Hh * .65), P.greenDeep, -Rr * .7, 0, -Rr * .05);
+      A(dome(Rr * .28, Hh * .14), P.snow, Rr * .65, Hh * .66, Rr * .1);
+      return A(dome(Rr * .38, Hh * .2), P.snow, 0, Hh * .64, 0);
+    },
+    /* 지리산: 크고 웅장한 산줄기, 봉우리 여럿이 길게 이어진다 */
+    jiri: function (A, Hh, Rr, P) {
+      A(dome(Rr * 1.15, Hh * .55), P.green);
+      [[-.85, .1, .55, .6], [-.4, -.15, .55, .75], [.45, .1, .5, .7], [.85, -.1, .45, .55]].forEach(function (s, i) {
+        A(cone(Rr * s[2], Hh * s[3], 16), i % 2 ? P.greenDeep : P.green, Rr * s[0], 0, Rr * s[1]);
+      });
+      A(cone(Rr * .55, Hh * .95, 16), P.greenDeep, Rr * .05, 0, 0);
+      return A(cone(Rr * .2, Hh * .2, 12), P.snow, Rr * .05, Hh * .76, 0);
+    },
+    /* 주왕산: 깎아지른 바위 기둥(기암)이 우뚝 선 모양 */
+    juwang: function (A, Hh, Rr, P) {
+      A(dome(Rr, Hh * .35), P.green);
+      A(pillar(Rr * .2, Hh * .7), P.cliff, -Rr * .45, 0, Rr * .15);
+      A(pillar(Rr * .18, Hh * .55), P.cliff, Rr * .5, 0, Rr * .2);
+      A(dome(Rr * .2, Hh * .1), P.greenDeep, -Rr * .45, Hh * .7, Rr * .15);
+      var top = A(pillar(Rr * .26, Hh * .9), P.cliff, 0, 0, -Rr * .1);
+      A(dome(Rr * .27, Hh * .12), P.green, 0, Hh * .9, -Rr * .1);
+      return top;
+    },
+    /* 한라산: 넓고 완만한 방패 모양 + 꼭대기 백록담 */
+    halla: function (A, Hh, Rr, P) {
+      A(dome(Rr, Hh), P.green);
+      A(dome(Rr * .5, Hh * .9), P.greenDeep, 0, 0, 0);
+      var top = A(new THREE.CylinderGeometry(Rr * .32, Rr * .36, Hh * .06, 24), P.rock, 0, Hh * .97, 0);
+      A(new THREE.CylinderGeometry(Rr * .22, Rr * .22, Hh * .02, 24), P.lake, 0, Hh * 1.0, 0, false);
+      return top;
+    },
+    /* 관악산: 바위 봉우리 + 절벽 위 작은 암자(연주대) */
+    gwanak: function (A, Hh, Rr, P) {
+      A(cone(Rr, Hh * .75), P.green);
+      var top = A(rockGeo(Rr * .3), P.rock, 0, Hh * .62, 0); top.scale.set(1, 1.3, 1);
+      A(new THREE.BoxGeometry(Rr * .22, Rr * .14, Rr * .22), P.pink, Rr * .05, Hh * .62 + Rr * .48, 0);
+      A(new THREE.ConeGeometry(Rr * .2, Rr * .14, 4), P.cliff, Rr * .05, Hh * .62 + Rr * .62, 0);
+      return top;
+    },
+    /* 북한산: 커다란 흰 화강암 봉우리 셋(백운대·인수봉·만경대) */
+    bukhan: function (A, Hh, Rr, P) {
+      A(cone(Rr, Hh * .5), P.green);
+      A(dome(Rr * .3, Hh * .7), P.rock, Rr * .45, Hh * .1, Rr * .1);    /* 인수봉: 둥근 바위 */
+      A(cone(Rr * .28, Hh * .8, 8), P.rock, -Rr * .4, Hh * .1, -Rr * .05);
+      return A(cone(Rr * .32, Hh * .95, 8), P.rock, 0, Hh * .1, -Rr * .2);
+    },
+    /* 인왕산: 낮은 언덕 + 둥근 바위(선바위) + 성곽 줄 */
+    inwang: function (A, Hh, Rr, P) {
+      A(dome(Rr, Hh * .8), P.green);
+      A(rockGeo(Rr * .2), P.rock, -Rr * .35, Hh * .45, Rr * .2);
+      for (var i = 0; i < 5; i++) { var t = i / 4 - .5; A(new THREE.BoxGeometry(Rr * .2, Rr * .09, Rr * .1), P.wall, Rr * t * 1.4, Hh * (.75 - t * t * 1.6) * .82, Rr * (.35 + t * .1), false); }
+      return A(rockGeo(Rr * .26), P.rock, Rr * .1, Hh * .68, 0);
+    }
+  };
   function buildMountains(D) {
     R.mts = {};
-    var green = toon(K.leaf), greenDeep = toon(K.leafDeep), rock = toon(K.rock), snow = toon(K.snow), lake = toon(mix(K.sea, C.info, .2));
+    var P = { green: toon(K.leaf), greenDeep: toon(K.leafDeep), rock: toon(K.rock), snow: toon(K.snow), lake: toon(mix(K.sea, C.info, .2)),
+      cliff: toon(K.cliff), pink: toon(K.pink), wall: toon(mix(K.rock, C.white, .4)) };
     Object.keys(D.MTS).forEach(function (id) {
       var m = D.MTS[id], seoul = m.region === 'seoul', xy = mtXY(id);
-      var Hh = seoul ? 1.4 + m.h / 836 * 1.8 : 5 + m.h / 1947 * 11, Rr = Hh * (m.type === 'dome' ? .85 : m.type === 'round' ? .85 : .7);
+      /* 크기는 산끼리 비슷하게(높은 산이 조금만 크다). 지역 지도에서 꽉 차 보이는 크기가 비슷하도록 지역 범위 폭에 맞춘다 */
+      var reg = regionOf(m.region), span = seoul ? 22 : reg.vb ? reg.vb[2] : 95;
+      var Hh = (seoul ? 2.3 : 7.5) * (.9 + m.h / 1947 * .25) * (seoul ? 1 : Math.max(.7, Math.min(1.2, span / 95))), Rr;
+      Hh *= MAP_SIZE[id] || 1; Rr = Hh * (m.type === 'jagged' ? .7 : .8);
+      if (id === 'halla') { Rr = Math.min(Hh * .85, 12); Hh *= .55; }
+      if (id === 'jiri' || id === 'deogyu') Rr *= 1.15;
       var g = new THREE.Group(); g.position.copy(W(xy[0], xy[1], LAND_TOP - .05)); R.scene.add(g);
       var body = new THREE.Group(); g.add(body);
       function add(geo, mat, x, y, z, th) { var mm = new THREE.Mesh(geo, mat); mm.position.set(x || 0, y || 0, z || 0); mm.castShadow = mm.receiveShadow = true; body.add(mm); if (th !== false) outline(mm, th == null ? Hh * .025 : th); return mm; }
-      var top = null;
-      if (m.type === 'dome') { Rr = Math.min(Rr, 12); Hh *= .55; }   /* 한라산: 넓고 완만한 방패 모양 */
-      if (m.type === 'dome') {
-        add(dome(Rr, Hh), green);
-        top = add(new THREE.CylinderGeometry(Rr * .32, Rr * .36, Hh * .06, 24), rock, 0, Hh * .97, 0);
-        add(new THREE.CylinderGeometry(Rr * .22, Rr * .22, Hh * .02, 24), lake, 0, Hh * 1.0, 0, false);
-      } else if (m.type === 'round') {
-        add(dome(Rr, Hh), green);
-        add(dome(Rr * .7, Hh * .7), greenDeep, Rr * .8, 0, Rr * .2);
-        add(dome(Rr * .6, Hh * .6), greenDeep, -Rr * .75, 0, -Rr * .1);
-        top = add(dome(Rr * .35, Hh * .2), m.h > 1500 ? snow : green, 0, Hh * .86, 0);
-      } else if (m.type === 'jagged') {
-        add(cone(Rr, Hh), green);
-        add(cone(Rr * .62, Hh * .72), greenDeep, Rr * .62, 0, Rr * .15);
-        add(cone(Rr * .55, Hh * .62), greenDeep, -Rr * .6, 0, -Rr * .1);
-        top = add(cone(Rr * .33, Hh * .3), m.h > 1500 ? snow : rock, 0, Hh * .72, 0);
-      } else {
-        add(cone(Rr, Hh), green);
-        add(cone(Rr * .55, Hh * .6), greenDeep, Rr * .55, 0, -Rr * .2);
-        top = add(new THREE.IcosahedronGeometry(Rr * .32, 1), rock, 0, Hh * .85, 0);
-        top.scale.set(1, .8, 1);
-      }
+      (SHAPES[id] || SHAPES.songni)(add, Hh, Rr, P);
       /* 고른 산 표시: 꼭대기 위 분홍 별 */
       var star = new THREE.Mesh(starGeo(Hh * .16), toon(K.pink)); star.position.y = Hh * 1.35; star.visible = false; g.add(star); outline(star, Hh * .015);
       R.mts[id] = { g: g, body: body, star: star, h: Hh, r: Rr, xy: xy };
@@ -260,30 +341,6 @@
     var sh = new THREE.Shape();
     for (var i = 0; i < 10; i++) { var a = i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * .45 : r; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, -Math.sin(a) * rr); }
     var g = new THREE.ExtrudeGeometry(sh, { depth: r * .35, bevelEnabled: true, bevelSize: r * .08, bevelThickness: r * .08, bevelSegments: 2 }); g.center(); return g;
-  }
-
-  /* ---------- 동글동글 나무 (땅 위에 흩뿌림) ---------- */
-  function buildTrees(D) {
-    var rr = seededRnd(11), list = [], tries = 0, korea = R.korea;
-    while (list.length < 150 && tries++ < 6000) {
-      var x = BX0 + rr() * BW, y = BY0 + rr() * 250;
-      if (!inside(korea, x, y)) continue;
-      var near = false;
-      for (var id in R.mts) { var q = R.mts[id]; if (Math.hypot(q.xy[0] - x, q.xy[1] - y) < q.r + 2) { near = true; break; } }
-      if (near || (x > 30 && x < 64 && y > 48 && y < 80)) continue;   /* 산과 서울 둘레는 비운다 */
-      list.push([x, y, 1.3 + rr() * 1, rr()]);
-    }
-    var blobs = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 10), toon(C.white), list.length * 2);
-    var trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.18, .26, 1, 6), toon(K.trunk), list.length);
-    var mtx = new THREE.Matrix4(), q0 = new THREE.Quaternion(), sv = new V3(), pv = new V3(), cols = [K.leaf, K.leafDeep, K.lime];
-    list.forEach(function (t, n) {
-      var p = W(t[0], t[1]), s = t[2];
-      mtx.compose(pv.set(p.x, LAND_TOP + .5 * s, p.z), q0, sv.set(s, s, s)); trunks.setMatrixAt(n, mtx);
-      mtx.compose(pv.set(p.x, LAND_TOP + 1.5 * s, p.z), q0, sv.set(s, s * .95, s)); blobs.setMatrixAt(n * 2, mtx); blobs.setColorAt(n * 2, cols[n % 2]);
-      mtx.compose(pv.set(p.x + .3 * s, LAND_TOP + 2.2 * s, p.z - .1 * s), q0, sv.set(s * .6, s * .58, s * .6)); blobs.setMatrixAt(n * 2 + 1, mtx); blobs.setColorAt(n * 2 + 1, cols[2]);
-    });
-    [blobs, trunks].forEach(function (im) { im.castShadow = true; im.computeBoundingSphere(); R.scene.add(im); });
-    outline(blobs, .12);
   }
 
   /* ---------- 뭉게구름 ---------- */
