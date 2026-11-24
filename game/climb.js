@@ -30,6 +30,36 @@
   var SEC_PER_100M = 17;          /* 걷기만 했을 때 높이 100m 오르는 데 걸리는 초 (15~20) */
   var HEIGHT_EXAG = 1.5;          /* 실제 지형 높이를 몇 배로 보여 줄지 (가로를 줄인 뒤 산이 너무 납작해 보이지 않게) */
   var TO_SUMMIT_MS = 1800;        /* 정상 도착 → 전망데크로 넘어가기까지 */
+  /* 키캡 소리 (2026-11-24, 진동은 하지 않기로 함)
+   * 실제 청축 녹음(assets/sound/keycap.js, 6개, docs/sound-credits.md)이 있으면 그걸 쓰고, 없거나 못 읽으면 아래 합성 "찰칵"을 쓴다 */
+  var KEY_REC_VOL = .85;          /* 녹음 크기 (녹음은 최고 -1dB로 맞춰 둠 → 합성 찰칵과 비슷한 크기) */
+  var KEY_REC_RATE = .04;         /* 녹음 재생 속도를 ±4% 흔들기 (같은 소리 반복 티 안 나게) */
+  var KEY_REC_RATE_R = .96;       /* J(오른발)는 조금 느리게(살짝 낮게) */
+  var KEY_REC_VOL_R = .9;         /*   크기도 조금 작게 */
+  var KEY_REC_UP_VOL = .22;       /* 손 뗄 때: 녹음 앞부분 "틱"만 작게 다시 (0이면 없음) */
+  var KEY_REC_UP_LEN = .014;      /*   그 "틱" 길이(초) */
+  /* 합성 "찰칵" (녹음이 없을 때 예비) */
+  var KEY_VOL = .28;              /* 키캡 소리 크기 (정상 바람 0.35, 외치기 1 기준) */
+  var KEY_CLICK_HZ = 6200;        /* ① 앞에 서는 고음 "찰칵"(클릭 판) 필터 주파수(Hz), 5~7kHz */
+  var KEY_CLICK_LEN = .005;       /*    "찰칵" 길이(초), 3~6ms. 어택 즉시 */
+  var KEY_CLICK_VOL = 1.1;        /*    "찰칵" 크기 배수 (KEY_VOL 기준, 가장 크게) */
+  var KEY_THOCK_HZ = 2600;        /* ② 단단한 바닥 "탁" 필터 주파수(Hz), 2~3kHz */
+  var KEY_THOCK_LEN = .02;        /*    "탁" 길이(초), 15~25ms */
+  var KEY_THOCK_Q = 2.2;          /*    "탁" 필터 Q (높을수록 또렷, 둔한 저음은 덜 남음) */
+  var KEY_THOCK_VOL = .7;         /*    "탁" 크기 배수 */
+  var KEY_THOCK_GAP = .004;       /*    "찰칵" 뒤 몇 초 만에 "탁" (2~8ms) */
+  var KEY_PING_HZ = 4100;         /* ③ 금속 판·스프링 울림 "핑" 높이(Hz). 높이가 고정이라 미끄러지지 않음 */
+  var KEY_PING_LEN = .04;         /*    "핑" 길이(초), 30~50ms */
+  var KEY_PING_VOL = .12;         /*    "핑" 크기 배수 (아주 작게) */
+  var KEY_UP_VOL = .45;           /* ④ 손 뗄 때 "틱" 크기 (누르는 소리 대비, 0이면 없음) */
+  var KEY_HZ_R = .92;             /* J(오른발)는 F보다 필터를 살짝 낮게 */
+  var KEY_VOL_R = .9;             /*   크기도 살짝 작게 → 두 키가 조금 다르게 들림 */
+  var KEY_JITTER = .05;           /* 누를 때마다 주파수·크기·간격을 ±5% 흔들기 (기계 소리처럼) */
+  var KEY_RUN_LEN = .75;          /* 달리기·대시 때 길이 배수 (높이는 그대로, 조금 짧게) */
+  var KEY_RUN_VOL = .85;          /* 달리기·대시 때 크기 배수 (조금 가볍게) */
+  var KEY_VOICES = 4;             /* 동시에 나는 딸깍 최대 개수 (넘으면 가장 오래된 것을 바로 줄임) */
+  var DASH_VOL = .2;              /* 대시 들어갈 때 "휘융~" 크기 */
+  var DASH_SWEEP = .38;           /* 휘융~ 길이(초) */
 
   var THREE = window.THREE, ctx, Y = window.YAHO, C = Y.C, PAL = Y.PAL, mix = Y.mix, toon = Y.toon, smooth = Y.smooth, mulberry = Y.mulberry, fmt = Y.fmt;
   var reduce = Y.reduce, low = Y.low;
@@ -552,10 +582,142 @@
     w.addEventListener('animationend', function () { w.remove(); });
   }
 
+  /* ---------- 키캡 소리 (YAHO.sound: 끄면 음량 0) ---------- */
+  /* 게이밍 청축 찰칵 = 잡음(노이즈)을 필터로 깎은 짧은 소리 여러 겹 + 높이가 고정된 아주 작은 "핑".
+   * 음 높이가 미끄러지는 소리는 쓰지 않는다(레이저처럼 들려서 뺌) */
+  var voices = [], noiseBuf = null;
+  function noise(ac) {
+    if (noiseBuf && noiseBuf.sampleRate === ac.sampleRate) return noiseBuf;
+    var n = Math.round(ac.sampleRate * .5), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return (noiseBuf = b);
+  }
+  function jitter(v) { return v * (1 + (Math.random() * 2 - 1) * KEY_JITTER); }
+  /* 노이즈 한 조각: at초에 시작, 필터(type·freq·Q), 크기 vol, len초 동안 빠르게 줄어듦 → 만든 노드들을 v에 담는다 */
+  function burst(ac, out, v, at, type, freq, q, vol, len, instant) {
+    var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noise(ac);
+    f.type = type; f.frequency.value = freq; f.Q.value = q;
+    if (instant) g.gain.setValueAtTime(vol, at);   /* 어택 즉시: 귀에 꽂히는 찰칵 */
+    else { g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .0008); }
+    g.gain.exponentialRampToValueAtTime(.0003, at + len);
+    src.connect(f); f.connect(g); g.connect(out);
+    src.start(at, Math.random() * .4); src.stop(at + len + .01);
+    src.onended = function () { try { src.disconnect(); f.disconnect(); g.disconnect(); } catch (e) {} };
+    v.parts.push({ src: src, g: g });
+    v.end = Math.max(v.end, at + len + .01);
+  }
+  /* 금속 판·스프링 울림: 높이가 고정된 사인이 짧게 줄어듦 (높이를 바꾸지 않으니 레이저처럼 안 들림) */
+  function ping(ac, out, v, at, freq, vol, len) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(vol, at + .001);
+    g.gain.exponentialRampToValueAtTime(.0002, at + len);
+    o.connect(g); g.connect(out);
+    o.start(at); o.stop(at + len + .01);
+    o.onended = function () { try { o.disconnect(); g.disconnect(); } catch (e) {} };
+    v.parts.push({ src: o, g: g });
+    v.end = Math.max(v.end, at + len + .01);
+  }
+  /* ---------- 실제 청축 녹음: base64 wav → AudioBuffer ----------
+   * 소리 허락이 필요 없는 OfflineAudioContext로 미리 풀어 둔다 (AudioBuffer는 어느 AudioContext에서나 쓸 수 있음) */
+  var recs = null, lastRec = -1;
+  (function decodeRecs() {
+    var list = window.YAHO_SOUNDS && window.YAHO_SOUNDS.keycap;
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!list || !list.length || !OAC) return;
+    try {
+      var dec = new OAC(1, 1, 32000), got = [];
+      Promise.all(list.map(function (b64) {
+        var bin = atob(b64), u = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return new Promise(function (ok) { dec.decodeAudioData(u.buffer, function (buf) { got.push(buf); ok(); }, function () { ok(); }); });
+      })).then(function () { if (got.length) recs = got; });
+    } catch (e) {}
+  })();
+  /* 녹음 한 조각 재생: rate 속도, vol 크기, len이 있으면 그 길이에서 잘라 짧게 줄임 */
+  function playRec(ac, out, v, at, buf, rate, vol, len) {
+    var src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = buf; src.playbackRate.value = rate;
+    g.gain.setValueAtTime(vol, at);
+    var dur = buf.duration / rate;
+    if (len && len < dur) { g.gain.setValueAtTime(vol, at + len * .5); g.gain.exponentialRampToValueAtTime(.0003, at + len); dur = len; }
+    src.connect(g); g.connect(out);
+    src.start(at); src.stop(at + dur + .005);
+    src.onended = function () { try { src.disconnect(); g.disconnect(); } catch (e) {} };
+    v.parts.push({ src: src, g: g });
+    v.end = Math.max(v.end, at + dur + .005);
+  }
+  function pickRec() {
+    var i = Math.floor(Math.random() * recs.length);
+    if (recs.length > 1 && i === lastRec) i = (i + 1 + Math.floor(Math.random() * (recs.length - 1))) % recs.length;   /* 바로 전과 같은 것은 피하기 */
+    lastRec = i;
+    return recs[i];
+  }
+
+  function clack(foot) {
+    if (!Y.sound || !Y.sound.on) return;
+    var ac = Y.sound.ctx(), out = Y.sound.out();
+    if (!ac || !out || ac.state !== 'running') return;   /* 아직 안 깨어났으면 쌓아 두지 않고 건너뜀 */
+    try {
+      var t = ac.currentTime + .002, fast = st.anim === 'run' || st.anim === 'dash';
+      var r = foot === 'r', vol = KEY_VOL * (r ? KEY_VOL_R : 1) * (fast ? KEY_RUN_VOL : 1), len = fast ? KEY_RUN_LEN : 1;
+      /* 너무 많이 겹치면 가장 오래된 소리를 바로 줄여 끈다 */
+      voices = voices.filter(function (v) { return v.end > t; });
+      while (voices.length >= KEY_VOICES) {
+        voices.shift().parts.forEach(function (p) {
+          try { p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(0, t + .006); p.src.stop(t + .01); } catch (e) {}
+        });
+      }
+      var v = { parts: [], end: 0 };
+      if (recs) {
+        /* 실제 녹음: 6개 중 무작위, 속도 ±4%, J는 조금 느리고 작게, 달리기·대시는 조금 가볍고 짧게 */
+        var buf = pickRec(), rate = (r ? KEY_REC_RATE_R : 1) * (1 + (Math.random() * 2 - 1) * KEY_REC_RATE);
+        var rv = KEY_REC_VOL * (r ? KEY_REC_VOL_R : 1) * (fast ? KEY_RUN_VOL : 1) * (1 + (Math.random() * 2 - 1) * KEY_JITTER);
+        playRec(ac, out, v, t, buf, rate, rv, fast ? buf.duration / rate * KEY_RUN_LEN : 0);
+        /* 키캡이 올라올 때(90ms 뒤): 녹음 앞부분 "틱"만 작게 다시 */
+        if (KEY_REC_UP_VOL > 0) playRec(ac, out, v, t + .09, pickRec(), rate * 1.08, rv * KEY_REC_UP_VOL, KEY_REC_UP_LEN);
+        voices.push(v);
+        return;
+      }
+      var hz = r ? KEY_HZ_R : 1;
+      /* ① 앞에 서는 고음 "찰칵" (클릭 판이 튕기는 소리, 어택 즉시) */
+      burst(ac, out, v, t, 'bandpass', jitter(KEY_CLICK_HZ * hz), .9, jitter(vol * KEY_CLICK_VOL), KEY_CLICK_LEN * len, true);
+      /* ② 바로 뒤 단단하고 짧은 바닥 "탁" */
+      burst(ac, out, v, t + jitter(KEY_THOCK_GAP), 'bandpass', jitter(KEY_THOCK_HZ * hz), KEY_THOCK_Q, jitter(vol * KEY_THOCK_VOL), KEY_THOCK_LEN * len);
+      /* ③ 금속 판·스프링 울림 "핑" (아주 작게) */
+      if (KEY_PING_VOL > 0) ping(ac, out, v, t + .001, jitter(KEY_PING_HZ * hz), jitter(vol * KEY_PING_VOL), KEY_PING_LEN * len);
+      /* ④ 키캡이 올라오며 나는 또렷한 "틱" (키캡이 올라오는 90ms 뒤) */
+      if (KEY_UP_VOL > 0) burst(ac, out, v, t + .09, 'bandpass', jitter(KEY_CLICK_HZ * .85 * hz), .9, jitter(vol * KEY_UP_VOL), KEY_CLICK_LEN, true);
+      voices.push(v);
+    } catch (e) {}
+  }
+  /* 대시 들어갈 때 한 번: 아래에서 위로 올라가는 "휘융~" (사용자가 이 소리로 정함) */
+  function whoosh() {
+    if (!Y.sound || !Y.sound.on) return;
+    var ac = Y.sound.ctx(), out = Y.sound.out();
+    if (!ac || !out || ac.state !== 'running') return;
+    try {
+      var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(260, t);
+      o.frequency.exponentialRampToValueAtTime(1500, t + DASH_SWEEP);
+      lp.type = 'lowpass'; lp.frequency.value = 2400;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(DASH_VOL, t + DASH_SWEEP * .35);
+      g.gain.exponentialRampToValueAtTime(.0005, t + DASH_SWEEP);
+      o.connect(lp); lp.connect(g); g.connect(out);
+      o.start(t); o.stop(t + DASH_SWEEP + .02);
+      o.onended = function () { try { o.disconnect(); lp.disconnect(); g.disconnect(); } catch (e) {} };
+    } catch (e) {}
+  }
+
   /* ---------- 누르기 → 빠르기 ---------- */
   function step(foot) {
     if (!world || st.done) return;
     var now = performance.now();
+    clack(foot);
     if (!st.started) st.started = now;
     st.taps.push({ t: now, w: foot === st.nextFoot ? 1 : SAME_FOOT });
     st.nextFoot = foot === 'l' ? 'r' : 'l';
@@ -796,7 +958,7 @@
         if (anim !== st.anim) {
           st.anim = anim; player.play(anim);
           if (anim === 'run' && !st.ranSaid) { st.ranSaid = true; say(RUN_LINE, 2400); }
-          if (anim === 'dash') { floatWord(DASH_WORD, true); if (!st.dashSaid) { st.dashSaid = true; say(DASH_LINE, 2400); } }
+          if (anim === 'dash') { whoosh(); floatWord(DASH_WORD, true); if (!st.dashSaid) { st.dashSaid = true; say(DASH_LINE, 2400); } }
         }
         player.setSpeed(st.speed);
         [20, 50, 80].forEach(function (b) { if (st.prog >= b && !st.marks[b]) { st.marks[b] = true; say(line(b), 3000); } });

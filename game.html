@@ -97,6 +97,13 @@ button { font: inherit; color: inherit; }
 #top-slot > * { pointer-events: auto; }
 .back-btn { display: inline-flex; align-items: center; height: 40px; padding-inline: 12px 14px; border-radius: var(--radius); font-size: var(--fs-xs); font-weight: 600; color: var(--color-text); text-decoration: none; white-space: nowrap; flex: none; }
 .back-btn:active { transform: translateY(var(--lip)); box-shadow: none; }
+/* 소리 켜기·끄기: 오른쪽 위 줄 맨 끝 작은 알약 (primary 아님). 장면이 바뀌어도 그대로 있다 */
+.snd-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: var(--radius); color: var(--color-text); cursor: pointer; flex: none; }
+.snd-btn svg { width: 20px; height: 20px; }
+.snd-btn .snd-off, .snd-btn[aria-pressed="true"] .snd-on { display: none; }
+.snd-btn[aria-pressed="true"] .snd-off { display: inline; }
+.snd-btn[aria-pressed="true"] { color: var(--color-muted); }
+.snd-btn:active { transform: translateY(var(--lip)); box-shadow: none; }
 
 /* 장면이 채우는 자리 (장면이 바뀌면 비워진다) */
 #scene-ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
@@ -133,6 +140,7 @@ button { font: inherit; color: inherit; }
   <header class="top">
     <a class="back-btn glass" id="back" href="index.html">← 산 확인</a>
     <div id="top-slot"></div>
+    <button class="snd-btn glass" id="snd" type="button" aria-pressed="false" aria-label="소리 끄기" title="소리 끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="snd-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   </header>
   <div class="notice glass" id="notice" role="status" hidden></div>
   <div class="loading" id="loading">산 올라가는 중~ 슝슝✨</div>
@@ -143,6 +151,7 @@ button { font: inherit; color: inherit; }
 
 <script src="assets/vendor/three.min.js"></script>
 <script src="game/common.js"></script>
+<script src="assets/sound/keycap.js" onerror="this.remove()"></script>
 <script src="game/climb.js"></script>
 <script src="game/summit.js" onerror="this.remove()"></script>
 <script>

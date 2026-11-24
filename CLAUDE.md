@@ -29,6 +29,7 @@ brand.md·design.md와 코드가 다르면 문서를 따른다. 두 문서는 �
 | `assets/mountain-bg/` | 산 확인 화면 배경(산별 입체 그림 10장 `<산 id>-3d.webp`, `MOUNTAIN_ART_3D`). 못 불러오면 일러스트 |
 | `assets/keycap/` | 3D 등반의 F·J 키캡(`cap-l/r`·`base-l/r.webp`, `game/climb.js`) |
 | `assets/terrain/` | 산 10곳 실제 지형 자료(`<산 id>.png·json·js`, `docs/terrain-data.md`) |
+| `assets/sound/` | 키캡 청축 녹음 `keycap/press1~6.wav` + 파일로 열 때용 묶음 `keycap.js`(`tools/sound_to_js.py`로 만듦). 출처 `docs/sound-credits.md` |
 | (지움) | 옛 2D 그림(`assets/characters/climb/`·`climb-bg/`·`summit/`·`shout-bg.webp`, 슈갤 back·climb), 원본 보관 `assets/reference/`, 시연품 `climb3d.html`은 2026-11-05에 지웠다(사용자 결정). 필요하면 git 기록 커밋 `ac3d394`에서 꺼낸다(예: `git checkout ac3d394 -- assets/reference`). 큰 PNG(산 확인 배경·키캡·포즈)도 이때 webp로 바꿨고 PNG 원본도 `ac3d394`에 있다 |
 | `docs/` | brand.md · design.md · HANDOFF.md · 3d-game-plan.md(3D 기획서) · 그림 프롬프트 기록(sue-poses.md, climb-backgrounds.md, summit-arrival.md) |
 | `tools/` | 그림 배경 지우기 파이썬 도구. 사용법은 HANDOFF.md |
@@ -74,12 +75,13 @@ splash 시작 → home 전국 지도 → region 지역 지도 → mountain 산 �
 - 브라우저로 `index.html`을 열면 된다(서버 필요 없음). 산 확인 → "올라가볼까요~"를 누르면 `game.html`로 넘어간다. 미리보기 도구 사용법은 HANDOFF.md
 
 ## 보류 (지금은 손대지 않음)
-- **소리 전체**: 키캡 효과음, 진동 → 나중에 한 번에 처리 (정상 TTS·바람 소리는 3D 전망데크에서 만든다, `docs/3d-game-plan.md` 3-4)
+- 하지 않기로 함: 진동(`navigator.vibrate`) 전부 — 키캡·정상 도착 모두 (2026-11-24 사용자 결정)
 - **랜딩**: 나중에 처음부터 다시 만든다(만든 사람·이메일 빈칸, 스크린샷 포함)
 - 등반을 더 재미있게 만드는 요소 (아이디어가 나오면 여기에 적는다)
 - 하지 않기로 함: 도 경계를 실제 행정구역 데이터로 다듬기
 
 ## 결정 기록
+- **키캡 소리(2026-11-24)**: 실제 청축(Cherry MX Blue) 녹음 6개(`assets/sound/keycap/press1~6.wav`를 base64로 묶은 `assets/sound/keycap.js`, 출처 CC0는 `docs/sound-credits.md`, 화면에는 안 넣음) 중 무작위, 재생 속도 ±4%, J는 조금 느리고 작게, 손 뗄 때는 녹음 앞부분 "틱"만 작게. 녹음을 못 읽으면 예비로 합성 "찰칵"을 쓴다. 합성은 Web Audio로 만든다: 고음 "찰칵"(어택 즉시) + 바로 뒤 단단한 "탁" + 높이 고정된 아주 작은 금속 울림 "핑" + 손 뗄 때 또렷한 "틱". 음 높이가 미끄러지는 소리는 레이저 같다고 해서 키캡에는 쓰지 않고, 둔한 사무실 키보드 느낌도 뺐다. F·J는 필터·크기만 살짝 다르고 누를 때마다 ±5% 흔들림, 달리기·대시는 조금 짧고 가볍게. 대시 들어갈 때는 "휘융~"(올라가는 소리) 한 번(사용자가 정함). 숫자는 `game/climb.js` 맨 위 `KEY_*`·`DASH_VOL`. AudioContext·켜기/끄기는 `game/common.js`의 `YAHO.sound`(장면끼리 같이 씀, 끈 상태는 localStorage `yaho-sound`). 끄기 버튼 `#snd`는 `game.html` 위 줄 맨 오른쪽 작은 알약(하산 버튼 오른쪽)이고, 끄면 정상 바람 소리·TTS도 꺼진다. 진동은 넣지 않는다
 - **셀 애니풍 3D로 통일(2026-11-17)**: 시작 화면부터 정상까지 3D. 명암 2단, 그늘 보라빛, 외곽선 자두색(`--ink`), 파스텔 색. 캐릭터는 슈갤 3D(양쪽 똥머리 + 호피 리본). 버튼·카드 모양은 그대로. brand.md의 '2D 스티커·검정 외곽선' 문구는 아직 안 고침(팀과 상의 필요)
 - 이름 야호산악회, 갸루 컨셉. 페르소나는 갸루 회장 슈갤
 - primary #D6247F(핑크 호피 계열, 흰 글자 대비 약 4.7:1), bg #FFF4F9

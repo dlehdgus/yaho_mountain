@@ -530,12 +530,13 @@
 
   /* ---------- 소리: 바람 + 읽어 주기 (index.html 옛 소리 지르기 화면에서 옮김) ---------- */
   var audio = null, wind = null;
+  /* AudioContext는 YAHO.sound와 같이 쓴다(등반 키캡에서 이미 깨어 있음). 바람은 sound.out()으로 가서 소리 끄기를 따른다 */
   function startWind() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC || wind) return;
+    if (wind || !Y.sound) return;
+    var out = Y.sound.out();
+    if (!out) return;
     try {
-      audio = audio || new AC();
-      if (audio.state === 'suspended') audio.resume().catch(function () {});
+      audio = Y.sound.ctx();
       var n = audio.sampleRate * 4, buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0), last = 0;
       for (var i = 0; i < n; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
       var src = audio.createBufferSource(); src.buffer = buf; src.loop = true;
@@ -543,13 +544,19 @@
       var lfo = audio.createOscillator(); lfo.frequency.value = .15;
       var lg = audio.createGain(); lg.gain.value = 300; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
       var gain = audio.createGain(); gain.gain.value = .0001;
-      src.connect(lp); lp.connect(gain); gain.connect(audio.destination); src.start();
-      gain.gain.exponentialRampToValueAtTime(WIND_VOL, audio.currentTime + 1);
+      src.connect(lp); lp.connect(gain); gain.connect(out);
       wind = { src: src, lfo: lfo, gain: gain };
-    } catch (e) { wind = null; }
+      gain.gain.exponentialRampToValueAtTime(WIND_VOL, audio.currentTime + 1);
+      src.start();
+    } catch (e) {
+      /* 중간에 막히면 켜 둔 것을 끄고 비운다 (다음 터치에서 바람이 겹쳐 켜지지 않게) */
+      try { if (src) src.stop(); } catch (e2) {}
+      try { if (lfo) lfo.stop(); } catch (e2) {}
+      wind = null;
+    }
   }
   /* 브라우저가 "누른 뒤에만 소리"를 막으면 첫 터치·키에서 다시 켠다 */
-  function resumeAudio() { if (audio && audio.state === 'suspended') audio.resume().catch(function () {}); }
+  function resumeAudio() { if (Y.sound) Y.sound.ctx(); if (!wind && scene) startWind(); }
   function stopSound() {
     if (wind) {
       var w = wind; wind = null;
@@ -563,7 +570,7 @@
     try { var vs = speechSynthesis.getVoices(); for (var i = 0; i < vs.length; i++) if (/^ko/i.test(vs[i].lang)) { koVoice = vs[i]; return; } } catch (e) {}
   }
   function speak(text, echo) {
-    if (!('speechSynthesis' in window)) return;
+    if (!('speechSynthesis' in window) || (Y.sound && !Y.sound.on)) return;
     try {
       speechSynthesis.cancel();
       if (!koVoice) pickVoice();

@@ -713,7 +713,53 @@
     }
   }
 
+  /* ---------- 소리 (2026-11-24): 장면끼리 같이 쓰는 AudioContext + 켜기·끄기 ----------
+   * sound.ctx(): 첫 누르기(키·터치) 안에서 불러야 휴대폰에서도 소리가 난다. 없으면 만들고, 멈춰 있으면 깨운다
+   * sound.out(): 모든 효과음·바람이 여기로 간다. 끄면 이 음량이 0이 된다
+   * sound.on / sound.onChange(fn): 끈 상태는 localStorage에 기억 (읽기·쓰기가 막혀도 동작) */
+  var SOUND_KEY = 'yaho-sound';
+  var sound = (function () {
+    var ac = null, master = null, on = true, subs = [];
+    try { on = localStorage.getItem(SOUND_KEY) !== 'off'; } catch (e) {}
+    function ctx() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        if (!ac) { ac = new AC(); master = ac.createGain(); master.gain.value = on ? 1 : 0; master.connect(ac.destination); }
+        if (ac.state === 'suspended') ac.resume().catch(function () {});
+      } catch (e) { return null; }
+      return ac;
+    }
+    function set(v) {
+      on = !!v;
+      try { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); } catch (e) {}
+      if (master) { var t = ac.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(on ? 1 : 0, t + .08); }
+      if (!on) { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
+      paint();
+      subs.forEach(function (f) { try { f(on); } catch (e) {} });
+    }
+    function paint() {
+      var b = $('snd'); if (!b) return;
+      /* 화면 읽기 프로그램용: 이름표는 "소리 끄기"로 두고 눌림 상태(aria-pressed)만 바꾼다. 마우스 풍선 도움말만 바뀜 */
+      b.setAttribute('aria-pressed', on ? 'false' : 'true');
+      b.title = on ? '소리 끄기' : '소리 켜기';
+    }
+    var btn = $('snd');
+    if (btn) { paint(); btn.addEventListener('click', function () { set(!on); if (on) ctx(); }); }
+    /* 휴대폰은 손을 뗄 때(pointerup·touchend)만 "사용자가 눌렀다"로 쳐서 소리를 허락한다 → 그때 깨운다 */
+    function unlock() { if (ac && ac.state === 'running') return; ctx(); }
+    ['pointerup', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+    return {
+      ctx: ctx,
+      out: function () { return ctx() ? master : null; },
+      get on() { return on; },
+      set: set,
+      onChange: function (f) { subs.push(f); }
+    };
+  })();
+
   window.YAHO = {
+    sound: sound,
     MTS: MTS, C: C, PAL: PAL, mix: mix, toon: toon, lights: lights, ANIME: ANIME, H: H, outline: outline, outlineMaterial: outlineMaterial, toonRamp: toonRamp,
     createPlayer: createPlayer, register: register, goScene: goScene, start: start,
     makeSky: makeSky, roundBox: roundBox, textTexture: textTexture, disposeObject: disposeObject,
