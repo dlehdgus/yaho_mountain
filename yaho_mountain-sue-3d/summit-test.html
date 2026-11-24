@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>야호산악회 — 정상 전망데크 시험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700&family=Dela+Gothic+One&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="icon" href="assets/icon.png">
+<!--
+  정상 전망데크(game/summit.js) 시험 페이지 (2026-11-04, 업무 ④). summit-test.html?mt=<산 id>
+  화면 틀(CSS·칸)은 game.html과 같다. game/common.js가 있으면 그걸 먼저 쓰고,
+  없거나 YAHO를 못 만들면 아래 "대역"이 약속(YAHO.register·ctx·마네킹)을 흉내 낸다
+-->
+<style>
+:root {
+  --color-primary: #D6247F;
+  --color-text: #1A1A1A;
+  --color-muted: #6B7280;
+  --color-line: #E5E7EB;
+  --color-bg: #FFF4F9;
+  --color-success: #2E8B57;
+  --color-warning: #D99A1E;
+  --color-danger: #C0392B;
+  --color-info: #3B9AE1;
+  --color-on-primary: #FFFFFF;
+
+  --fs-xs: 13px; --fs-sm: 15px; --fs-md: 17px; --fs-lg: 22px; --fs-xl: 28px;
+  --sp-1: 8px; --sp-2: 16px; --sp-3: 24px; --sp-4: 32px;
+  --radius: 999px;
+  --btn-h: 48px;
+
+  --light-primary: color-mix(in srgb, var(--color-primary) 60%, white);
+  --tint-primary: color-mix(in srgb, var(--color-primary) 14%, white);
+  --primary-dark: color-mix(in srgb, var(--color-primary) 72%, black);
+  --line-dark: color-mix(in srgb, var(--color-line) 72%, var(--color-muted));
+  --glass: color-mix(in srgb, var(--color-bg) 84%, transparent);
+  --lip: 4px;
+
+  --font-display: 'Jua', 'Noto Sans KR', sans-serif;
+  --font-body: 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif;
+  --font-sticker: 'Dela Gothic One', 'Jua', sans-serif;
+
+  /* 휴대폰 한 대 크기 (PC에서는 가운데에 이 크기로) */
+  --phone-w: min(100vw, 430px, calc((100dvh - 40px) * 9 / 19.5));
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100dvh; background: color-mix(in srgb, var(--color-bg) 70%, var(--color-line)); color: var(--color-text); font: 400 var(--fs-sm)/1.5 var(--font-body); -webkit-tap-highlight-color: transparent; display: grid; justify-items: center; align-content: center; overflow-x: hidden; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--color-info); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* 휴대폰 화면(게임 화면). 이 안에만 게임 UI를 둔다 */
+.stage { position: relative; width: var(--phone-w); height: calc(var(--phone-w) * 19.5 / 9); overflow: hidden; background: var(--color-bg); border-radius: 36px; box-shadow: 0 0 0 8px var(--color-text), 0 18px 40px color-mix(in srgb, var(--color-text) 25%, transparent); isolation: isolate; }
+@media (max-width: 520px) {
+  body { align-content: start; background: var(--color-bg); }
+  .stage { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+}
+#world { position: absolute; inset: 0; }
+#world canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+
+/* 출처 줄: 휴대폰(게임 화면) 밖 아래 */
+.credit { width: var(--phone-w); margin: 14px 0 0; padding-inline: var(--sp-2); font-size: var(--fs-xs); line-height: 1.4; color: var(--color-muted); text-align: center; }
+@media (max-width: 520px) { .credit { width: 100vw; margin: 0; padding-block: var(--sp-2); } }
+
+/* 제목 효과 (22·28 제목에만) — index.html과 같은 모양 */
+.fx { position: relative; display: inline-block; isolation: isolate; margin: 0; font: 400 var(--fs-lg)/1.25 var(--font-display); letter-spacing: .03em; --si: 3px; --so: 8px; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--color-text) 25%, transparent)); }
+.fx.xl { font-size: var(--fs-xl); --si: 4px; --so: 10px; }
+.fx::before, .fx::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; }
+.fx::before { z-index: 0; color: var(--color-text); -webkit-text-stroke: var(--so) var(--color-text); }
+.fx::after { z-index: 1; color: #fff; -webkit-text-stroke: var(--si) #fff; }
+.fx > span { position: relative; z-index: 2; background: linear-gradient(180deg, var(--light-primary), var(--color-primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* 공통 유리 카드 · 위쪽 줄 */
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 2px solid var(--color-line); box-shadow: 0 var(--lip) 0 var(--line-dark); }
+.top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + var(--sp-2)); left: var(--sp-2); right: var(--sp-2); display: flex; align-items: flex-start; gap: var(--sp-1); pointer-events: none; z-index: 3; }
+.top > * { pointer-events: auto; }
+#top-slot { display: flex; align-items: flex-start; gap: var(--sp-1); flex: 1; min-width: 0; pointer-events: none; }
+#top-slot > * { pointer-events: auto; }
+.back-btn { display: inline-flex; align-items: center; height: 40px; padding-inline: 12px 14px; border-radius: var(--radius); font-size: var(--fs-xs); font-weight: 600; color: var(--color-text); text-decoration: none; white-space: nowrap; flex: none; }
+.back-btn:active { transform: translateY(var(--lip)); box-shadow: none; }
+
+/* 장면이 채우는 자리 (장면이 바뀌면 비워진다) */
+#scene-ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#scene-ui > * { pointer-events: auto; }
+#labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+
+/* 구름 전환 (0.8초: 0.4초 덮고 0.4초 걷힘) */
+.clouds { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.clouds i { position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff 0 55%, var(--color-bg) 70%, color-mix(in srgb, var(--color-bg) 0%, transparent) 72%); transition: transform .4s cubic-bezier(.4, 0, .2, 1), opacity .4s; opacity: 0; }
+.clouds i:nth-child(1) { left: -45%; top: -10%; transform: translate(-60%, 0) scale(.6); }
+.clouds i:nth-child(2) { right: -45%; top: 8%; transform: translate(60%, 0) scale(.6); }
+.clouds i:nth-child(3) { left: -35%; top: 42%; transform: translate(-60%, 0) scale(.6); }
+.clouds i:nth-child(4) { right: -40%; top: 58%; transform: translate(60%, 0) scale(.6); }
+.clouds i:nth-child(5) { left: 5%; top: 28%; width: 95%; transform: translate(0, 80%) scale(.4); }
+.clouds i:nth-child(6) { left: -20%; bottom: -30%; width: 140%; transform: translate(0, 60%) scale(.6); }
+.clouds.cover { pointer-events: auto; }
+.clouds.cover i { opacity: 1; transform: none; }
+.clouds.cover i:nth-child(5) { transform: scale(1.6); }
+
+.loading { position: absolute; inset: 0; display: grid; place-items: center; z-index: 7; background: var(--color-bg); font: 400 var(--fs-md)/1.4 var(--font-display); }
+.notice { position: absolute; left: var(--sp-2); right: var(--sp-2); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--sp-4)); z-index: 6; border-radius: 24px; padding: var(--sp-2); text-align: center; font: 400 var(--fs-md)/1.4 var(--font-display); }
+.noscene { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--sp-3); text-align: center; z-index: 9; background: var(--color-bg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .clouds i { transition: opacity .4s; transform: none !important; }
+}
+/* 시험 도구 (휴대폰 화면 밖) */
+.test-bar { width: var(--phone-w); margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-size: var(--fs-xs); }
+.test-bar button, .test-bar select { height: 32px; padding: 0 12px; border-radius: var(--radius); border: 2px solid var(--color-line); background: #fff; font-size: var(--fs-xs); }
+.test-bar output { flex-basis: 100%; text-align: center; color: var(--color-muted); }
+@media (max-width: 520px) { .test-bar { display: none; } }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div id="world" aria-hidden="true"></div>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="scene-ui"></div>
+  <header class="top">
+    <a class="back-btn glass" id="back" href="index.html">← 산 확인</a>
+    <div id="top-slot"></div>
+  </header>
+  <div class="notice glass" id="notice" role="status" hidden></div>
+  <div class="loading" id="loading">산 올라가는 중~ 슝슝✨</div>
+  <div class="clouds" id="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="noscene" id="noscene" hidden><p>앗, 이 브라우저에서는 3D 산이 안 열려요~ 다이조부예요! 크롬이나 엣지로 다시 열어볼까요?</p></div>
+</main>
+<p class="credit" id="credit" hidden></p>
+<div class="test-bar" id="test-bar">
+  <select id="t-mt" aria-label="산 고르기"></select>
+  <button type="button" id="t-again">나갔다 다시 들어오기</button>
+  <output id="t-out">시험 페이지</output>
+</div>
+
+<script src="assets/vendor/three.min.js"></script>
+<script src="game/common.js" onerror="this.remove()"></script>
+<script>
+/* ---------- 대역: game/common.js가 없거나 YAHO를 못 만들었을 때만 ----------
+ * 약속(docs/3d-game-plan.md "3D 틀")에서 summit.js가 쓰는 것만 흉내 낸다. 마네킹은 아주 단순한 인형
+ * 강제로 대역을 쓰려면 summit-test.html?standin=1 */
+if (/[?&]standin=1/.test(location.search)) { window.YAHO = null; document.getElementById("world").innerHTML = ""; }
+if (!window.YAHO && window.THREE) (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var MTS = {
+    inwang: { name: '인왕산', h: 338, peak: '정상', type: 'rocky' }, gwanak: { name: '관악산', h: 632, peak: '연주대', type: 'rocky' },
+    juwang: { name: '주왕산', h: 721, peak: '주봉', type: 'rocky' }, bukhan: { name: '북한산', h: 836, peak: '백운대', type: 'jagged' },
+    gyeryong: { name: '계룡산', h: 845, peak: '천황봉', type: 'jagged' }, songni: { name: '속리산', h: 1058, peak: '천왕봉', type: 'rocky' },
+    deogyu: { name: '덕유산', h: 1614, peak: '향적봉', type: 'round' }, seorak: { name: '설악산', h: 1708, peak: '대청봉', type: 'jagged' },
+    jiri: { name: '지리산', h: 1915, peak: '천왕봉', type: 'round' }, halla: { name: '한라산', h: 1947, peak: '백록담', type: 'dome' }
+  };
+  var C = {};
+  [['primary', '#D6247F'], ['text', '#1A1A1A'], ['muted', '#6B7280'], ['line', '#E5E7EB'], ['bg', '#FFF4F9'], ['success', '#2E8B57'], ['warning', '#D99A1E'], ['danger', '#C0392B'], ['info', '#3B9AE1'], ['white', '#FFFFFF']]
+    .forEach(function (p) { C[p[0]] = new THREE.Color(p[1]); });
+  function mix(a, b, t) { return a.clone().lerp(b, t); }
+  var PAL = {
+    skyTop: mix(C.white, C.info, .55), skyMid: mix(C.white, mix(C.primary, C.info, .55), .32), skyLow: mix(C.white, C.primary, .2),
+    grass: mix(C.success, C.warning, .18), grassDark: mix(C.success, C.text, .35), grassLight: mix(mix(C.success, C.warning, .35), C.white, .25),
+    pine: mix(C.success, C.text, .25), pine2: mix(mix(C.success, C.info, .2), C.text, .1), trunk: mix(C.warning, C.text, .62),
+    rock: mix(C.muted, C.white, .35), rockDark: mix(C.muted, C.text, .2), far: mix(mix(C.info, C.primary, .25), C.white, .45),
+    dummy: mix(C.muted, C.white, .5)
+  };
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function smooth(e0, e1, x) { var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+  function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  var ramp = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat); ramp.needsUpdate = true; ramp.userData.shared = true;
+  function toon(color, extra) { var o = { color: color, gradientMap: ramp }; for (var k in extra || {}) o[k] = extra[k]; return new THREE.MeshToonMaterial(o); }
+  var lineM = new THREE.MeshBasicMaterial({ color: C.text, side: THREE.BackSide }); lineM.userData.shared = true;
+  function outline(mesh, thick) {   /* 대역: 크기를 살짝 키운 뒷면 (인스턴스는 생략) */
+    if (mesh.isInstancedMesh) return null;
+    var o = new THREE.Mesh(mesh.geometry, lineM); o.scale.setScalar(1 + (thick || .03) * 2); o.userData.isOutline = true; mesh.add(o); return o;
+  }
+  function makeSky() {
+    var s = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 12), new THREE.MeshBasicMaterial({ color: PAL.skyMid, side: THREE.BackSide, fog: false, depthWrite: false }));
+    s.renderOrder = -1; return s;
+  }
+  function textTexture(lines, w, h) {
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var g = cv.getContext('2d');
+    g.fillStyle = '#' + PAL.rock.getHexString(); g.fillRect(0, 0, w, h); g.fillStyle = '#' + C.text.getHexString(); g.textAlign = 'center'; g.textBaseline = 'middle';
+    var name = lines[0], size = Math.min(78, h * .62 / name.length); g.font = size + 'px Jua, sans-serif';
+    for (var i = 0; i < name.length; i++) g.fillText(name[i], w / 2, h * .1 + size * .6 + i * size * 1.05);
+    g.font = '600 26px Pretendard, sans-serif'; g.fillText(lines[1], w / 2, h * .86);
+    var t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  function disposeObject(root) {
+    root.traverse(function (o) {
+      if (o.geometry && !o.userData.isOutline) o.geometry.dispose();
+      if (o.material && !(o.material.userData && o.material.userData.shared)) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+    });
+  }
+  /* 마네킹 대역: 몸통 + 머리 + 핑크 똥머리. 걸으면 들썩, 외치면 뒤로 젖힘 */
+  function createPlayer() {
+    var root = new THREE.Group(), rig = new THREE.Group(); root.add(rig);
+    var body = new THREE.Mesh(new THREE.CapsuleGeometry(.22, .5, 4, 10), toon(PAL.dummy)); body.position.y = .6; rig.add(body);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(.3, 16, 12), toon(PAL.dummy)); head.position.y = 1.28; rig.add(head);
+    [-.2, .2].forEach(function (x) { var b = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 8), toon(C.primary)); b.position.set(x, 1.5, -.05); rig.add(b); });
+    var eye = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), toon(C.text)); eye.position.set(0, 1.3, .28); rig.add(eye);
+    var state = 'idle', prev = 'idle', speed = 0, t = 0, sT = 0;
+    return {
+      object: root,
+      setSpeed: function (v) { speed = v || 0; },
+      play: function (n) { if (n === 'shout') { if (state !== 'shout') prev = state; sT = 0; } state = n; },
+      update: function (dt) {
+        t += dt; if (state === 'shout') { sT += dt; if (sT > 1.8) state = prev; }
+        rig.position.y = (state === 'walk' || state === 'run') && !reduce ? Math.abs(Math.sin(t * speed * 4)) * .08 : 0;
+        rig.rotation.x = state === 'shout' ? -.2 : state === 'run' ? .25 : 0;
+      },
+      get state() { return state; }
+    };
+  }
+  var stage = $('stage'), renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  $('world').appendChild(renderer.domElement);
+  var camera = new THREE.PerspectiveCamera(60, 1, .1, 1500), _p = new THREE.Vector3();
+  function size() { return { w: stage.clientWidth, h: stage.clientHeight }; }
+  function resize() { var s = size(); renderer.setSize(s.w, s.h, false); camera.aspect = s.w / s.h; camera.fov = s.w / s.h < .8 ? 68 : 55; camera.updateProjectionMatrix(); }
+  addEventListener('resize', resize);
+  function project(v) {
+    var s = size(), d = v.distanceTo(camera.position); _p.copy(v).project(camera);
+    return { x: (_p.x * .5 + .5) * s.w, y: (-_p.y * .5 + .5) * s.h, vis: _p.z < 1 && _p.z > -1 && Math.abs(_p.x) < 1.2 && Math.abs(_p.y) < 1.2, dist: d };
+  }
+  var mtId = new URLSearchParams(location.search).get('mt'); if (!MTS[mtId]) mtId = 'inwang';
+  $('back').href = 'index.html#mt=' + mtId;
+  var ui = { stage: stage, layer: $('scene-ui'), top: $('top-slot'), labels: $('labels'), size: size, project: project, setCredit: function () {} };
+  var scenes = {}, cur = null, curName = null, player = createPlayer();
+  var ctx = { THREE: THREE, renderer: renderer, camera: camera, mtId: mtId, player: player, ui: ui };
+  function goScene(name) {
+    if (!scenes[name] || name === curName) return Promise.resolve(false);
+    if (cur) cur.exit();
+    if (player.object.parent) player.object.parent.remove(player.object);
+    ui.layer.innerHTML = ''; ui.top.innerHTML = ''; ui.labels.innerHTML = '';
+    cur = null; curName = null;
+    return Promise.resolve(scenes[name].enter(ctx)).then(function () { cur = scenes[name]; curName = name; resize(); return true; });
+  }
+  var last = 0;
+  function frame(now) { requestAnimationFrame(frame); var dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; if (cur) cur.frame(dt); }
+  window.YAHO = {
+    MTS: MTS, C: C, PAL: PAL, mix: mix, toon: toon, outline: outline, makeSky: makeSky, textTexture: textTexture, disposeObject: disposeObject,
+    mulberry: mulberry, smooth: smooth, fmt: fmt, reduce: reduce, low: false, mobile: /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),
+    createPlayer: createPlayer, register: function (n, s) { scenes[n] = s; }, goScene: goScene,
+    start: function (n) { goScene(n).then(function () { $('loading').hidden = true; }); requestAnimationFrame(frame); },
+    ctx: ctx, state: { mtId: mtId, climbMs: 0 }, standIn: true, get current() { return curName; }
+  };
+})();
+</script>
+<script src="game/summit.js"></script>
+<script>
+  /* 나갔다 들어오기 시험용 빈 장면 (summit의 exit()가 다 지우는지 보기) */
+  if (window.YAHO) YAHO.register('blank', { enter: function () {}, exit: function () {}, frame: function () { YAHO.ctx.renderer.clear(); } });
+  window.addEventListener('load', function () {
+    if (!window.YAHO) return;
+    YAHO.start('summit');
+    var sel = document.getElementById('t-mt'), out = document.getElementById('t-out'), q = new URLSearchParams(location.search);
+    Object.keys(YAHO.MTS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = YAHO.MTS[k].name; sel.appendChild(o); });
+    sel.value = YAHO.ctx.mtId;
+    sel.onchange = function () { q.set('mt', sel.value); location.search = q.toString(); };
+    document.getElementById('t-again').onclick = function () {
+      YAHO.goScene('blank').then(function () { return new Promise(function (r) { setTimeout(r, 900); }); }).then(function () { return YAHO.goScene('summit'); });
+    };
+    setInterval(function () {
+      var d = YAHO.summitDebug && YAHO.summitDebug(), mem = YAHO.ctx.renderer.info.memory;
+      out.textContent = (YAHO.standIn ? '대역 틀' : 'common.js 틀') + (d ? ' · 지금 보는 쪽에서 외치면: ' + (d.look.mode === 'echo' ? '메아리' : '떨어짐') : '') + ' · 도형 ' + mem.geometries + ' · 그림 ' + mem.textures;
+    }, 500);
+  });
+</script>
+</body>
+</html>
