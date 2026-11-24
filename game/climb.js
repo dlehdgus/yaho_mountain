@@ -269,8 +269,12 @@
     /* 먼 산 (안개 속 실루엣) */
     var rnd0 = mulberry(id.length * 31 + m.h), farM = Y.ANIME ? toon(PAL.far) : new THREE.MeshLambertMaterial({ color: PAL.far, flatShading: true }), k;
     var farBase = Math.max(T.far, S * .55), farGeo = new THREE.ConeGeometry(1, 1, Y.ANIME ? 16 : 7, 1);
+    /* 먼 산은 등산로에서 가장 먼 점보다 바깥에만 둔다(2026-11-24). 지리산처럼 길이 지형 끝까지 가면
+       먼 산 원뿔이 길을 덮어 카메라가 그 속에 들어가 화면이 보라색으로 막혔다 */
+    var pathR = 0; for (k = 0; k < NP; k++) pathR = Math.max(pathR, Math.hypot(pts[k].x, pts[k].z));
     for (k = 0; k < 18; k++) {
       var ang2 = k / 18 * Math.PI * 2 + rnd0() * .3, dist = farBase + rnd0() * 130, hh = 50 + rnd0() * 80, rad = 60 + rnd0() * 60;
+      dist = Math.max(dist, pathR + rad + 25);
       var fm = new THREE.Mesh(farGeo, farM); fm.scale.set(rad, hh, rad);
       fm.position.set(Math.cos(ang2) * dist, minY + hh / 2 - 6, Math.sin(ang2) * dist); fm.rotation.y = rnd0() * 3; grp.add(fm);
     }
@@ -552,7 +556,7 @@
     els.glow = document.createElement('div'); els.glow.className = 'cl-glow'; ui.labels.appendChild(els.glow);
     if (!reduce) { els.speed = document.createElement('canvas'); els.speed.className = 'cl-speed'; ui.labels.appendChild(els.speed); }
     /* 이름표 · 말풍선 */
-    els.meTag = tag('me', '<b>나</b>슈갤 회장');
+    els.meTag = tag('me', '<b>나</b>갸루미 회장');
     els.bubble = document.createElement('div'); els.bubble.className = 'bubble off'; ui.labels.appendChild(els.bubble);
     npcs.forEach(function (n) { n.tag = tag('', n.name); });
   }
@@ -873,6 +877,19 @@
   }
 
   /* ---------- 카메라 ---------- */
+  /* 산이 시야를 막지 않게(2026-11-24): 카메라 → 캐릭터 머리 사이 땅을 몇 군데 재 보고,
+     비탈이 그 선 위로 솟아 있으면 그 비탈을 넘겨 볼 수 있을 만큼 카메라를 올린다(최대 CAM_LIFT_MAX m) */
+  var CAM_LIFT_MAX = 14, CAM_CLEAR = .7;
+  function clearView(cp, p) {
+    var headY = p.y + 1.4, need = cp.y;
+    for (var i = 1; i <= 10; i++) {
+      var t = i / 11, x = cp.x + (p.x - cp.x) * t, z = cp.z + (p.z - cp.z) * t;
+      var h = world.grid.at(x, z) + CAM_CLEAR;
+      var y = (h - headY * t) / (1 - t);   /* 이 높이 이상이어야 이 점 위로 선이 지나간다 */
+      if (y > need) need = y;
+    }
+    cp.y = Math.min(need, cp.y + CAM_LIFT_MAX);
+  }
   var camPos, camLook, wantPos, wantLook, P, T, UP, snap, _ca = new THREE.Vector3(), _cb = new THREE.Vector3();
 
   /* ---------- 장면 약속: enter · exit · frame ---------- */
@@ -1011,12 +1028,14 @@
       }
       var gy = world.grid.at(wantPos.x, wantPos.z) + 1.2;
       if (wantPos.y < gy) wantPos.y = gy;
+      clearView(wantPos, P);
       if (snap) { camPos.copy(wantPos); camLook.copy(wantLook); snap = false; }
       /* 빠를수록 바짝 따라감 (늦게 따라오면 굽은 길에서 모서리를 가로질러 나무 속에 들어감) */
       var k1 = Math.min(1, dt * (st.done ? 1.6 : 5 + Math.max(0, st.speed - RUN_SPEED) * 2));
       camPos.lerp(wantPos, k1); camLook.lerp(wantLook, k1);
       var gy2 = world.grid.at(camPos.x, camPos.z) + 1.2;   /* 따라가는 중간에도 땅 아래로 안 들어가게 */
       if (camPos.y < gy2) camPos.y = gy2;
+      clearView(camPos, P);
       var cam = ctx.camera;
       cam.position.copy(camPos); cam.lookAt(camLook);
       /* 대시: 시야각을 살짝 넓히고 아주 약하게 흔들림 (움직임 줄이기면 안 함) */
@@ -1056,5 +1075,6 @@
     world.trees.forEach(function (t) { var d = Math.hypot(t[0] - c.x, t[2] - c.z) - t[3] * 1.1; if (d < best) best = d; });
     return +best.toFixed(2);
   }
-  Y.climbDebug = function () { return world && st ? { camTree: camTree(), rate: +st.rate.toFixed(2), speed: +st.speed.toFixed(2), anim: st.anim, dash: st.dash, fx: +st.fx.toFixed(2), dist: +st.dist.toFixed(1), len: +world.len.toFixed(1), prog: +st.prog.toFixed(1), alt: Math.round(altAt(st.dist)), real: world.real, done: st.done, walkSec: Math.round(world.len / WALK_SPEED) } : null; };
+  function camInfo() { var c = ctx.camera.position; return { cam: [c.x, c.y, c.z].map(function (v) { return +v.toFixed(1); }), ground: +world.grid.at(c.x, c.z).toFixed(1), player: P ? [P.x, P.y, P.z].map(function (v) { return +v.toFixed(1); }) : null }; }
+  Y.climbDebug = function () { return world && st ? { camTree: camTree(), rate: +st.rate.toFixed(2), speed: +st.speed.toFixed(2), anim: st.anim, dash: st.dash, fx: +st.fx.toFixed(2), dist: +st.dist.toFixed(1), len: +world.len.toFixed(1), prog: +st.prog.toFixed(1), alt: Math.round(altAt(st.dist)), real: world.real, done: st.done, walkSec: Math.round(world.len / WALK_SPEED), cam: camInfo() } : null; };
 })();

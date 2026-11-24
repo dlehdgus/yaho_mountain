@@ -248,6 +248,9 @@ a.btn { text-decoration: none; }
   color: transparent;
 }
 .phone.splash-3d .splash-hint { color: var(--color-text); -webkit-text-stroke: 0; font-weight: 600; }
+/* 로고 두 번 뜨는 것 막기(2026-11-24): three.js를 읽는 동안 예전 2D 시작 화면이 먼저 그려졌다가 3D 시작 화면으로 바뀌었다.
+   스크립트가 첫 화면을 고르기 전(go()가 .booted를 붙이기 전)에는 화면을 숨긴다 */
+.phone:not(.booted) .screen { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -353,7 +356,6 @@ a.btn { text-decoration: none; }
         <span></span><span></span>
       </div>
       <div class="mt-hero">
-        <div class="jp-sticker sm" aria-hidden="true"><span class="jp">登山</span><span class="sub">토잔 (등산)</span></div>
         <h2 class="fx xl" id="h-mountain" data-text="관악산"><span>관악산</span></h2>
         <p class="mt-loc" id="mountain-loc">서울 관악구</p>
       </div>
@@ -380,10 +382,11 @@ a.btn { text-decoration: none; }
 <script>
 (function () {
   'use strict';
-  var IMG = { greet: 'assets/characters/sue-greet.png' };
+  /* 캐릭터 그림: 갸루미 캐릭터 시트(assets/characters/garumi-sheet.png, 2026-11-24)에서 잘라 낸 것 */
+  var IMG = { greet: 'assets/characters/garumi-peace.webp' };
   var POSES = [
-    { n: 1, alt: '눈가에 브이하고 윙크하는 갸루언니' }, { n: 2, alt: '폴더폰으로 셀카 찍는 갸루언니' }, { n: 3, alt: '팔 뻗어 브이하는 갸루언니' },
-    { n: 4, alt: '토끼 브이로 셀카 찍는 갸루언니' }, { n: 5, alt: '양손으로 하트 만드는 갸루언니' }, { n: 6, alt: '폴더폰 셀카에 윙크하는 갸루언니' }
+    { n: 'peace', alt: '브이하며 뛰어오르는 갸루미' }, { n: 'run', alt: '신나게 달려가는 갸루미' }, { n: 'heart', alt: '두 손 모으고 웃는 갸루미' },
+    { n: 'sit', alt: '앉아서 턱 괴고 웃는 갸루미' }, { n: 'cheer', alt: '두 팔 들고 환호하는 갸루미' }, { n: 'side', alt: '배낭 메고 서 있는 갸루미' }
   ];
   var KOREA_D = 'M9.6 55.6 L20.9 52.3 L33.9 43.2 L45.7 33.4 L53.1 24.3 L71.8 22.7 L87.0 23.2 L96.6 20.0 L104.4 9.2 L107.0 7.6 L111.8 18.9 L117.0 30.2 L124.0 41.5 L130.5 52.3 L137.0 61.0 L142.2 70.1 L147.9 82.5 L151.4 95.5 L153.1 109.5 L152.2 124.1 L150.9 134.8 L153.6 142.9 L159.6 144.0 L157.5 151.0 L154.9 163.4 L152.2 176.4 L147.9 185.0 L141.4 193.6 L134.8 198.0 L128.3 196.9 L121.8 201.2 L118.3 210.4 L115.3 217.4 L109.6 210.4 L102.2 208.7 L93.5 210.9 L86.1 214.1 L79.6 218.5 L73.9 222.8 L67.4 228.2 L60.9 230.3 L53.1 226.5 L45.7 233.6 L37.0 238.4 L28.3 240.6 L21.8 234.6 L17.4 224.9 L22.6 213.1 L20.4 202.3 L24.8 194.2 L18.7 183.4 L25.2 174.2 L27.0 164.5 L34.8 152.7 L31.3 145.6 L27.0 134.8 L28.3 124.1 L19.6 118.7 L10.9 110.6 L17.4 101.9 L25.2 98.7 L32.6 95.5 L41.3 94.4 L38.3 86.3 L31.3 78.2 L30.4 68.5 L29.1 61.0 L21.8 59.3 L9.6 55.6Z';
   var SEOUL_D = 'M34.2 93.4 L57.0 68.3 L85.5 57.5 L108.3 35.9 L125.4 10.8 L148.3 14.4 L171.1 18.0 L193.9 18.0 L205.3 39.5 L211.0 68.3 L239.5 89.8 L253.7 107.8 L245.2 129.3 L250.9 154.5 L228.1 176.0 L205.3 183.2 L188.2 197.6 L165.4 201.2 L142.6 204.8 L119.7 197.6 L102.6 186.8 L79.8 176.0 L62.7 161.7 L45.6 147.3 L17.1 132.9 L14.3 115.0 L34.2 93.4Z';
@@ -488,6 +491,7 @@ a.btn { text-decoration: none; }
     var bd = name === 'home' || name === 'region' ? 'map' : name;   /* 휴대폰 둘레 배경도 같이 바꾼다 */
     document.querySelectorAll('.backdrop > [data-bd]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-bd') === bd); });
     document.getElementById('phone').classList.toggle('splash-3d', name === 'splash' && has3d);
+    document.getElementById('phone').classList.add('booted');
     if (name === 'home') renderKorea(); else if (name === 'region') renderRegion();  /* 보일 때 화면 크기에 맞춰 지도 범위를 다시 맞춘다 */
     if (has3d) MAP3D.show(name, state);
     clearTimeout(splashTimer);
@@ -545,7 +549,7 @@ a.btn { text-decoration: none; }
     }).join('');
     $('korea-map').innerHTML = (has3d ? '' : svg) + chips +
       '<div class="jp-sticker sm" aria-hidden="true"><span class="jp">ヤッホー！</span><span class="sub">얏호~!</span></div>' +
-      '<img class="greeter bob" src="' + IMG.greet + '" alt="손 흔드는 회장 갸루언니">' +
+      '<img class="greeter bob" src="' + IMG.greet + '" alt="브이하는 회장 갸루미">' +
       '<p class="say" aria-live="polite">' + SAY[state.region] + '</p>';
   }
   /* 같은 버튼을 0.4초 안에 두 번 누르면(더블클릭·두 번 탭) 다음 화면으로 넘어간다 */
@@ -722,7 +726,7 @@ a.btn { text-decoration: none; }
     $('mountain-lv').textContent = LV_NAME[lv];
     $('mountain-lv').parentNode.setAttribute('data-lv', lv);
     var poseImg = $('mountain-pose');
-    poseImg.src = 'assets/characters/poses/pose-' + pose.n + '.webp';
+    poseImg.src = 'assets/characters/garumi-' + pose.n + '.webp';
     poseImg.alt = m.name + ' 앞에서 ' + pose.alt;
     $('mountain-scene').innerHTML =
       '<svg viewBox="0 0 268 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + m.name + ' 일러스트">' +

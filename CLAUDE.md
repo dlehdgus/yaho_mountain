@@ -1,7 +1,7 @@
 # 야호산악회 — Claude Code 작업 안내
 
 대학생 팀 프로젝트. 현실에서 소리 지를 곳이 없는 사람이 쌓인 말을 들고 산에 올라, 정상에서 외치고 내려오는 스트레스 해소 서비스.
-갸루 컨셉의 산악회 회장 캐릭터 **슈갤(SUE GAL)** 이 같이 올라간다.
+갸루 컨셉의 산악회 회장 캐릭터 **갸루미** 가 같이 올라간다(2026-11-24 사용자가 이름을 슈갤 → 갸루미로 바꿈. 문서·코드에 남은 "슈갤"은 같은 캐릭터. brand.md는 아직 옛 이름).
 
 설명과 답변은 한국어로, 쉬운 말로 한다. 디자인 용어나 코드 용어를 쓸 때는 한 줄 풀이를 붙인다.
 
@@ -21,11 +21,10 @@ brand.md·design.md와 코드가 다르면 문서를 따른다. 두 문서는 �
 | `assets/vendor/three.min.js` | three.js (서버 없이 열림) |
 | `assets/vendor/GLTFLoader.js` | `.glb` 모델 읽기(three r160 GLTFLoader를 일반 script로 묶음, 만드는 법 `tools/vendor/build-gltfloader.mjs`). 모델이 있을 때만 `game/common.js`가 읽는다 |
 | `assets/models/` | 내 캐릭터 모델 자리(`sue.glb` + 파일로 열 때용 `sue.glb.js`, `tools/glb_to_js.py`). 없으면 마네킹. `test/`는 시험 로봇(CC0). 넣는 법은 `docs/3d-game-plan.md` 2-1 |
-| `game/map3d.js` | `index.html`의 3D 장면(2026-11-17): 남한 디오라마 지도 + 산 10곳 봉우리 + 구름. 화면마다 카메라만 옮기고, 칩은 DOM 그대로 3D 위치에 붙인다. 슈갤은 3D가 아니라 2D 그림(홈 인사 `sue-greet.png`, 산 확인 포즈 `pickPose()`)을 지도 위에 올린다(캐릭터 3D는 `game.html`의 믹사모 슈갤만). WebGL이 없으면 예전 2D SVG 지도로 동작 |
+| `game/map3d.js` | `index.html`의 3D 장면(2026-11-17): 남한 디오라마 지도 + 산 10곳 봉우리 + 구름. 화면마다 카메라만 옮기고, 칩은 DOM 그대로 3D 위치에 붙인다. 슈갤(갸루미)은 3D가 아니라 2D 그림(홈 인사 `garumi-peace.webp`, 산 확인 포즈 `pickPose()`)을 지도 위에 올린다(캐릭터 3D는 `game.html`의 믹사모 슈갤만). WebGL이 없으면 예전 2D SVG 지도로 동작 |
 | `landing.html` | 소개(랜딩) 페이지. **나중에 새로 만들 예정이라 지금은 손대지 않는다** (`assets/shots/`도 옛 화면 그대로 둠) |
 | `assets/icon.png` · `assets/splash/hand.png` | 앱 아이콘(거꾸로 든 브이 손) · 시작 화면 손 그림 |
-| `assets/characters/` | 슈갤 기본 포즈(greet·cheer·front·wink·yaho). `index.html`은 greet(홈)만, 나머지는 `landing.html`이 씀 |
-| `assets/characters/poses/` | 갸루 포즈 6종(`pose-1~6.webp`). 산 확인 화면에서 산마다 랜덤(`pickPose()`) |
+| `assets/characters/` | 갸루미 캐릭터 시트 `garumi-sheet.png`(2026-11-24)와 거기서 잘라 낸 8장 `garumi-<포즈>.webp`(front·side·back·peace·run·heart·sit·cheer). 홈 인사 = peace, 산 확인 포즈(`pickPose()`) = peace·run·heart·sit·cheer·side. 옛 슈갤 그림(`sue-*.png`·`poses/`)은 지움(git 기록 `282e9af`에 있음). 자르는 법: 흰 바탕을 가장자리부터 지우되 아주 하얀 픽셀만(레그워머 보호) |
 | `assets/mountain-bg/` | 산 확인 화면 배경(산별 입체 그림 10장 `<산 id>-3d.webp`, `MOUNTAIN_ART_3D`). 못 불러오면 일러스트 |
 | `assets/keycap/` | 3D 등반의 F·J 키캡(`cap-l/r`·`base-l/r.webp`, `game/climb.js`) |
 | `assets/terrain/` | 산 10곳 실제 지형 자료(`<산 id>.png·json·js`, `docs/terrain-data.md`) |
@@ -95,3 +94,5 @@ splash 시작 → home 전국 지도 → region 지역 지도 → mountain 산 �
 - 키캡: 사용자가 준 그림(호피 키캡 + 큐빅 테두리 + 스프링 받침)을 키캡·받침으로 나눠 씀. 누르면 키캡만 5px 내려감. 받침이 너무 커 보여서 가운데를 잘라 줄였다(2026-10-18)
 - 소리 지르기 화면을 박스에서 꺼낸다(2026-11-03): 산 정상 사진(`SHOUT_BG`, 모든 산 공통 1장, 비면 하늘·바위 일러스트)이 화면 전체 배경, 가운데 입력칸에서 Enter로 외침("소리 지르기✌🏻" 버튼 뺌), 하산은 오른쪽 아래 작은 버튼 + 확인 한 번
 - **3D 게임으로 다시 기획(2026-11-04, `docs/3d-game-plan.md`)**: 지도까지는 `index.html`, 등반·정상 전망데크·소리 지르기는 `game.html`(3D). `index.html`의 등반·정상 도착·정상 인증 카드(`snap`)·완등방(`log`)·소리 지르기 화면과 그 코드는 지웠다(위의 2D 등반·키캡·소리 지르기 결정은 옛 기록). 키캡 횟수 규칙(100m당 30번)도 없앴다 — 실제 산 모양대로 만든 길을 걷거나 달려서 오른다. 산 확인 정보는 높이·예상 시간·난이도 3칸
+- **마지막 다듬기(2026-11-24)**: 시작 로고가 두 번 뜨던 것(three.js를 읽는 동안 옛 2D 시작 화면이 먼저 그려짐) → `.phone.booted` 전에는 화면을 숨김. 3D 지도에 흩뿌린 나무 150그루(작은 산처럼 보였음)를 빼고 산 10곳만, 산마다 다른 모양(`map3d.js`의 `SHAPES`). 등반에서 '먼 산' 원뿔이 등산로를 덮어 카메라가 그 속에 들어가던 것 → 먼 산은 등산로 가장 먼 점 바깥에만(`climb.js`), 비탈이 시야를 막으면 카메라를 올림(`clearView`)
+- **지도 산 자리·크기(2026-11-24)**: 3D 지도의 산은 실제 위치 대신 지역 가운데 쪽 자리(`map3d.js`의 `MAP_POS`)에 놓고, 지역 지도에서 화면 폭의 약 1/4로 비슷하게 보이도록 맞춤(`MAP_SIZE`). 서울 세 산은 서로 더 떨어뜨림. 산 확인 화면의 登山(토잔) 스티커는 뺌

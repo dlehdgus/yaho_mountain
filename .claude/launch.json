@@ -4,14 +4,33 @@
     {
       "name": "yaho",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5173"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5173"
+      ],
       "port": 5173
     },
     {
       "name": "yaho-alt",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5181"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5181"
+      ],
       "port": 5181,
+      "autoPort": false
+    },
+    {
+      "name": "yaho-polish",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5193"
+      ],
+      "port": 5193,
       "autoPort": false
     }
   ]
