@@ -484,8 +484,6 @@
     '.cl-route { border-radius: 24px; padding: 6px 14px 6px 12px; display: grid; min-width: 0; }',
     '.cl-route strong { font: 400 var(--fs-md)/1.3 var(--font-display); white-space: nowrap; }',
     '.cl-route small { font-size: var(--fs-xs); color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
-    '.cl-crowd { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding-inline: 10px 14px; border-radius: var(--radius); font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }',
-    '.cl-crowd svg { width: 18px; height: 18px; }',
     '.cl-bottom { position: absolute; left: var(--sp-2); right: var(--sp-2); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--sp-2)); display: grid; gap: var(--sp-1); }',
     /* 정보 카드: 한 줄(상태 · 산 이름 · 해발) + 얇은 진행 막대. 같이 오르는 인원은 오른쪽 위 알약에만 */
     '.cl-panel { border-radius: 20px; padding: 7px 14px 8px; display: grid; gap: 5px; }',
@@ -530,14 +528,13 @@
     '<button class="keycap" type="button" data-foot="r" aria-label="오른발로 한 걸음 (키보드 J)"><img class="base" src="assets/keycap/base-r.webp" alt=""><img class="cap" src="assets/keycap/cap-r.webp" alt=""></button>';
 
   /* ---------- 상태 ---------- */
-  var st, crowd;
+  var st;
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstChild; }
 
   function makeUi(m) {
     var ui = ctx.ui;
     styleEl = document.createElement('style'); styleEl.textContent = CSS; document.head.appendChild(styleEl);
     ui.top.appendChild(el('<div class="cl-route glass"><strong>' + m.name + '</strong><small>' + m.loc + ' · ' + (m.peak === '정상' ? '' : m.peak + ' ') + fmt(m.h) + 'm</small></div>'));
-    ui.top.appendChild(el('<div class="cl-crowd glass" title="지금 같이 오르는 회원 수"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c1.9.8 3 2.9 3 5.6"/></svg><span data-k="crowd">0</span></div>'));
     var bottom = el('<section class="cl-bottom" aria-label="등반 진행">' +
       '<div class="cl-panel glass">' +
       '<div class="cl-head"><span class="cl-pill" data-k="pill">출발 전</span><strong>' + m.name + '</strong><span class="cl-num">해발 <b data-k="alt">0</b> / ' + fmt(m.h) + 'm</span></div>' +
@@ -755,8 +752,6 @@
     if (els.fill._w !== w) { els.fill._w = w; els.fill.style.width = w; els.bar.setAttribute('aria-valuenow', Math.round(p)); }
     setText(els.alt, fmt(st.done ? world.m.h : Math.min(world.m.h, altAt(st.dist))));
     setText(els.pill, st.done ? '정상' : !st.count ? '출발 전' : st.anim === 'dash' ? '대시 중' : p >= 80 ? '정상 코앞' : st.anim === 'run' ? '달리는 중' : st.speed > .05 ? '걷는 중' : '쉬는 중');
-    var tg = fmt(crowd.together);
-    setText(els.crowd, tg);
     /* 키캡 안내: 몇 번 눌렀거나 처음 6초가 지나면 숨김 */
     if (!els.hint._off && (st.count >= 6 || st.done || performance.now() - st.t0 > 6000)) { els.hint._off = true; els.hint.classList.add('off'); }
   }
@@ -765,7 +760,6 @@
     st.done = true; st.doneAt = performance.now();
     st.speed = 0; st.dash = false; st.anim = 'cheer'; player.setSpeed(0); player.play('cheer');
     Y.state.climbMs = st.started ? st.doneAt - st.started : 0;
-    crowd.today++;
     say(line(100), 4000);
     setKeys(); updateHud();
     timers.push(setTimeout(function () {
@@ -924,7 +918,6 @@
       });
 
       st = { count: 0, taps: [], rate: 0, speed: 0, dist: 0, prog: 0, nextFoot: 'l', lastTap: 0, started: 0, done: false, doneAt: 0, sayUntil: 0, lastSay: '', restSaid: false, ranSaid: false, anim: 'idle', marks: {}, dash: false, dashT: 0, dashSaid: false, fx: 0, t0: 0 };
-      crowd = { together: 140 + Math.round(m.h / 9) + Math.floor(Math.random() * 40), today: Math.round(m.h / 40) + Math.floor(Math.random() * 12), next: 0 };
       makeUi(m);
       onKey = onKeyDown; document.addEventListener('keydown', onKey);
 
@@ -1053,7 +1046,6 @@
       sun.position.copy(P).addScaledVector(SUN_DIR, 80);
 
       /* 같이 오르는 사람 수: 몇 초마다 조금씩 바뀜 */
-      if (now > crowd.next) { crowd.next = now + 2500 + Math.random() * 3000; crowd.together = Math.max(40, crowd.together + Math.round(Math.random() * 6 - 3)); }
       updateHud();
 
       ctx.renderer.render(scene, cam);

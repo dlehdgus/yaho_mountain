@@ -103,7 +103,7 @@ button, input { font: inherit; color: inherit; }
 .status { display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-xs); font-weight: 700; padding-inline: 10px; height: 24px; flex: none; }
 .status i { display: block; width: 22px; height: 11px; border: 2px solid var(--color-text); border-radius: 4px; position: relative; }
 .status i::after { content: ""; position: absolute; inset: 1px; right: 5px; background: var(--color-text); border-radius: 1px; }
-.appbar { display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; height: 48px; flex: none; }
+.appbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--sp-1); align-items: center; height: 48px; flex: none; }
 .home-bar { align-self: center; width: 120px; height: 5px; border-radius: var(--radius); background: var(--color-text); margin-top: 10px; flex: none; }
 
 /* 시작 화면(정지 화면): 사용자가 준 그림에서 잘라 낸 손(assets/splash/hand.png) + 원래 앱 로고를 따라 그린 배경·산·언덕·장식.

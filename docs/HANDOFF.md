@@ -18,7 +18,7 @@
 ## 지금 상태 (2026-11-18, 메인 `21bdbeb`)
 - 2D 프로토타입에서 3D 게임으로 다시 만들었다. 기획서는 `docs/3d-game-plan.md`("정한 것"·"일 나누기 (최종)"가 우선)
 - **지도** `index.html` + `game/map3d.js`: 시작 → 전국 지도 → 지역 지도 → 산 확인. 팀원이 만든 셀 애니풍 3D 디오라마 지도와 hojin1004의 시작 화면(흐린 3D 지도 + 손·산 로고). 슈갤은 지도에서는 2D 그림(홈 `sue-greet.png`, 산 확인 포즈 6종 `pickPose()`). 왼쪽 패널 없이 휴대폰 한 대만 가운데. "올라가볼까요~" → `game.html?mt=<산 id>`
-- **등반** `game.html` + `game/common.js`·`climb.js`: 산 10곳 실제 지형(`assets/terrain/`, `docs/terrain-data.md`, 높이 1.5배 과장 `HEIGHT_EXAG`는 그대로 두기로 함). F·J 키캡(터치도 됨)을 누르는 빠르기로 걷기 → 달리기 → 대시(1초에 10번을 1.2초 이어야 들어감, 걷기의 4배). 대시는 속도선·바람 줄기·FOV·"슝~". 가짜 등산객 6명 + 같이 오르는 인원 알약. 정보 카드는 한 줄(상태·산 이름·해발 + 진행 막대). 바꿀 숫자는 `climb.js` 맨 위
+- **등반** `game.html` + `game/common.js`·`climb.js`: 산 10곳 실제 지형(`assets/terrain/`, `docs/terrain-data.md`, 높이 1.5배 과장 `HEIGHT_EXAG`는 그대로 두기로 함). F·J 키캡(터치도 됨)을 누르는 빠르기로 걷기 → 달리기 → 대시(1초에 10번을 1.2초 이어야 들어감, 걷기의 4배). 대시는 속도선·바람 줄기·FOV·"슝~". 가짜 등산객 6명(같이 오르는 인원 알약은 2026-11-24에 뺌). 정보 카드는 한 줄(상태·산 이름·해발 + 진행 막대). 바꿀 숫자는 `climb.js` 맨 위
 - **정상 전망데크** `game/summit.js`: 구름 전환 뒤 별도 장면. 데크·난간·정상석. PC는 WASD + 작은 조이스틱(`SHOW_PC_JOY`), 휴대폰은 엄지를 댄 자리에 생기는 조이스틱. 아래 말풍선 입력칸(60자, 가운데)에서 외치면 TTS로 읽고, 절벽 쪽 난간 앞이면 글자가 메아리치며 날아가고 안쪽이면 툭 떨어진다. 바람 소리 0.35(TTS 1 기준). 하산은 오른쪽 위 작은 버튼 + 확인 한 번 → `index.html#mt=<산 id>`
 - **캐릭터** `assets/models/sue.glb`: 사용자가 AI 그림→3D로 만든 슈갤 + 믹사모 동작 6개(idle·walk·run·dash·shout·cheer). `game/common.js`의 `PLAYER_MODEL`을 `assets/vendor/GLTFLoader.js` + AnimationMixer로 불러오고, 없으면 마네킹. 다시 만드는 법은 `docs/mixamo-guide.md`(`tools/blender/`). 남은 것: 왼쪽 어깨 앞 머리카락 몇 가닥이 팔을 조금 따라감
 - **그림체**: 셀 애니풍(`common.js`의 `ANIME`, 2단 명암, 보라빛 그늘, 자두색 외곽선 `INK`). 팀원 `sue-3d` 브랜치에서 지도 3D·그림체·시작 화면만 가져왔고 팀원의 도형 슈갤(`game/sue.js`)은 지웠다(사용자 결정: 캐릭터는 믹사모 슈갤)
