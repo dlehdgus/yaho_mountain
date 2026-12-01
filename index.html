@@ -663,6 +663,7 @@ a.btn { text-decoration: none; }
   /* 줌인: 지역 지도에서 고른 산 쪽으로 확대한 뒤 산 확인 화면으로 */
   function zoomToMountain() {
     if (zooming) return;
+    if (window.gtag) gtag('event', 'mountain_select', { mountain: state.mountain });
     var r = regionById(state.region), m = MTS[state.mountain], svgEl = $('region-svg');
     var vb = regionVB(r);
     if (has3d) { zoom3d('region-map', 'mountain'); return; }
