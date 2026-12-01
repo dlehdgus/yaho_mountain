@@ -664,6 +664,7 @@
     player.play('shout'); st.anim = 'shout'; st.shoutUntil = performance.now() + 1700;
     st.speed = 0; player.setSpeed(0);
     speak(v, j.mode === 'echo');
+    try { if (window.gtag) gtag('event', 'shout', { mode: j.mode }); } catch (e) {}
     launch(v, j.mode);
     /* 한글 조합 중 Enter면 마지막 글자가 다시 남는 일이 있어 한 박자 뒤에 비운다 */
     setTimeout(function () { if (els) els.input.value = ''; }, 0);
