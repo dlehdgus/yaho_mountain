@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>야호산악회 — 갸루미 필터</title>
 <link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Dela+Gothic+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <!--
   갸루미 얼굴 필터 (2026-12-01). 인스타 앱 필터는 메타가 2025-01에 외부 제작을 닫아서, 웹에서 찍고 인스타에 올리는 방식.
@@ -14,7 +14,10 @@
   - 얼굴 찾기: MediaPipe Face Landmarker(얼굴 점 478개)를 휴대폰 안에서 돌린다. 카메라 영상은 어디에도 보내지 않는다
     (처음 한 번 jsDelivr에서 프로그램, Google 저장소에서 얼굴 모델 파일을 받아 온다)
   - 찍으면 1080×1920(스토리 크기) 사진. 휴대폰은 공유 창(인스타·사진 저장)을, PC는 파일 내려받기를 연다
+  - 영상(2026-12-01): 아래 "사진 | 영상"에서 영상을 고르면 화면 그대로 최대 15초 녹화(mp4가 되면 mp4, 아니면 webm). 마이크를 허용하면 소리도 같이
   - 시험: filter.html?img=<같은 사이트 안 그림 경로> 면 카메라 대신 그 그림으로 (예: ?img=assets/test/face.jpg)
+  - 정상 인증샷(2026-12-01): ?mt=<산 id> 면 위에 산 이름·최고봉 높이·지역·특징·날짜를 넣는다.
+    ?embed=1 이면 게임 정상 장면(game/summit.js의 "인증샷")이 띄운 화면: 왼쪽 위가 "← 정상으로"(창을 닫음)
 -->
 <style>
 :root {
@@ -30,8 +33,8 @@ html, body { margin: 0; height: 100%; background: color-mix(in srgb, var(--color
   background: var(--color-bg); overflow: hidden; }
 @media (min-width: 521px) { .stage { height: min(calc(100dvh - 32px), 860px); border: 8px solid var(--color-text); border-radius: 40px; } }
 #out { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-video { display: none; }
-.top { position: absolute; top: var(--sp-2); left: var(--sp-2); right: var(--sp-2); display: flex; justify-content: space-between; align-items: center; }
+#cam { display: none; }
+.top { position: absolute; top: var(--sp-2); left: var(--sp-2); right: var(--sp-2); display: flex; justify-content: space-between; align-items: center; z-index: 2; }
 .pill { font: 600 var(--fs-xs)/1 Pretendard, sans-serif; color: var(--color-text); background: color-mix(in srgb, white 88%, transparent);
   border: 1px solid var(--color-line); border-radius: var(--radius); padding: 10px 14px; text-decoration: none; }
 .hint { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); white-space: nowrap; }
@@ -52,7 +55,15 @@ video { display: none; }
 .sheet p { margin: 0 0 var(--sp-2); text-align: center; color: var(--color-text); }
 .sheet small { display: block; text-align: center; color: var(--color-muted); font-size: var(--fs-xs); margin-top: var(--sp-1); }
 .result { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-text) 88%, var(--color-primary)); display: flex; flex-direction: column; padding: var(--sp-2) var(--sp-2) var(--sp-4); }
-.result img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 16px; }
+.result .media { position: relative; flex: 1; min-height: 0; }
+.result img, .result video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 16px; }
+.modes { display: flex; justify-content: center; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.mode { font: 600 var(--fs-xs)/1 Pretendard, sans-serif; height: 36px; padding: 0 var(--sp-2); border-radius: var(--radius); border: 1px solid var(--color-line);
+  background: color-mix(in srgb, white 88%, transparent); color: var(--color-text); cursor: pointer; }
+.mode[aria-pressed="true"] { background: var(--color-text); border-color: var(--color-text); color: #fff; }
+.btn.primary.rec { background: var(--color-text); box-shadow: 0 var(--lip) 0 color-mix(in srgb, var(--color-text) 60%, black); }
+.rec-dot { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; }
+.rec-dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #C0392B; }
 .result .acts { margin-top: var(--sp-2); }
 .count { position: absolute; inset: 0; display: grid; place-items: center; font: 400 120px/1 Jua, sans-serif; color: #fff; text-shadow: 0 4px 0 var(--primary-deep); pointer-events: none; }
 [hidden] { display: none !important; }
@@ -62,23 +73,33 @@ video { display: none; }
 <div class="stage" id="stage">
   <canvas id="out" width="1080" height="1920" aria-label="카메라 화면에 갸루미 소품이 붙은 모습"></canvas>
   <video id="cam" playsinline muted></video>
-  <div class="top"><a class="pill" href="index.html">← 야호산악회</a><span class="pill" id="faces-pill" hidden></span></div>
+  <div class="top"><a class="pill" id="back" href="index.html">← 야호산악회</a><span class="pill" id="faces-pill" hidden></span></div>
   <p class="pill hint" id="hint" hidden>얼굴을 화면 가운데로 보여 줄래요~?</p>
-  <div class="bottom" id="shoot-bar" hidden><button class="btn primary" id="shoot">찰칵~ 찍어볼까요✌🏻</button></div>
+  <p class="pill rec-dot" id="rec-dot" hidden>녹화 중 <span id="rec-sec">0</span>초 / 15초</p>
+  <div class="bottom" id="shoot-bar" hidden>
+    <div class="modes" role="group" aria-label="찍는 방식">
+      <button class="mode" id="m-photo" type="button" aria-pressed="true">사진</button>
+      <button class="mode" id="m-video" type="button" aria-pressed="false">영상</button>
+    </div>
+    <button class="btn primary" id="shoot">찰칵~ 찍어볼까요✌🏻</button>
+  </div>
   <div class="count" id="count" hidden></div>
 
   <div class="sheet" id="intro">
     <div class="card">
       <img class="garu" src="assets/characters/garumi-peace.webp" alt="브이하는 회장 갸루미">
-      <h1 class="fx">갸루미 필터</h1>
-      <p>카메라를 켜면 갸루미 소품이 얼굴에 짠 붙어요✨<br>찍어서 스토리에 올려볼까요?</p>
+      <h1 class="fx" id="intro-title">갸루미 필터</h1>
+      <p id="intro-text">카메라를 켜면 갸루미 소품이 얼굴에 짠 붙어요✨<br>찍어서 스토리에 올려볼까요?</p>
       <button class="btn primary" id="start">카메라 켜볼까요~</button>
       <small id="intro-msg">카메라 영상은 휴대폰 밖으로 나가지 않아요</small>
     </div>
   </div>
 
   <div class="result" id="result" hidden>
-    <img id="shot" alt="갸루미 필터로 찍은 사진">
+    <div class="media">
+      <img id="shot" alt="갸루미 필터로 찍은 사진">
+      <video id="clip" playsinline loop controls hidden></video>
+    </div>
     <div class="acts">
       <button class="btn primary" id="save">저장·공유할까요~</button>
       <button class="btn secondary" id="again">다시 찍기</button>
@@ -105,7 +126,30 @@ const LEO = mix('#D99A1E', '#FFFFFF', .35), LEO_SPOT = mix('#D99A1E', INK, .72);
 const HOOP = mix(PINK, '#FFFFFF', .2), PURPLE = mix(mix(PINK, '#3B9AE1', .45), INK, .15), HEART = mix(PINK, '#FFFFFF', .62);
 
 const garumi = new Image(); garumi.src = 'assets/characters/garumi-peace.webp';
-const testImg = new URLSearchParams(location.search).get('img');
+const Q = new URLSearchParams(location.search), testImg = Q.get('img'), embed = Q.get('embed') === '1';
+
+/* 산 10곳 (game/common.js MTS와 같은 값) + 사진에 넣을 특징 두 개 */
+const MTS = {
+  inwang:   { name: '인왕산', h: 338,  peak: '정상',   loc: '서울',      tags: ['한양도성 성곽길', '서울 한눈에'] },
+  gwanak:   { name: '관악산', h: 632,  peak: '연주대', loc: '서울',      tags: ['바위 위 연주대', '바위 능선'] },
+  juwang:   { name: '주왕산', h: 721,  peak: '주봉',   loc: '경북 청송', tags: ['기암 절벽', '골짜기 폭포'] },
+  bukhan:   { name: '북한산', h: 836,  peak: '백운대', loc: '서울',      tags: ['서울에서 가장 높은 봉우리', '화강암 바위'] },
+  gyeryong: { name: '계룡산', h: 845,  peak: '천황봉', loc: '충남',      tags: ['닭 볏 같은 능선', '바위 봉우리'] },
+  songni:   { name: '속리산', h: 1058, peak: '천왕봉', loc: '충북 보은', tags: ['문장대 바위', '굽이굽이 능선'] },
+  deogyu:   { name: '덕유산', h: 1614, peak: '향적봉', loc: '전북 무주', tags: ['겨울 눈꽃 상고대', '부드러운 능선'] },
+  seorak:   { name: '설악산', h: 1708, peak: '대청봉', loc: '강원',      tags: ['울산바위', '공룡능선'] },
+  jiri:     { name: '지리산', h: 1915, peak: '천왕봉', loc: '경남',      tags: ['육지에서 가장 높은 산', '구름바다'] },
+  halla:    { name: '한라산', h: 1947, peak: '백록담', loc: '제주',      tags: ['남한에서 가장 높은 산', '백록담 분화구'] }
+};
+const MT = MTS[Q.get('mt')] || null;
+if (MT) {
+  $('intro-title').textContent = MT.name + ' 정상 인증샷';
+  $('intro-text').innerHTML = '정상이에요~! 스고이✨<br>갸루미랑 인증샷 한 장 남겨볼까요?';
+}
+if (embed) {
+  const back = $('back'); back.textContent = '← 정상으로'; back.href = '#';
+  back.onclick = (e) => { e.preventDefault(); parent.postMessage('yaho-filter-close', location.origin); };
+}
 
 let landmarker = null, source = null, running = false, faces = [], lastTs = -1;
 
@@ -204,7 +248,41 @@ function fxText(text, x, y, size) {
   const gr = g.createLinearGradient(0, y - size / 2, 0, y + size / 2); gr.addColorStop(0, mix(PINK, '#FFFFFF', .4)); gr.addColorStop(1, PINK);
   g.fillStyle = gr; g.fillText(text, x, y);
 }
+function mtBanner() {   /* 정상 인증: 산 이름(크게) · 최고봉 높이 · 지역 · 특징 두 개 · 날짜 */
+  const x = 60;
+  g.save(); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  /* 頂上 스티커 (일본어 장식 + 한글 독음, brand.md) */
+  g.translate(x + 10, 150); g.rotate(-.08);
+  g.fillStyle = '#FFF4F9'; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.roundRect(0, 0, 196, 92, 46); g.fill(); g.stroke();
+  g.font = '44px "Dela Gothic One", Jua, sans-serif'; g.fillStyle = PINK; g.fillText('頂上', 26, 58);
+  g.font = '600 22px Pretendard, sans-serif'; g.fillStyle = INK; g.fillText('쵸조', 124, 56);
+  g.restore();
+  g.textAlign = 'left'; fxLeft(MT.name, x, 330, 150);
+  g.font = '600 46px Pretendard, sans-serif'; g.textBaseline = 'middle';
+  const line = (MT.peak === '정상' ? '정상' : MT.peak) + ' ' + MT.h.toLocaleString('ko-KR') + 'm · ' + MT.loc;
+  pillText(line, x, 450, 46, 'rgba(255,255,255,.9)', INK);
+  let px = x;
+  MT.tags.forEach(tag => { px += pillText('#' + tag, px, 540, 36, PINK, '#fff') + 14; });
+  const d = new Date(), ds = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+  pillText(ds + ' 정상 인증✌🏻', x, 620, 32, 'rgba(255,255,255,.9)', INK);
+}
+function pillText(text, x, y, size, bg, fg) {
+  g.font = '600 ' + size + 'px Pretendard, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  const w = g.measureText(text).width + size * 1.1, h = size * 1.7;
+  g.fillStyle = bg; g.beginPath(); g.roundRect(x, y - h / 2, w, h, h / 2); g.fill();
+  g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = fg; g.fillText(text, x + size * .55, y + 2);
+  return w;
+}
+function fxLeft(text, x, y, size) {
+  g.font = size + 'px Jua, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = size * .2; g.strokeStyle = INK; g.strokeText(text, x, y);
+  g.lineWidth = size * .1; g.strokeStyle = '#fff'; g.strokeText(text, x, y);
+  const gr = g.createLinearGradient(0, y - size / 2, 0, y + size / 2); gr.addColorStop(0, mix(PINK, '#FFFFFF', .4)); gr.addColorStop(1, PINK);
+  g.fillStyle = gr; g.fillText(text, x, y);
+}
 function decorate(t) {
+  if (MT) mtBanner();
   if (garumi.complete && garumi.naturalWidth) {
     const w = 300, h = w * garumi.naturalHeight / garumi.naturalWidth, bob = reduce ? 0 : Math.sin(t * 3) * 8;
     g.drawImage(garumi, W - w - 40, H - h - 300 + bob, w, h);
@@ -241,6 +319,7 @@ async function loadLandmarker() {
 async function start() {
   const btn = $('start'), msg = $('intro-msg');
   btn.disabled = true; btn.textContent = '산 올라가는 중~ 슝슝✨';
+  try { await Promise.all([document.fonts.load('120px Jua', '야호'), document.fonts.load('600 46px Pretendard', '정상'), document.fonts.load('44px "Dela Gothic One"', '頂上')]); } catch (e) {}
   try {
     if (testImg && /^[\w\-\/.]+$/.test(testImg)) {   /* 같은 사이트 안 그림만 */
       source = new Image(); source.src = testImg; await source.decode();
@@ -258,17 +337,68 @@ async function start() {
   catch (e) { $('hint').hidden = false; $('hint').textContent = '앗, 소품을 못 불러왔어요~ 인터넷을 확인하고 새로고침해볼까요?'; }
 }
 
-let lastBlob = null;
+let lastBlob = null, lastKind = 'photo', mode = 'photo', rec = null, mic = null, micAsked = false;
+const MAX_SEC = 15;   /* 인스타 스토리 한 장 길이 */
+function setMode(m) {
+  if (rec) return;
+  mode = m;
+  $('m-photo').setAttribute('aria-pressed', m === 'photo'); $('m-video').setAttribute('aria-pressed', m === 'video');
+  $('shoot').textContent = m === 'photo' ? '찰칵~ 찍어볼까요✌🏻' : '영상 찍어볼까요~ (15초까지)';
+}
+function recType() {
+  for (const t of ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'])
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+  return '';
+}
+async function getMic() {   /* "야호~"도 같이 담기. 허용 안 하면 소리 없이 */
+  if (micAsked) return mic; micAsked = true;
+  if (testImg) return null;
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false } }); } catch (e) { mic = null; }
+  return mic;
+}
+async function startRec() {
+  const type = recType();
+  if (!type) { $('hint').hidden = false; $('hint').textContent = '앗, 이 브라우저는 영상 찍기가 안 돼요~ 사진으로 찍어볼까요?'; return; }
+  $('shoot').disabled = true;
+  const a = await getMic();
+  const stream = out.captureStream(30);
+  if (a) a.getAudioTracks().forEach(t => stream.addTrack(t));
+  const chunks = [], r = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8e6 });
+  rec = { r, t0: performance.now(), timer: 0 };
+  r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  r.onstop = () => {
+    clearInterval(rec.timer); rec = null;
+    lastBlob = new Blob(chunks, { type: type.split(';')[0] }); lastKind = 'video';
+    $('rec-dot').hidden = true; $('shoot').classList.remove('rec'); setMode('video'); $('shoot').disabled = false;
+    $('shot').hidden = true; const v = $('clip'); v.hidden = false; v.src = URL.createObjectURL(lastBlob); v.play().catch(() => {});
+    $('result').hidden = false;
+  };
+  r.start(250);
+  $('rec-dot').hidden = false; $('rec-sec').textContent = '0';
+  $('shoot').classList.add('rec'); $('shoot').textContent = '■ 그만 찍기'; $('shoot').disabled = false;
+  rec.timer = setInterval(() => {
+    const sec = (performance.now() - rec.t0) / 1000;
+    $('rec-sec').textContent = Math.min(MAX_SEC, Math.floor(sec));
+    if (sec >= MAX_SEC) stopRec();
+  }, 200);
+}
+function stopRec() { if (rec && rec.r.state !== 'inactive') rec.r.stop(); }
+async function onShoot() {
+  if (mode === 'video') { if (rec) stopRec(); else startRec(); return; }
+  shoot();
+}
 async function shoot() {
   $('shoot').disabled = true;
   for (const n of [3, 2, 1]) { $('count').textContent = n; $('count').hidden = false; await new Promise(r => setTimeout(r, reduce ? 300 : 700)); }
   $('count').hidden = true;
-  lastBlob = await new Promise(r => out.toBlob(r, 'image/jpeg', .92));
+  lastBlob = await new Promise(r => out.toBlob(r, 'image/jpeg', .92)); lastKind = 'photo';
+  $('clip').hidden = true; $('clip').pause(); $('shot').hidden = false;
   $('shot').src = URL.createObjectURL(lastBlob);
   $('result').hidden = false; $('shoot').disabled = false;
 }
 async function save() {
-  const file = new File([lastBlob], 'yaho-garumi.jpg', { type: 'image/jpeg' });
+  const ext = lastKind === 'photo' ? 'jpg' : (lastBlob.type.indexOf('mp4') >= 0 ? 'mp4' : 'webm');
+  const file = new File([lastBlob], 'yaho-garumi.' + ext, { type: lastBlob.type || 'image/jpeg' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], text: '갸루미랑 야호~✌🏻 yahomountain.vercel.app' }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
@@ -276,10 +406,12 @@ async function save() {
 }
 
 $('start').onclick = start;
-$('shoot').onclick = shoot;
+$('shoot').onclick = onShoot;
+$('m-photo').onclick = () => setMode('photo');
+$('m-video').onclick = () => setMode('video');
 $('save').onclick = save;
-$('again').onclick = () => { $('result').hidden = true; };
-window.filterTest = { get faces() { return faces.length; }, get ready() { return !!landmarker; }, start };
+$('again').onclick = () => { $('result').hidden = true; $('clip').pause(); };
+window.filterTest = { get faces() { return faces.length; }, get ready() { return !!landmarker; }, start, get blob() { return lastBlob; } };
 </script>
 </body>
 </html>

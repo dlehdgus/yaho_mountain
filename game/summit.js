@@ -307,6 +307,11 @@
     '.sm-guide span+span::before{border-style:solid;border-radius:var(--radius);width:28px;height:14px;margin-block:7px}',
     '.sm-down{display:inline-flex;align-items:center;gap:2px;height:40px;margin-left:auto;padding-inline:14px 8px;border-radius:var(--radius);border:2px solid var(--color-line);box-shadow:0 var(--lip) 0 var(--line-dark);background:#fff;color:var(--color-primary);font:600 var(--fs-xs)/1 var(--font-body);white-space:nowrap;flex:none;cursor:pointer}',
     '.sm-down svg{width:16px;height:16px}',
+    '.sm-cam{display:inline-flex;align-items:center;gap:4px;height:40px;margin-left:auto;margin-right:var(--sp-1);padding-inline:10px 12px;border-radius:var(--radius);border:2px solid var(--color-line);box-shadow:0 var(--lip) 0 var(--line-dark);background:#fff;color:var(--color-text);font:600 var(--fs-xs)/1 var(--font-body);white-space:nowrap;flex:none;cursor:pointer}',
+    '.sm-cam svg{width:18px;height:18px;color:var(--color-primary)}',
+    '.sm-cam:active{transform:translateY(var(--lip));box-shadow:none}',
+    '.sm-cam+.sm-down{margin-left:0}',
+    '.sm-shot{position:absolute;inset:0;z-index:6;width:100%;height:100%;border:0;background:var(--color-bg)}',
     '.sm-down:active{transform:translateY(var(--lip));box-shadow:none}',
     '.sm-typing .sm-joy:not(.pc),.sm-typing .sm-guide{visibility:hidden}',
     '.sm-sheet-on .top{z-index:2}',
@@ -326,6 +331,7 @@
   ].join('\n');
   var SVG_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   var SVG_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  var SVG_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   var SVG_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>';
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -358,7 +364,10 @@
 
     /* 하산: 오른쪽 위, 왼쪽 위 "← 산 확인"과 같은 줄 */
     els.down = el('button', 'sm-down', '하산하기' + SVG_NEXT); els.down.type = 'button';
-    ui.top.appendChild(els.down);
+    /* 정상 인증샷: 하산 왼쪽 작은 알약 → filter.html(갸루미 필터 + 산 이름·높이·특징)을 장면 위에 띄움 (2026-12-01) */
+    els.cam = el('button', 'sm-cam', SVG_CAM + '인증샷'); els.cam.type = 'button';
+    els.cam.setAttribute('aria-label', '정상 인증샷 찍기');
+    ui.top.appendChild(els.cam); ui.top.appendChild(els.down);
 
     els.form = el('form', 'sm-form'); els.form.noValidate = true;
     els.form.innerHTML =
@@ -388,6 +397,10 @@
 
     /* 하산 */
     on(els.down, 'click', function () { openSheet(true); });
+    on(els.cam, 'click', function () { openShot(true); });
+    on(window, 'message', function (e) {
+      if (e.origin === location.origin && e.data === 'yaho-filter-close') openShot(false);
+    });
     on(els.sheet, 'click', function (e) {
       var act = e.target.closest && e.target.closest('[data-act]');
       if (e.target === els.sheet || (act && act.dataset.act === 'no')) { openSheet(false); return; }
@@ -487,6 +500,23 @@
     els.err.hidden = !bad; els.form.classList.toggle('bad', bad);
     if (bad) els.input.setAttribute('aria-invalid', 'true'); else els.input.removeAttribute('aria-invalid');
   }
+  /* 정상 인증샷 화면 열고 닫기: 같은 사이트의 filter.html을 장면 위에 띄운다(카메라 허용은 그 안에서). 닫으면 지움 */
+  function openShot(open) {
+    if (open) {
+      if (els.shot) return;
+      clearMove();
+      els.shot = el('iframe', 'sm-shot');
+      els.shot.title = '정상 인증샷';
+      els.shot.setAttribute('allow', 'camera; microphone; web-share');
+      els.shot.src = 'filter.html?embed=1&mt=' + encodeURIComponent(id);
+      ctx.ui.stage.appendChild(els.shot);
+      els.shot.focus();
+    } else if (els.shot) {
+      els.shot.remove(); els.shot = null;
+      els.cam.focus();
+    }
+  }
+
   function openSheet(open) {
     els.sheet.hidden = !open; clearMove();
     ctx.ui.stage.classList.toggle('sm-sheet-on', open);   /* 확인 시트가 위쪽 줄(← 산 확인 · 하산하기)까지 덮게 */
@@ -812,7 +842,7 @@
       if (player && player.object.parent) player.object.parent.remove(player.object);
       if (scene) { Y.disposeObject(scene); if (sun) sun.dispose(); }
       if (styleEl) styleEl.remove();
-      if (els) ['look', 'hint', 'joy', 'guide', 'down', 'form', 'sheet'].forEach(function (k) { if (els[k]) els[k].remove(); });
+      if (els) ['look', 'hint', 'joy', 'guide', 'cam', 'down', 'form', 'sheet', 'shot'].forEach(function (k) { if (els[k]) els[k].remove(); });
       scene = sky = sun = styleEl = els = floatClouds = null; segs = blocks = null;
     },
 
