@@ -718,22 +718,53 @@
    * sound.out(): 모든 효과음·바람이 여기로 간다. 끄면 이 음량이 0이 된다
    * sound.on / sound.onChange(fn): 끈 상태는 localStorage에 기억 (읽기·쓰기가 막혀도 동작) */
   var SOUND_KEY = 'yaho-sound';
+  /* 휴대폰 소리 (2026-12-01 "핸드폰에서 소리가 잘 안 나"):
+   *   ① 아이폰 무음 스위치를 켜면 웹 소리(Web Audio)가 통째로 꺼진다 → audioSession을 'playback'(음악 앱처럼)으로,
+   *      그게 없는 옛 아이폰은 첫 터치 때 소리 없는 <audio>를 한 번 틀어 같은 효과를 낸다
+   *   ② 전화·다른 앱을 다녀오면 'interrupted' 상태로 멈춰 있다 → 'running'이 아니면 다 깨우고, 화면에 돌아올 때도 깨운다
+   *   ③ 휴대폰 스피커는 작다 → 휴대폰만 전체 음량 MOBILE_GAIN배 + 압축기(큰 소리가 찢어지지 않게)
+   *   ④ 읽어 주기(TTS)는 아이폰에서 첫 말을 터치 안에서 해야 그 뒤에도 나온다 → 첫 터치 때 빈 말을 한 번 */
+  var MOBILE_GAIN = 1.8;
   var sound = (function () {
-    var ac = null, master = null, on = true, subs = [];
+    var ac = null, master = null, on = true, subs = [], primed = false;
     try { on = localStorage.getItem(SOUND_KEY) !== 'off'; } catch (e) {}
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    var LEVEL = mobile ? MOBILE_GAIN : 1;
     function ctx() {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try {
-        if (!ac) { ac = new AC(); master = ac.createGain(); master.gain.value = on ? 1 : 0; master.connect(ac.destination); }
-        if (ac.state === 'suspended') ac.resume().catch(function () {});
+        if (!ac) {
+          ac = new AC(); master = ac.createGain(); master.gain.value = on ? LEVEL : 0;
+          if (mobile && ac.createDynamicsCompressor) {
+            var comp = ac.createDynamicsCompressor();
+            comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .15;
+            master.connect(comp); comp.connect(ac.destination);
+          } else master.connect(ac.destination);
+        }
+        if (ac.state !== 'running') ac.resume().catch(function () {});
       } catch (e) { return null; }
       return ac;
+    }
+    /* 첫 터치 안에서 한 번만: 무음 스위치 우회(옛 아이폰) + 읽어 주기 깨우기 */
+    function prime() {
+      if (primed) return; primed = true;
+      if (!navigator.audioSession) {
+        try {
+          var a = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');
+          a.setAttribute('playsinline', ''); a.loop = false; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
+        } catch (e) {}
+      }
+      try {
+        if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+          var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
+        }
+      } catch (e) {}
     }
     function set(v) {
       on = !!v;
       try { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); } catch (e) {}
-      if (master) { var t = ac.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(on ? 1 : 0, t + .08); }
+      if (master) { var t = ac.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(on ? LEVEL : 0, t + .08); }
       if (!on) { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
       paint();
       subs.forEach(function (f) { try { f(on); } catch (e) {} });
@@ -747,8 +778,9 @@
     var btn = $('snd');
     if (btn) { paint(); btn.addEventListener('click', function () { set(!on); if (on) ctx(); }); }
     /* 휴대폰은 손을 뗄 때(pointerup·touchend)만 "사용자가 눌렀다"로 쳐서 소리를 허락한다 → 그때 깨운다 */
-    function unlock() { if (ac && ac.state === 'running') return; ctx(); }
+    function unlock() { prime(); if (ac && ac.state === 'running') return; ctx(); }
     ['pointerup', 'touchend', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(function () {}); });
     return {
       ctx: ctx,
       out: function () { return ctx() ? master : null; },
