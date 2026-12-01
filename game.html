@@ -165,7 +165,13 @@ button { font: inherit; color: inherit; }
 <script src="game/summit.js" onerror="this.remove()"></script>
 <script>
   /* 모든 장면 파일을 읽은 뒤 시작 (summit.js가 없어도 등반은 열린다) */
-  window.addEventListener('load', function () { if (window.YAHO) YAHO.start('climb'); });
+  window.addEventListener('load', function () {
+    if (!window.YAHO) return;
+    YAHO.start('climb');
+    if (window.gtag) gtag('event', 'climb_start', {
+      mountain: new URLSearchParams(location.search).get('mt') || 'gwanak'
+    });
+  });
 </script>
 </body>
 </html>
