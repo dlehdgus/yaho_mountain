@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>야호산악회 — 갸루미 필터</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<!--
+  갸루미 얼굴 필터 (2026-12-01). 인스타 앱 필터는 메타가 2025-01에 외부 제작을 닫아서, 웹에서 찍고 인스타에 올리는 방식.
+  - 앞 카메라 영상에 갸루미 소품(핫핑크 포니테일·호피 리본·하트·X 핀·링 귀걸이·볼터치·반짝이)을 얼굴 위치에 맞춰 그린다
+  - 오른쪽 아래에 갸루미 그림(assets/characters/garumi-peace.webp)이 같이 서 있고, "야호~!" 글자와 주소가 사진에 들어간다
+  - 얼굴 찾기: MediaPipe Face Landmarker(얼굴 점 478개)를 휴대폰 안에서 돌린다. 카메라 영상은 어디에도 보내지 않는다
+    (처음 한 번 jsDelivr에서 프로그램, Google 저장소에서 얼굴 모델 파일을 받아 온다)
+  - 찍으면 1080×1920(스토리 크기) 사진. 휴대폰은 공유 창(인스타·사진 저장)을, PC는 파일 내려받기를 연다
+  - 시험: filter.html?img=<같은 사이트 안 그림 경로> 면 카메라 대신 그 그림으로 (예: ?img=assets/test/face.jpg)
+-->
+<style>
+:root {
+  --color-primary: #D6247F; --color-text: #1A1A1A; --color-muted: #6B7280; --color-line: #E5E7EB; --color-bg: #FFF4F9;
+  --fs-xs: 13px; --fs-sm: 15px; --fs-md: 17px; --fs-lg: 22px; --fs-xl: 28px;
+  --sp-1: 8px; --sp-2: 16px; --sp-3: 24px; --sp-4: 32px; --radius: 999px; --btn-h: 48px; --lip: 4px;
+  --primary-deep: color-mix(in srgb, var(--color-primary) 72%, black);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: color-mix(in srgb, var(--color-text) 90%, var(--color-primary)); color: var(--color-text);
+  font: 400 var(--fs-sm)/1.5 Pretendard, 'Noto Sans KR', sans-serif; overflow: hidden; }
+.stage { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); height: min(100dvh, calc(100vw * 16 / 9)); aspect-ratio: 9 / 16;
+  background: var(--color-bg); overflow: hidden; }
+@media (min-width: 521px) { .stage { height: min(calc(100dvh - 32px), 860px); border: 8px solid var(--color-text); border-radius: 40px; } }
+#out { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+video { display: none; }
+.top { position: absolute; top: var(--sp-2); left: var(--sp-2); right: var(--sp-2); display: flex; justify-content: space-between; align-items: center; }
+.pill { font: 600 var(--fs-xs)/1 Pretendard, sans-serif; color: var(--color-text); background: color-mix(in srgb, white 88%, transparent);
+  border: 1px solid var(--color-line); border-radius: var(--radius); padding: 10px 14px; text-decoration: none; }
+.hint { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); white-space: nowrap; }
+.bottom { position: absolute; left: var(--sp-2); right: var(--sp-2); bottom: var(--sp-4); }
+.btn { display: flex; width: 100%; height: var(--btn-h); align-items: center; justify-content: center; border-radius: var(--radius); border: 0; cursor: pointer;
+  font: 600 var(--fs-md)/1 Pretendard, sans-serif; text-decoration: none; }
+.btn.primary { background: var(--color-primary); color: #fff; box-shadow: 0 var(--lip) 0 var(--primary-deep); }
+.btn.primary:active { transform: translateY(var(--lip)); box-shadow: none; }
+.btn.secondary { background: #fff; color: var(--color-primary); border: 1px solid var(--color-primary); margin-top: var(--sp-1); }
+.btn:disabled { opacity: .4; }
+.sheet { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--sp-2) var(--sp-2) var(--sp-4);
+  background: linear-gradient(180deg, color-mix(in srgb, #3B9AE1 30%, white), color-mix(in srgb, var(--color-primary) 22%, white)); }
+.sheet .card { background: #fff; border: 1px solid var(--color-line); border-radius: 24px; padding: var(--sp-3) var(--sp-2) var(--sp-2); box-shadow: 0 var(--lip) 0 var(--color-line); }
+.sheet img.garu { width: 46%; margin: 0 auto var(--sp-1); display: block; }
+.fx { margin: 0 0 var(--sp-1); text-align: center; font: 400 var(--fs-xl)/1.2 Jua, sans-serif; color: var(--color-primary);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 60%, white), var(--color-primary)); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; -webkit-text-stroke: 0; filter: drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(3px 0 0 var(--color-text)) drop-shadow(-3px 0 0 var(--color-text)) drop-shadow(0 3px 0 var(--color-text)) drop-shadow(0 -3px 0 var(--color-text)); }
+.sheet p { margin: 0 0 var(--sp-2); text-align: center; color: var(--color-text); }
+.sheet small { display: block; text-align: center; color: var(--color-muted); font-size: var(--fs-xs); margin-top: var(--sp-1); }
+.result { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-text) 88%, var(--color-primary)); display: flex; flex-direction: column; padding: var(--sp-2) var(--sp-2) var(--sp-4); }
+.result img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 16px; }
+.result .acts { margin-top: var(--sp-2); }
+.count { position: absolute; inset: 0; display: grid; place-items: center; font: 400 120px/1 Jua, sans-serif; color: #fff; text-shadow: 0 4px 0 var(--primary-deep); pointer-events: none; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="out" width="1080" height="1920" aria-label="카메라 화면에 갸루미 소품이 붙은 모습"></canvas>
+  <video id="cam" playsinline muted></video>
+  <div class="top"><a class="pill" href="index.html">← 야호산악회</a><span class="pill" id="faces-pill" hidden></span></div>
+  <p class="pill hint" id="hint" hidden>얼굴을 화면 가운데로 보여 줄래요~?</p>
+  <div class="bottom" id="shoot-bar" hidden><button class="btn primary" id="shoot">찰칵~ 찍어볼까요✌🏻</button></div>
+  <div class="count" id="count" hidden></div>
+
+  <div class="sheet" id="intro">
+    <div class="card">
+      <img class="garu" src="assets/characters/garumi-peace.webp" alt="브이하는 회장 갸루미">
+      <h1 class="fx">갸루미 필터</h1>
+      <p>카메라를 켜면 갸루미 소품이 얼굴에 짠 붙어요✨<br>찍어서 스토리에 올려볼까요?</p>
+      <button class="btn primary" id="start">카메라 켜볼까요~</button>
+      <small id="intro-msg">카메라 영상은 휴대폰 밖으로 나가지 않아요</small>
+    </div>
+  </div>
+
+  <div class="result" id="result" hidden>
+    <img id="shot" alt="갸루미 필터로 찍은 사진">
+    <div class="acts">
+      <button class="btn primary" id="save">저장·공유할까요~</button>
+      <button class="btn secondary" id="again">다시 찍기</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+const TASKS = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const W = 1080, H = 1920;
+const $ = (id) => document.getElementById(id);
+const out = $('out'), g = out.getContext('2d'), cam = $('cam');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 색: design.md 5색에서 섞는다 */
+const PINK = '#D6247F', INK = '#1A1A1A';
+function mix(a, b, t) {
+  const pa = a.match(/\w\w/g).map(h => parseInt(h, 16)), pb = b.match(/\w\w/g).map(h => parseInt(h, 16));
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+const HAIR = mix(PINK, '#FFFFFF', .12), HAIR_HI = mix(PINK, '#FFFFFF', .55), HAIR_DEEP = mix(PINK, INK, .25);
+const LEO = mix('#D99A1E', '#FFFFFF', .35), LEO_SPOT = mix('#D99A1E', INK, .72);
+const HOOP = mix(PINK, '#FFFFFF', .2), PURPLE = mix(mix(PINK, '#3B9AE1', .45), INK, .15), HEART = mix(PINK, '#FFFFFF', .62);
+
+const garumi = new Image(); garumi.src = 'assets/characters/garumi-peace.webp';
+const testImg = new URLSearchParams(location.search).get('img');
+
+let landmarker = null, source = null, running = false, faces = [], lastTs = -1;
+
+/* ---------- 얼굴 위치 → 화면 좌표 (거울처럼 좌우 뒤집고, 화면을 꽉 채우게 자름) ---------- */
+function fit() {
+  const sw = source.videoWidth || source.naturalWidth, sh = source.videoHeight || source.naturalHeight;
+  const s = Math.max(W / sw, H / sh);
+  return { s, sw, sh, ox: (W - sw * s) / 2, oy: (H - sh * s) / 2 };
+}
+function drawSource(f) {
+  g.save(); g.translate(W, 0); g.scale(-1, 1);
+  g.drawImage(source, f.ox, f.oy, f.sw * f.s, f.sh * f.s);
+  g.restore();
+}
+function pt(lm, f, i) { return { x: W - (f.ox + lm[i].x * f.sw * f.s), y: f.oy + lm[i].y * f.sh * f.s }; }
+
+/* ---------- 소품 그리기 (얼굴 폭 u, 얼굴 기울기 a 기준의 내 좌표계) ---------- */
+function circleBlob(list, fill, inkW) {   /* 동글동글 덩어리: 먼저 외곽선, 다음 채우기 */
+  g.fillStyle = INK; list.forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r + inkW, 0, 7); g.fill(); });
+  g.fillStyle = fill; list.forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
+}
+function star(x, y, r, color, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot || 0); g.beginPath();
+  for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = i * Math.PI / 5 - Math.PI / 2; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+  g.closePath(); g.fillStyle = color; g.fill(); g.lineWidth = r * .18; g.strokeStyle = INK; g.stroke(); g.restore();
+}
+function heart(x, y, s, color) {
+  g.save(); g.translate(x, y); g.beginPath(); g.moveTo(0, s * .35);
+  g.bezierCurveTo(-s * 1.1, -s * .3, -s * .45, -s * 1.05, 0, -s * .45); g.bezierCurveTo(s * .45, -s * 1.05, s * 1.1, -s * .3, 0, s * .35);
+  g.fillStyle = color; g.fill(); g.lineWidth = s * .16; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-s * .32, -s * .45, s * .14, s * .09, -.6, 0, 7); g.fill(); g.restore();
+}
+const SPOTS = Array.from({ length: 14 }, (_, i) => [Math.sin(i * 12.9) * .5, Math.cos(i * 7.3) * .5, .05 + (i % 3) * .02]);
+function ribbon(x, y, u) {
+  g.save(); g.translate(x, y); g.rotate(-.15);
+  const w = u * .3, h = u * .2, lw = u * .025;
+  [-1, 1].forEach(sd => {
+    g.save(); g.scale(sd, 1); g.beginPath(); g.moveTo(0, 0);
+    g.bezierCurveTo(w * .4, -h * 1.2, w * 1.3, -h * .9, w * 1.1, 0); g.bezierCurveTo(w * 1.3, h * .9, w * .4, h * 1.2, 0, 0);
+    g.fillStyle = LEO; g.fill(); g.save(); g.clip();
+    g.fillStyle = LEO_SPOT; SPOTS.forEach(([sx, sy, r]) => { g.beginPath(); g.ellipse(w * (.55 + sx), h * sy * 1.6, u * r * .5, u * r * .38, sx, 0, 7); g.fill(); });
+    g.restore(); g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); g.restore();
+  });
+  g.beginPath(); g.ellipse(0, 0, w * .22, h * .42, 0, 0, 7); g.fillStyle = LEO; g.fill(); g.lineWidth = lw; g.strokeStyle = INK; g.stroke();
+  g.restore();
+}
+function hoop(x, y, r, u) {
+  g.lineWidth = u * .05; g.strokeStyle = INK; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+  g.lineWidth = u * .028; g.strokeStyle = HOOP; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+}
+function drawFace(lm, f, t, k) {
+  let L = pt(lm, f, 234), R = pt(lm, f, 454); if (L.x > R.x) [L, R] = [R, L];
+  const u = Math.hypot(R.x - L.x, R.y - L.y), a = Math.atan2(R.y - L.y, R.x - L.x), top = pt(lm, f, 10);
+  const mid = { x: (L.x + R.x) / 2, y: (L.y + R.y) / 2 };
+  /* 볼터치 (얼굴 위 그대로) */
+  [pt(lm, f, 205), pt(lm, f, 425)].forEach(c => {
+    const gr = g.createRadialGradient(c.x, c.y, 0, c.x, c.y, u * .13);
+    gr.addColorStop(0, 'rgba(214,36,127,.38)'); gr.addColorStop(1, 'rgba(214,36,127,0)');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(c.x, c.y, u * .14, u * .09, a, 0, 7); g.fill();
+  });
+  /* 머리 위쪽 기준 좌표계: 원점 = 이마 위(점 10), x = 오른쪽, y = 아래 (단위 u) */
+  g.save(); g.translate(top.x, top.y); g.rotate(a);
+  const sway = reduce ? 0 : Math.sin(t * 2.2 + k) * .02;
+  /* 핫핑크 머리: 정수리 덮개 + 오른쪽 위로 솟은 포니테일이 어깨까지 */
+  const crown = [[-.38, -.16, .2], [-.18, -.3, .24], [.06, -.34, .25], [.3, -.28, .23], [.46, -.12, .18], [-.48, .02, .13]];
+  const tail = [[.5, -.42, .2], [.7, -.36, .2], [.82, -.18, .19], [.86 + sway, .06, .17], [.84 + sway * 1.5, .3, .16], [.78 + sway * 2, .52, .14], [.7 + sway * 2.4, .72, .11]];
+  circleBlob(crown.concat(tail).map(([x, y, r]) => [x * u, y * u, r * u]), HAIR, u * .022);
+  g.strokeStyle = HAIR_HI; g.lineWidth = u * .028; g.lineCap = 'round';   /* 결 하이라이트 */
+  [[[-.25, -.36], [.05, -.46]], [[.62, -.44], [.84, -.28]], [[.9, 0], [.86, .28]]].forEach(([p, q]) => { g.beginPath(); g.moveTo(p[0] * u, p[1] * u); g.quadraticCurveTo((p[0] + q[0]) / 2 * u + u * .05, (p[1] + q[1]) / 2 * u, q[0] * u, q[1] * u); g.stroke(); });
+  g.strokeStyle = HAIR_DEEP; g.lineWidth = u * .018;
+  [[[.7, -.1], [.74, .22]], [[-.1, -.2], [.12, -.22]]].forEach(([p, q]) => { g.beginPath(); g.moveTo(p[0] * u, p[1] * u); g.lineTo(q[0] * u, q[1] * u); g.stroke(); });
+  /* 호피 리본: 포니테일 묶은 자리 */
+  ribbon(.44 * u, -.5 * u, u);
+  /* 하트 핀 · X 핀: 왼쪽 앞머리 */
+  heart(-.3 * u, -.2 * u, u * .1, HEART);
+  g.save(); g.translate(-.12 * u, -.3 * u); g.rotate(.5); g.lineCap = 'round';
+  [[INK, .06], [PURPLE, .032]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = u * w; g.beginPath(); g.moveTo(-u * .06, -u * .06); g.lineTo(u * .06, u * .06); g.moveTo(u * .06, -u * .06); g.lineTo(-u * .06, u * .06); g.stroke(); });
+  g.restore();
+  g.restore();
+  /* 링 귀걸이: 얼굴 양옆 귀 아래 */
+  g.save(); g.translate(mid.x, mid.y); g.rotate(a);
+  [-1, 1].forEach(sd => hoop(sd * u * .53, u * .42, u * .085, u));
+  /* 반짝이 */
+  [[-.62, -.55, .07, 0], [.98, -.7, .06, 1.3], [-.66, .2, .045, 2.1], [1.02, .55, .05, 3]].forEach(([x, y, r, ph], i) => {
+    const tw = reduce ? 1 : .75 + .25 * Math.sin(t * 4 + ph + k);
+    star(x * u, y * u, r * u * tw, i % 2 ? '#FFF4F9' : mix('#D99A1E', '#FFFFFF', .45), ph);
+  });
+  g.restore();
+}
+
+/* ---------- 사진 꾸밈: 갸루미 그림 · "야호~!" · 주소 ---------- */
+function fxText(text, x, y, size) {
+  g.font = size + 'px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = size * .2; g.strokeStyle = INK; g.strokeText(text, x, y);
+  g.lineWidth = size * .1; g.strokeStyle = '#fff'; g.strokeText(text, x, y);
+  const gr = g.createLinearGradient(0, y - size / 2, 0, y + size / 2); gr.addColorStop(0, mix(PINK, '#FFFFFF', .4)); gr.addColorStop(1, PINK);
+  g.fillStyle = gr; g.fillText(text, x, y);
+}
+function decorate(t) {
+  if (garumi.complete && garumi.naturalWidth) {
+    const w = 300, h = w * garumi.naturalHeight / garumi.naturalWidth, bob = reduce ? 0 : Math.sin(t * 3) * 8;
+    g.drawImage(garumi, W - w - 40, H - h - 300 + bob, w, h);
+  }
+  fxText('야호~!', 250, H - 400, 120);
+  g.font = '600 30px Pretendard, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  const label = '야호산악회 · yahomountain.vercel.app', tw = g.measureText(label).width;
+  g.fillStyle = 'rgba(255,255,255,.88)'; g.beginPath(); g.roundRect(W - tw - 88, 40, tw + 48, 64, 32); g.fill();
+  g.fillStyle = INK; g.fillText(label, W - tw - 64, 72);
+}
+
+/* ---------- 돌리기 ---------- */
+function frame(now) {
+  if (!running) return;
+  const t = now / 1000, f = fit();
+  drawSource(f);
+  if (landmarker && now > lastTs) {
+    lastTs = now;
+    try { faces = landmarker.detectForVideo(source, now).faceLandmarks || []; } catch (e) { faces = []; }
+  }
+  faces.forEach((lm, k) => drawFace(lm, f, t, k));
+  decorate(t);
+  $('hint').hidden = !landmarker || faces.length > 0;
+  requestAnimationFrame(frame);
+}
+
+async function loadLandmarker() {
+  const { FaceLandmarker, FilesetResolver } = await import(TASKS);
+  const files = await FilesetResolver.forVisionTasks(TASKS + '/wasm');
+  const make = (delegate) => FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: 'VIDEO', numFaces: 3 });
+  try { return await make('GPU'); } catch (e) { return await make('CPU'); }
+}
+
+async function start() {
+  const btn = $('start'), msg = $('intro-msg');
+  btn.disabled = true; btn.textContent = '산 올라가는 중~ 슝슝✨';
+  try {
+    if (testImg && /^[\w\-\/.]+$/.test(testImg)) {   /* 같은 사이트 안 그림만 */
+      source = new Image(); source.src = testImg; await source.decode();
+    } else {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+      cam.srcObject = stream; await cam.play(); source = cam;
+    }
+  } catch (e) {
+    btn.disabled = false; btn.textContent = '카메라 켜볼까요~';
+    msg.textContent = '앗, 카메라를 못 열었어요~ 다이조부예요! 브라우저 설정에서 카메라를 허용하고 다시 눌러볼까요?';
+    return;
+  }
+  $('intro').hidden = true; $('shoot-bar').hidden = false; running = true; requestAnimationFrame(frame);
+  try { landmarker = await loadLandmarker(); }
+  catch (e) { $('hint').hidden = false; $('hint').textContent = '앗, 소품을 못 불러왔어요~ 인터넷을 확인하고 새로고침해볼까요?'; }
+}
+
+let lastBlob = null;
+async function shoot() {
+  $('shoot').disabled = true;
+  for (const n of [3, 2, 1]) { $('count').textContent = n; $('count').hidden = false; await new Promise(r => setTimeout(r, reduce ? 300 : 700)); }
+  $('count').hidden = true;
+  lastBlob = await new Promise(r => out.toBlob(r, 'image/jpeg', .92));
+  $('shot').src = URL.createObjectURL(lastBlob);
+  $('result').hidden = false; $('shoot').disabled = false;
+}
+async function save() {
+  const file = new File([lastBlob], 'yaho-garumi.jpg', { type: 'image/jpeg' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: '갸루미랑 야호~✌🏻 yahomountain.vercel.app' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+}
+
+$('start').onclick = start;
+$('shoot').onclick = shoot;
+$('save').onclick = save;
+$('again').onclick = () => { $('result').hidden = true; };
+window.filterTest = { get faces() { return faces.length; }, get ready() { return !!landmarker; }, start };
+</script>
+</body>
+</html>
