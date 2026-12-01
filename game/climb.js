@@ -764,6 +764,7 @@
     setKeys(); updateHud();
     timers.push(setTimeout(function () {
       els.bottom.hidden = true;
+      try { if (window.gtag) gtag('event', 'summit_arrive', { mountain: (Y.state && Y.state.mtId) || '' }); } catch (e) {}
       Y.goScene('summit');
     }, reduce ? 400 : TO_SUMMIT_MS));
   }
